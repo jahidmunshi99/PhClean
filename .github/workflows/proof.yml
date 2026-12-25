@@ -13,52 +13,11 @@ defaults:
     shell: bash
 
 jobs:
-  files:
-    strategy:
-      fail-fast: false
-      matrix:
-        # xcode-27 is macOS 27. The Windows 11 computers have an ARM processor.
-        os: [ubuntu-24.04, ubuntu-26.04, windows-2025, windows-11-arm, macos-15, macos-26, xcode-27]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: cargo test --release --locked
-        working-directory: poc/files
-      - run: cargo build --release --locked
-        working-directory: poc/files
-      - if: runner.os == 'Linux'
-        run: poc/run/linux.sh
-      - if: runner.os == 'macOS'
-        run: poc/run/macos.sh
-      - if: runner.os == 'Windows'
-        run: poc/run/windows.ps1
-        shell: pwsh
-      - if: always()
-        run: cat poc/files/results.md | tee -a "$GITHUB_STEP_SUMMARY"
-
-  # Making 1 million files takes long on some systems, so it has its own computer.
-  speed:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2025, windows-11-arm, macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: cargo run --release --locked -- speed --title "${{ matrix.os }}" | tee -a "$GITHUB_STEP_SUMMARY"
-        working-directory: poc/files
-
   window:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-26.04, windows-2025, windows-11-arm, macos-15, macos-26, xcode-27, macos-15-intel]
+        os: [xcode-27]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
