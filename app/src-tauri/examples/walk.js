@@ -92,7 +92,8 @@
     if ((await ask('delete_everything')) !== 'refused') throw new Error('an unknown command was answered')
     if ((await ask('plugin:window|close')) !== 'refused') throw new Error('a command of the window system was answered')
     await fetch('https://example.com/').then(() => { throw new Error('the page reached the internet') }, () => {})
-    if (!blocked.some((d) => d.startsWith('connect-src'))) throw new Error('the content policy did not stop a request')
+    // The report of the policy can come a moment after the refusal.
+    await until('the content policy to stop the request', () => blocked.some((d) => d.startsWith('connect-src')))
     say('ok unknown commands and the internet are closed')
     await rest(200)
     say('done')
