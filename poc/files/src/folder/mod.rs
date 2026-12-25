@@ -52,6 +52,8 @@ pub enum Refusal {
     Access,
     OtherVolume,
     Name,
+    /// The volume cannot move an item without the danger of overwriting another. Seen with exFAT on macOS.
+    NoSafeMove,
     System(i64),
 }
 

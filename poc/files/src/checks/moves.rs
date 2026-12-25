@@ -22,6 +22,11 @@ pub fn run(at: Option<&Path>, other: Option<&Path>, title: &str) -> Result<bool,
     let file = area.file("from/plain.txt", b"made up")?;
     let before = from.item(n("plain.txt"))?.stamp();
     let moved = move_checked(&from, n("plain.txt"), &before, &staging, n("1"));
+    if moved == Err(Refusal::NoSafeMove) {
+        let kept = fs::read(&file)? == b"made up" && staging.item(n("1")).err() == Some(Refusal::NotFound);
+        report.check(kept, "The volume has no safe move", "refused, the file stays in its place. PhClean must not clean here".into());
+        return Ok(());
+    }
     let after = staging.item(n("1"))?.stamp();
     let same = after == before;
     let alike = (after.size, after.modified, after.kind) == (before.size, before.modified, before.kind);

@@ -161,6 +161,11 @@ pub fn run(at: Option<&Path>, real: bool, _expect: &str, title: &str) -> Result<
             let stamp = bin.item(name)?.stamp();
             move_checked(&bin, name, &stamp, &Folder::open(path.parent().unwrap())?, path.file_name().unwrap())
         });
+        if result == Err(crate::folder::Refusal::NoSafeMove) {
+            let kept = place.exists() && !path.exists();
+            report.check(kept, "Put back on a volume without a safe move", "refused, the file stays in the Trash. PhClean must not clean here");
+            continue;
+        }
         let taken = path.file_name().unwrap() == "one.txt" && result == Err(crate::folder::Refusal::Exists);
         report.check(
             result.is_ok() || taken,

@@ -28,6 +28,7 @@ fn refusal(e: Errno) -> Refusal {
         Errno::NOENT => Refusal::NotFound,
         Errno::EXIST | Errno::NOTEMPTY => Refusal::Exists,
         Errno::ACCESS | Errno::PERM => Refusal::Access,
+        Errno::NOTSUP => Refusal::NoSafeMove,
         Errno::XDEV => Refusal::OtherVolume,
         Errno::BUSY | Errno::TXTBSY => Refusal::InUse,
         Errno::INVAL | Errno::NAMETOOLONG | Errno::ILSEQ => Refusal::Name,
