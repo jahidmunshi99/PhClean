@@ -1,6 +1,6 @@
 # Requirements traceability matrix
 
-Every requirement has a design or a recorded reason for waiting. **No proof exists yet, because there is no code.** The column says what the proof will be. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
+Every requirement has a design or a recorded reason for waiting. **No requirement is proven yet, because there is no app.** The column says what the proof will be. The [proof of concept](test-reports/2026-12-25-proof-of-concept.md) answered the P4 checks with test programs, and the engine must pass them again in Phase 5. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
 
 | ID | Design | Planned proof | Status |
 |---|---|---|---|

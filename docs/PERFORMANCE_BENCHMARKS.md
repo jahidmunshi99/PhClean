@@ -4,7 +4,7 @@
 
 ## Targets
 
-These are proposals from the [requirements](REQUIREMENTS.md#non-functional-requirements). Phase 4 measures them and corrects them if needed.
+These are proposals from the [requirements](REQUIREMENTS.md#non-functional-requirements). Phase 4 measured them once with a test program. The engine is measured again in Phase 5.
 
 | ID | Target |
 |---|---|
@@ -27,7 +27,17 @@ One early test in Phase 0, in a Linux virtual machine with 4 cores and a 2.1 GHz
 
 **These numbers say nothing about PhClean, Windows, macOS, hard disks or real folders.** They only show that hashing is not the bottleneck.
 
-## How Phase 4 measures
+Phase 4 scanned 1 million made-up files with a test program, on virtual computers ([details](project/test-reports/2026-12-25-proof-of-concept.md#p4-07)):
+
+| System | First scan or empty cache | Highest memory |
+|---|---|---|
+| Ubuntu | 7 seconds | 84 MB |
+| macOS 26 | 21 seconds | 154 MB |
+| Windows | **30 and 73 seconds** | 150 MB |
+
+NFR-02 and the time to cancel are met. NFR-01 is met on Linux and macOS, and **still open on Windows**.
+
+## How speed is measured
 
 | Set of made-up files | Shape |
 |---|---|

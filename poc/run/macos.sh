@@ -33,9 +33,20 @@ browsers() {
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --no-first-run --no-default-browser-check https://example.com/ >/dev/null 2>&1 &
   "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --no-first-run --no-default-browser-check https://example.com/ >/dev/null 2>&1 &
   "/Applications/Firefox.app/Contents/MacOS/firefox" https://example.com/ >/dev/null 2>&1 &
-  sleep 40
+  # A slow computer needs longer until each browser has its profile and its cache.
+  for _ in $(seq 90); do
+    [ -f ~/Library/"Application Support/Google/Chrome/Default/Preferences" ] && [ -f ~/Library/"Application Support/Microsoft Edge/Default/Preferences" ] \
+      && [ -n "$(ls ~/Library/"Caches/Google/Chrome/Default/Cache/Cache_Data" 2>/dev/null)" ] \
+      && [ -n "$(ls ~/Library/"Caches/Microsoft Edge/Default/Cache/Cache_Data" 2>/dev/null)" ] \
+      && [ -n "$(ls ~/Library/Caches/Firefox/Profiles/*/cache2/entries 2>/dev/null)" ] && break
+    sleep 2
+  done
+  sleep 10
   run browsers --expect running
-  pkill -f "Google Chrome"; pkill -f "Microsoft Edge"; pkill firefox; sleep 5
+  pkill -f "Google Chrome"; pkill -f "Microsoft Edge"; pkill firefox
+  for _ in $(seq 30); do pgrep -x "Google Chrome|Microsoft Edge|firefox" >/dev/null || break; sleep 1; done
+  pkill -9 -x "Google Chrome|Microsoft Edge|firefox"
+  sleep 1
   run browsers --expect closed
 }
 browsers

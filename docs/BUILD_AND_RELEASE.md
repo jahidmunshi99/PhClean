@@ -1,6 +1,6 @@
 # Build and release
 
-**Status:** plan. There is nothing to build yet. Phase 4 tests the packages (P4-12), Phase 9 completes this page.
+**Status:** plan. There is no app to build yet. Phase 4 [built, installed and started](project/test-reports/2026-12-25-proof-of-concept.md#p4-12) packages of a small test window. Phase 9 completes this page.
 
 ## Tools
 
@@ -35,6 +35,8 @@ npm run tauri build     packages for this system
 | Linux x64 | AppImage, DEB, RPM | Checksums. Package signature open |
 
 **Signing is not decided** (decision D-8, needed before Phase 9). Without it, Windows shows a strong warning, and macOS users must allow the app in System Settings. A package is called signed or notarized only if it really is.
+
+Sizes of the test window, which has no features: 1.9 MB for Windows, 2.6 MB for DEB and RPM, 2.3 MB for macOS, 81 to 86 MB for the AppImage, because it brings its own web view.
 
 ## Making a release
 
