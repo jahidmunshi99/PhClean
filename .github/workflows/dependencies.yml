@@ -26,5 +26,4 @@ jobs:
             cargo deny --locked --manifest-path "$part/Cargo.toml" --config "$PWD/deny.toml" check
           done
       - name: Known weaknesses of npm packages
-        run: npm audit
-        working-directory: poc/window
+        run: npm audit --prefix app && npm audit --prefix poc/window

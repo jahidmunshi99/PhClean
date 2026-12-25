@@ -103,6 +103,13 @@ export const pause = () => attempt(async () => set({ job: await call('pause_job'
 export const resume = () => attempt(async () => set({ job: await call('resume_job') }))
 export const cancel = () => attempt(async () => set({ job: await call('cancel_job') }))
 
+/** Waits for the current file and for the Trash, then closes the window. */
+export async function stopAndClose() {
+  await cancel()
+  while (isBusy(await call('get_job'))) await new Promise((done) => setTimeout(done, 100))
+  await call('close_app')
+}
+
 export function pick(ids: number[], on: boolean) {
   const picked = new Set(get().picked)
   const without = new Map(get().without)

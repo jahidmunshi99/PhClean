@@ -234,6 +234,12 @@ export const en = {
   'cleaning.failed': 'Nothing was cleaned',
   'cleaning.none': 'No cleaning is running',
 
+  'close.ask': 'Stop cleaning and close?',
+  'close.ask.text': 'Files that were already set aside still go to the {{bin}}. The rest stays where it is.',
+  'close.keep': 'Keep cleaning',
+  'close.act': 'Stop and close',
+  'close.acting': 'Stopping',
+
   'result.trash': '{{size}} is in the {{bin}}',
   'result.aside': '{{size}} is set aside',
   'result.none': 'Nothing was moved',
@@ -275,7 +281,7 @@ export const en = {
   'history.status.returned': 'Put back, not accepted',
   'history.status.recovered': 'Ended after interruption',
   'history.status.empty': 'Nothing moved',
-  'history.tool.rules': 'Junk and caches',
+  'history.tool.cache': 'Junk and caches',
   'history.tool.duplicates': 'Duplicates',
   'history.tool.large_files': 'Large files',
   'history.details': 'Details of the cleaning {{when}}',

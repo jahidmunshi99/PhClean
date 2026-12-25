@@ -3,9 +3,9 @@ name: Engine
 on:
   push:
     branches: [main]
-    paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]
+    paths: ["crates/**", "rules/**", "app/service/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]
   pull_request:
-    paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]
+    paths: ["crates/**", "rules/**", "app/service/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]
 
 permissions:
   contents: read
@@ -36,8 +36,9 @@ jobs:
           persist-credentials: false
       - run: cargo fmt --all --check
         if: matrix.os == 'ubuntu-24.04'
-      - run: cargo clippy --workspace --all-targets --locked
-      - run: cargo test --workspace --locked --no-fail-fast
+      - run: cargo clippy --all-targets --locked
+      # Everything but the window, which has its own workflow.
+      - run: cargo test --locked --no-fail-fast
 
   # The real Trash, small test volumes, 100,000 file swaps and power cuts. Everything here works only with made-up files.
   system:

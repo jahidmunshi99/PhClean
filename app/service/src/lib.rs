@@ -40,6 +40,9 @@ pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// Commands that only the window can answer.
+pub const WINDOW_COMMANDS: &[&str] = &["close_app"];
+
 macro_rules! commands {
     ($($name:ident($($args:ty)?)),* $(,)?) => {
         /// The complete list. The window grants exactly these to the interface.

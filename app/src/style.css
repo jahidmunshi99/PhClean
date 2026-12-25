@@ -176,7 +176,7 @@ h2.gap{margin-top:24px}
 .facts.wide{display:block}
 .facts.wide>div{display:flex;justify-content:space-between;gap:24px;padding:4px 0}
 .prog+.tw,.scroll>.gap{margin-top:20px}
-.small-only{display:none}
+.t th .small-only{display:none}
 .text{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:2px 0;text-decoration:underline;cursor:pointer;text-align:left}
 .t tr[aria-current] td,.t tr[aria-current] th{background:var(--accent-soft)}
 .t tr[aria-current] th{box-shadow:-8px 0 0 var(--accent-soft)}
@@ -202,7 +202,7 @@ dialog::backdrop{background:var(--shade)}
 .row .files{display:none}
 .cols{grid-template-columns:minmax(0,1fr);gap:24px}
 .t .opt,.line .opt{display:none}
-.small-only{display:block}
+.t th .small-only{display:block}
 .line{grid-template-columns:minmax(0,1fr) 84px}.line.tick{grid-template-columns:18px minmax(0,1fr) 84px}
 .job span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .job{padding:8px 6px}

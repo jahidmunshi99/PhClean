@@ -22,6 +22,7 @@ type Commands = {
   resolve_recovery: [T.ResolveRecovery, T.Run]
   get_settings: [null, T.Settings]
   set_setting: [T.SetSetting, T.Settings]
+  close_app: [null, null]
 }
 
 type Rest<K extends keyof Commands> = Commands[K][0] extends null ? [] : [args: Commands[K][0]]

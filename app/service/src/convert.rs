@@ -15,9 +15,22 @@ pub fn class(c: Class) -> &'static str {
     }
 }
 
+/// Programs often have a short name that nobody knows.
+fn program(name: &str) -> String {
+    let name = name.trim_end_matches(".exe");
+    let known = match name.to_lowercase().as_str() {
+        "msedge" | "microsoft-edge" => "Microsoft Edge",
+        "chrome" | "google-chrome" => "Google Chrome",
+        "firefox" => "Firefox",
+        "code" => "Visual Studio Code",
+        _ => name,
+    };
+    known.to_owned()
+}
+
 pub fn why(r: &Reason) -> Why {
     let name = match r {
-        Reason::Running(name) => Some(name.trim_end_matches(".exe").to_owned()),
+        Reason::Running(name) => Some(program(name)),
         _ => None,
     };
     // The name of the variant is the key of its translation.

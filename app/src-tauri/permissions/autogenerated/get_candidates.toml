@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-candidates"
+description = "Enables the get_candidates command without any pre-configured scope."
+commands.allow = ["get_candidates"]
+
+[[permission]]
+identifier = "deny-get-candidates"
+description = "Denies the get_candidates command without any pre-configured scope."
+commands.deny = ["get_candidates"]

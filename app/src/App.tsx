@@ -1,6 +1,7 @@
 import { BrushCleaning, History as Clock, LayoutDashboard, type LucideIcon } from 'lucide-react'
-import { type KeyboardEvent, useEffect } from 'react'
-import { attempt, go, start } from './actions'
+import { type KeyboardEvent, useEffect, useState } from 'react'
+import { attempt, go, start, stopAndClose } from './actions'
+import { Ask } from './parts/Ask'
 import { Button, Icon, Loading, Note, Progress, Rich, problemText } from './parts/basics'
 import { Clean, Files } from './pages/Clean'
 import { Cleaning, Result } from './pages/Cleaning'
@@ -104,6 +105,22 @@ function Ended() {
   return <Note action={<Button look="quiet" onClick={show}>{t('ended.show')}</Button>}><span role="status">{text}</span></Note>
 }
 
+/** The window asks this when the user closes it during a cleaning. */
+function AskClose() {
+  const [asking, setAsking] = useState(false)
+  useEffect(() => {
+    const ask = () => setAsking(true)
+    addEventListener('ask-close', ask)
+    return () => removeEventListener('ask-close', ask)
+  }, [])
+  if (!asking) return null
+  return (
+    <Ask question={t('close.ask')} act={t('close.act')} acting={t('close.acting')} no={t('close.keep')} onNo={() => setAsking(false)} onYes={stopAndClose}>
+      <p>{t('close.ask.text')}</p>
+    </Ask>
+  )
+}
+
 export function App() {
   const { place, overview, problem } = useApp()
   useEffect(() => {
@@ -123,6 +140,7 @@ export function App() {
         {failed && <Note kind="err" action={<Button onClick={() => set({ problem: null })}>{t('close')}</Button>}><b>{failed.title}.</b> {failed.text}</Note>}
         <Ended />
       </section>
+      <AskClose />
       <div className="body">
         <nav className="side" data-arrows aria-label={t('nav')}>
           {entries.map((n) => (

@@ -10,13 +10,15 @@ type Props = {
   onYes: () => Promise<void>
   onNo: () => void
   look?: 'primary' | 'danger'
+  /** Instead of "Cancel", where that could be misunderstood. */
+  no?: string
 }
 
 /**
  * A question that needs a clear answer. The focus starts on the question, so Enter does nothing. The button works half a
  * second after opening, so the second half of a double click does nothing. It works only once.
  */
-export function Ask({ question, children, act, acting, onYes, onNo, look = 'primary' }: Props) {
+export function Ask({ question, children, act, acting, onYes, onNo, look = 'primary', no = t('cancel') }: Props) {
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
@@ -59,7 +61,7 @@ export function Ask({ question, children, act, acting, onYes, onNo, look = 'prim
       <h2 id={`${id}q`} ref={title} tabIndex={-1}>{question}</h2>
       <div id={`${id}t`}>{children}</div>
       <div className="btns">
-        <Button onClick={onNo} disabled={going}>{t('cancel')}</Button>
+        <Button onClick={onNo} disabled={going}>{no}</Button>
         <Button onClick={yes} look={look} disabled={!ready || going}>{going ? acting : act}</Button>
       </div>
     </dialog>

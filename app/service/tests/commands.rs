@@ -1,6 +1,6 @@
 //! The commands as the interface uses them, with the real engine and made-up files.
 
-use phclean_service::{App, COMMANDS, Practice};
+use phclean_service::{App, COMMANDS, Practice, WINDOW_COMMANDS};
 use serde_json::{Value, json};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -162,4 +162,15 @@ fn a_scan_can_wait_and_stop() {
     if end["state"] == "stopped" {
         assert!(end["scan"].is_null());
     }
+}
+
+/// The window grants exactly the commands that exist, one by one.
+#[test]
+fn the_window_grants_nothing_else() {
+    let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../src-tauri/capabilities/main.json")).unwrap();
+    let main: Value = serde_json::from_str(&text).unwrap();
+    let granted: Vec<_> = main["permissions"].as_array().unwrap().iter().map(|p| p.as_str().unwrap().to_owned()).collect();
+    let real: Vec<_> = COMMANDS.iter().chain(WINDOW_COMMANDS).map(|c| format!("allow-{}", c.replace('_', "-"))).collect();
+    assert_eq!(granted, real);
+    assert_eq!(main["windows"], json!(["main"]));
 }
