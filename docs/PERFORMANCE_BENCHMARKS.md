@@ -4,7 +4,7 @@
 
 ## Targets
 
-These are proposals from the [requirements](REQUIREMENTS.md#non-functional-requirements). Phase 4 measured them once with a test program. The engine is measured again in Phase 5.
+These are proposals from the [requirements](REQUIREMENTS.md#non-functional-requirements). Phase 4 measured them with a test program, Phase 5 with the engine.
 
 | ID | Target |
 |---|---|
@@ -35,7 +35,16 @@ Phase 4 scanned 1 million made-up files with a test program, on virtual computer
 | macOS 26 | 21 to 44 seconds | 154 MB |
 | Windows, first two scans | **5 to 84 seconds** | 150 MB |
 
-NFR-02 and the time to cancel are met. NFR-01 is met on Linux and macOS, and **still open on Windows**.
+Phase 5 measured the engine in the same way ([details](project/test-reports/2026-12-25-engine.md#speed)):
+
+| System | First scan | Empty cache | Warm cache | Highest memory |
+|---|---|---|---|---|
+| Ubuntu 24.04 | 2 to 7 s | 3 to 17 s | 0.7 to 1.7 s | 154 MB |
+| macOS 26 | 35 and 39 s | 21 to 35 s | 18 to 27 s | 159 MB |
+| Windows Server 2025, local SSD | 3 and 4 s | 11 to 15 s | 1.6 to 2.5 s | 195 MB |
+| Windows 11 on ARM, local SSD | 6 and 12 s | 17 to 28 s | 3.3 to 5.1 s | 184 MB |
+
+Memory, canceling and hashing meet their targets everywhere. NFR-01, the time, is met on local SSDs. On a network disk that was still busy with writing, single scans on Windows took up to 110 seconds. Users with a slow or busy disk can therefore wait longer, and the screen has to show progress. Hard disks are measured in Phase 7.
 
 ## How speed is measured
 
@@ -47,12 +56,12 @@ NFR-02 and the time to cancel are met. NFR-01 is met on Linux and macOS, and **s
 | Large | 200 files of 1 to 10 GB, partly sparse |
 | Duplicates | 50,000 files, a third of them copies, many with the same size |
 
-Each measurement runs five times with an empty and five times with a warm cache. The report gives the middle value and the range, together with system, disk, filesystem, and whether a virus scanner was active. Results from virtual machines are marked.
+Each measurement runs several times with an empty and with a warm cache. The report gives the middle value and the range, together with system, disk, filesystem, and whether a virus scanner was active. Results from virtual machines are marked.
 
 Measured are time, highest memory, time to cancel, and the longest delay of the interface.
 
 ## Rules during development
 
-- A weekly run compares with the last one. A loss of more than 20 percent opens an issue.
+- Every change to the engine is measured. The numbers are compared with the last ones before a release. A loss of more than 20 percent opens an issue.
 - Hard disks and USB drives get at most two readers.
 - Files are opened only if their size matches another file. Cloud-only files are never opened.

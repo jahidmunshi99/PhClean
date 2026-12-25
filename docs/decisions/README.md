@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Each record explains one choice. All of these were approved with Phase 1. An approved record is never rewritten: a new one replaces it.
+Each record explains one choice. Records 0001 to 0010 were approved with Phase 1. An approved record is never rewritten: a new one replaces it.
 
 The owner's product decisions D-1 to D-8 are in the [phase tracker](../project/PHASE_TRACKER.md).
 
@@ -17,4 +17,5 @@ The owner's product decisions D-1 to D-8 are in the [phase tracker](../project/P
 | [0009: No administrator rights in 1.0](0009-no-administrator-rights.md) | APPROVED |
 | [0010: Threads and bounded queues in the engine](0010-threads-not-async.md) | APPROVED |
 | [0011: Oxlint instead of ESLint](0011-oxlint-instead-of-eslint.md) | APPROVED |
-| [0012: Corrections from the proof of concept](0012-corrections-from-the-proof-of-concept.md) | PROPOSED |
+| [0012: Corrections from the proof of concept](0012-corrections-from-the-proof-of-concept.md) | APPROVED |
+| [0013: Details that the engine settled](0013-details-from-the-engine.md) | PROPOSED |

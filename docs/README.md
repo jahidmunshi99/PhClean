@@ -20,6 +20,6 @@
 | Quality | [TESTING_STRATEGY](TESTING_STRATEGY.md), [PERFORMANCE_BENCHMARKS](PERFORMANCE_BENCHMARKS.md), [test reports](project/test-reports/README.md), [Phase 4 test programs](../poc/README.md) |
 | Release | [BUILD_AND_RELEASE](BUILD_AND_RELEASE.md), [INSTALLATION](INSTALLATION.md), [TROUBLESHOOTING](TROUBLESHOOTING.md), [THIRD_PARTY_LICENSES](../THIRD_PARTY_LICENSES.md) |
 | Project | [PHASE_TRACKER](project/PHASE_TRACKER.md), [TRACEABILITY](project/TRACEABILITY.md), [RISK_REGISTER](project/RISK_REGISTER.md), [SECURITY_FINDINGS](project/SECURITY_FINDINGS.md), [decisions](decisions/README.md) |
-| Phase reports | [0](phase-0/PHASE_0_REPORT.md), [1](phase-1/PHASE_1_REPORT.md), [2](phase-2/PHASE_2_REPORT.md), [3](phase-3/PHASE_3_REPORT.md), [4](phase-4/PHASE_4_REPORT.md) |
+| Phase reports | [0](phase-0/PHASE_0_REPORT.md), [1](phase-1/PHASE_1_REPORT.md), [2](phase-2/PHASE_2_REPORT.md), [3](phase-3/PHASE_3_REPORT.md), [4](phase-4/PHASE_4_REPORT.md), [5](phase-5/PHASE_5_REPORT.md) |
 
 **When two documents disagree,** the safety policy wins, then the requirements, then the architecture. Please report the difference.

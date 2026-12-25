@@ -1,0 +1,21 @@
+[rule]
+id = "mac.chrome.cache"
+name = "Google Chrome cache"
+category = "browser-cache"
+class = "REVIEW"
+reason = "Copies of web pages, pictures and scripts. Google Chrome loads them again when needed."
+effect = "Pages may open more slowly the first time."
+source = "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+
+[[location]]
+base = "Caches"
+path = "Google/Chrome/{profile}/Cache"
+profile = ["Default", "Profile *"]
+
+[[location]]
+base = "Caches"
+path = "Google/Chrome/{profile}/Code Cache"
+profile = ["Default", "Profile *"]
+
+[conditions]
+not_running = ["Google Chrome"]

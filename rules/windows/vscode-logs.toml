@@ -1,0 +1,17 @@
+[rule]
+id = "win.vscode.logs"
+name = "Visual Studio Code logs"
+category = "logs"
+class = "REVIEW"
+reason = "Notes of the program about past sessions. Visual Studio Code keeps only the newest ones itself."
+effect = "Old logs are missing if you report a problem."
+source = "https://github.com/microsoft/vscode/blob/main/src/vs/code/electron-utility/sharedProcess/contrib/logsDataCleaner.ts"
+
+[[location]]
+base = "RoamingAppData"
+path = "Code/logs"
+files = ["*.log"]
+
+[conditions]
+not_running = ["Code.exe"]
+min_age_hours = 24

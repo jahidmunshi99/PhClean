@@ -1,6 +1,6 @@
 # Contributing
 
-PhClean is in planning. There is no app code yet, so pull requests with app code are not accepted before Phase 5. See the [roadmap](docs/ROADMAP.md).
+PhClean is in development. The engine is being built (Phase 5), and there is no app to use yet. See the [roadmap](docs/ROADMAP.md).
 
 **Welcome now:** corrections to the documents, ideas, and reports about cache folders of apps you know well. Please open an issue first.
 

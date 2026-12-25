@@ -9,26 +9,34 @@
 | `docs/design/mockup/` | Mockup with sample data. Not app code |
 | `tools/check-docs.mjs` | Checks the documents. Needs only Node.js |
 | `poc/` | [Test programs of Phase 4](../poc/README.md). Removed when their result is in the engine or in a report |
+| `Cargo.toml`, `Cargo.lock`, `clippy.toml`, `rustfmt.toml` | Rust workspace with exact versions, and the calls that no other package may use |
+| `crates/platform` | Read-only system calls |
+| `crates/safety` | Decides what may be removed |
+| `crates/core` | Scan, rules, duplicates, sizes, reports |
+| `crates/clean` | **The only package that moves or removes files** |
+| `crates/testkit` | Makes made-up files in marked folders. Only for tests |
+| `rules/` | Cleaning rules as data, one folder for each system |
+| `tools/test/` | Tests with power cuts and small test volumes. Only for throwaway computers |
 | `deny.toml` | Allowed licenses and sources for Rust packages, checked by `cargo-deny` |
 | `.github/` | Issue forms, pull request form, automatic checks of documents, dependencies and Phase 4 programs, monthly update of actions |
 | `.editorconfig`, `.gitattributes`, `.gitignore` | Same text format for everyone. Keeps build output, keys and private scan results out |
 
 ## Planned
 
-Folders are created when they get content.
-
 | Path | Purpose | From phase |
 |---|---|---|
-| `crates/phclean-platform` | Read-only system calls | 5 |
-| `crates/phclean-safety` | Decides what may be removed | 5 |
-| `crates/phclean-core` | Scan, rules, duplicates, sizes, reports | 5 |
-| `crates/phclean-clean` | **The only package that removes files** | 5 |
-| `rules/` | Cleaning rules as data, one folder for each system | 5 |
-| `tests/` | Tests across packages, attack tests, builder for made-up files | 5 |
 | `app/src`, `app/src-tauri` | Interface, and the window with its commands | 6 |
 | `packaging/` | Installer settings and icons | 9 |
 
-Lock files (`Cargo.lock`, `package-lock.json`, `rust-toolchain.toml`) arrive with the first package that needs them, in Phase 4. Phase 1 had planned them for Phase 3, but there is nothing to lock yet. The exact versions are recorded in [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).
+## Commands for the engine
+
+```text
+cargo test --workspace                  all tests, only with made-up files
+cargo clippy --workspace --all-targets  checks for mistakes and forbidden calls
+cargo fmt --all                         the common text form
+```
+
+The first two run for every change on seven computers. Tests with the real Trash, small volumes and power cuts run only on GitHub's throwaway computers.
 
 ## Branches and releases
 

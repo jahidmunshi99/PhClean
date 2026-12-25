@@ -1,0 +1,18 @@
+# Calls that change files. crates/clean is the only package that may use them, crates/testkit makes test files.
+disallowed-methods = [
+  { path = "std::fs::remove_file", reason = "only phclean-clean removes files" },
+  { path = "std::fs::remove_dir", reason = "only phclean-clean removes files" },
+  { path = "std::fs::remove_dir_all", reason = "only phclean-clean removes files" },
+  { path = "std::fs::rename", reason = "only phclean-clean moves files" },
+  { path = "std::fs::write", reason = "only phclean-clean writes files" },
+  { path = "std::fs::copy", reason = "only phclean-clean writes files" },
+  { path = "std::fs::File::create", reason = "only phclean-clean writes files" },
+  { path = "std::fs::File::create_new", reason = "only phclean-clean writes files" },
+  { path = "std::fs::create_dir", reason = "only phclean-clean writes files" },
+  { path = "std::fs::create_dir_all", reason = "only phclean-clean writes files" },
+  { path = "std::fs::set_permissions", reason = "only phclean-clean changes files" },
+  { path = "std::fs::hard_link", reason = "only phclean-clean changes files" },
+  { path = "std::fs::OpenOptions::write", reason = "only phclean-clean writes files" },
+  { path = "std::fs::OpenOptions::append", reason = "only phclean-clean writes files" },
+  { path = "std::process::Command::new", reason = "PhClean starts no other programs" },
+]

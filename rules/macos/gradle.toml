@@ -1,0 +1,16 @@
+[rule]
+id = "mac.gradle.cache"
+name = "Gradle downloads"
+category = "developer-cache"
+class = "REVIEW"
+default = false
+reason = "Downloaded libraries that were not used for 30 days. Gradle deletes them after the same time itself."
+effect = "An old project downloads them again and needs the internet."
+source = "https://docs.gradle.org/current/userguide/directory_layout.html"
+
+[[location]]
+base = "Home"
+path = ".gradle/caches/modules-2/files-2.1"
+
+[conditions]
+min_age_hours = 720

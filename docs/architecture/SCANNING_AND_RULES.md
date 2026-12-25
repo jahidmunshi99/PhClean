@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md). Details added in Phase 5 are proposed in [decision 0013](../decisions/0013-details-from-the-engine.md).
 
 A scan reads metadata, never changes anything, and never follows a link. **A file becomes a cleaning candidate only when a named rule explains why.**
 
@@ -55,17 +55,18 @@ Rules are TOML files in `rules/windows`, `rules/macos` and `rules/linux`. They a
 id        = "win.chrome.cache"
 name      = "Google Chrome cache"
 category  = "browser-cache"
-class     = "SAFE"
+class     = "REVIEW"
 reason    = "Copies of web pages. Chrome downloads them again when needed."
 effect    = "Pages may load more slowly the first time."
+source    = "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
 
-[[rule.location]]
+[[location]]
 base      = "LocalAppData"
 path      = "Google/Chrome/User Data/{profile}/Cache"
 profile   = ["Default", "Profile *"]
 requires  = ["Preferences"]
 
-[rule.conditions]
+[conditions]
 not_running    = ["chrome.exe"]
 min_age_hours  = 0
 ```
@@ -74,11 +75,14 @@ min_age_hours  = 0
 |---|---|
 | `base` | A folder the system names, such as `LocalAppData`. Never a drive letter |
 | `path` | Exact folder names. A pattern can stand for one level only, never for "everything below" |
+| `files` | Names of the files that count, for example only `*.log`. Without it, all files in this folder and below |
+| `source` | Page that explains why the files can go |
+| `default` | `false` for developer caches, which the user has to switch on |
 | `requires` | Something that must exist beside the location, to prove that the layout is the expected one |
 | `not_running` | Programs that must be closed |
 | `min_age_hours` | Minimum time since last use or change |
 
-The example shows the format. P4-10 checks the real folder names.
+The folder names of Chrome, Edge and Firefox were checked in Phase 4. On Linux, Firefox 147 and later keep profiles in `~/.config/mozilla/firefox`, older ones in `~/.mozilla/firefox`.
 
 **A rule that does not fit is skipped, not stretched.** If the layout is unknown or a condition cannot be checked, there is no candidate.
 
@@ -89,15 +93,17 @@ The example shows the format. P4-10 checks the real folder names.
 3. Every rule has a source that explains why the location is disposable.
 4. A new rule starts as REVIEW. It becomes SAFE only after a test with the real app: clean, restart, nothing lost.
 
-### Planned rules for 1.0
+### Rules for 1.0
 
-| Group | Windows | macOS | Linux | Class |
+The files are in [`rules/`](../../rules): 12 for Windows, 12 for macOS and 11 for Linux. **All of them are REVIEW now.** The class below is the goal after the test with the real app.
+
+| Group | Windows | macOS | Linux | Class, planned |
 |---|---|---|---|---|
 | Browser cache: Chrome, Edge, Firefox | Yes | Yes | Yes | SAFE |
 | Browser cache: Safari | | Yes, if access allows | | SAFE |
 | Thumbnail cache | Yes | | Yes | SAFE |
 | Temporary files | Older than 7 days | Older than 7 days | Older than 10 days | REVIEW |
-| Crash reports and dumps | Yes | Yes | Yes | REVIEW |
+| Crash reports and dumps | Yes | Yes | No, they need administrator rights | REVIEW |
 | Logs of named apps | Yes | Yes | Yes | REVIEW |
 | Caches of named apps | Yes | Yes | Yes | SAFE after proof |
 | Developer caches: npm, pip, Cargo, Gradle | Off by default | Off by default | Off by default | REVIEW |

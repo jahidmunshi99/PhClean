@@ -1,0 +1,13 @@
+[rule]
+id = "linux.thumbnails"
+name = "Thumbnails"
+category = "thumbnails"
+class = "REVIEW"
+reason = "Small preview pictures. The file manager makes them again."
+effect = "Folders with pictures show previews more slowly the first time."
+source = "https://specifications.freedesktop.org/thumbnail/latest-single"
+
+[[location]]
+base = "Cache"
+path = "thumbnails"
+files = ["*.png"]

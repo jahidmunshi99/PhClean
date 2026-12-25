@@ -1,0 +1,21 @@
+[rule]
+id = "mac.firefox.cache"
+name = "Firefox cache"
+category = "browser-cache"
+class = "REVIEW"
+reason = "Copies of web pages, pictures and scripts. Firefox loads them again when needed."
+effect = "Pages may open more slowly the first time."
+source = "https://support.mozilla.org/en-US/kb/how-clear-firefox-cache"
+
+[[location]]
+base = "Caches"
+path = "Firefox/Profiles/{profile}/cache2"
+profile = ["*.*"]
+
+[[location]]
+base = "Caches"
+path = "Firefox/Profiles/{profile}/startupCache"
+profile = ["*.*"]
+
+[conditions]
+not_running = ["firefox"]

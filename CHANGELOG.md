@@ -4,10 +4,11 @@ All notable changes are listed here, newest first. The form follows [Keep a Chan
 
 ## Unreleased
 
-There is no release. The project is in planning.
+There is no release and no app yet.
 
 ### Added
 
+- Phase 5: the engine. Safe file access, safety policy, scan, 35 cleaning rules, exact duplicates, storage analysis, cleaning, Trash, put back, history and recovery, with the [test report](docs/project/test-reports/2026-12-25-engine.md).
 - Phase 4: test programs for safe moves, the Trash, speed, recovery and packages, an automatic check of licenses and known weaknesses, and the [test report](docs/project/test-reports/2026-12-25-proof-of-concept.md).
 - Phase 3: license, policies, contribution guide, testing strategy, roadmap, build and release plan, registers, issue forms and an automatic check of the documents.
 - Phase 2: design of all 26 screens in light and dark, design system, interaction rules, clickable mockup.
@@ -16,5 +17,6 @@ There is no release. The project is in planning.
 
 ### Changed
 
+- Details that the engine settled are proposed in [decision 0013](docs/decisions/0013-details-from-the-engine.md). For example, every cleaning rule starts as "Check first".
 - The storage map uses neutral colors and one color for areas that can be cleaned, instead of a color for each kind of file. Approved with Phase 2.
 - Oxlint is proposed instead of ESLint, because ESLint's TypeScript support does not work with TypeScript 7. See [decision 0011](docs/decisions/0011-oxlint-instead-of-eslint.md).

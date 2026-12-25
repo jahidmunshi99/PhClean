@@ -1,0 +1,17 @@
+[rule]
+id = "linux.cargo.cache"
+name = "Cargo downloads"
+category = "developer-cache"
+class = "REVIEW"
+default = false
+reason = "Downloaded Rust packages. Cargo fetches them again when needed."
+effect = "The next build downloads more and needs the internet."
+source = "https://doc.rust-lang.org/cargo/guide/cargo-home.html"
+
+[[location]]
+base = "Home"
+path = ".cargo/registry/cache"
+files = ["*.crate"]
+
+[conditions]
+not_running = ["cargo"]

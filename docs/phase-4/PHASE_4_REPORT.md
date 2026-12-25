@@ -1,6 +1,6 @@
 # Phase 4 report: proof of concept
 
-**Status:** READY FOR REVIEW
+**Status:** APPROVED by the owner on 2026-12-25, with decision 0012 and with keeping Tauri
 
 Small test programs confirmed the architecture: files can be moved, trashed and put back safely on all three systems, and no attack made them take a wrong file. They also found **mistakes in the written design**, which are corrected in a proposal for you. **There is still no app**, and no personal file was touched.
 

@@ -1,0 +1,13 @@
+[rule]
+id = "win.thumbnails"
+name = "Thumbnails"
+category = "thumbnails"
+class = "REVIEW"
+reason = "Small preview pictures. Windows makes them again."
+effect = "Folders with pictures show previews more slowly the first time."
+source = "https://www.microsoft.com/en-us/windows/learning-center/how-to-delete-temporary-files"
+
+[[location]]
+base = "LocalAppData"
+path = "Microsoft/Windows/Explorer"
+files = ["thumbcache_*.db"]

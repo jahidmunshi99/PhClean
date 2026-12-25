@@ -2,6 +2,8 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
+> Details added in Phase 5 are proposed in [decision 0013](../decisions/0013-details-from-the-engine.md).
+
 ## Main types
 
 | Type | Content |
@@ -28,10 +30,11 @@ SQLite, one file in the user's app data folder, readable only by the user.
 ```mermaid
 erDiagram
   RUN ||--o{ RUN_ITEM : contains
+  RUN ||--o{ BUNDLE : uses
   RUN {
     text id PK
-    text started_at
-    text finished_at
+    int started_at
+    int finished_at
     text tool
     text method
     text state
@@ -49,15 +52,24 @@ erDiagram
     blob original_path
     blob identity
     int size
+    int on_disk
     int modified_at
     text rule_id
     text state
     blob new_place
+    int bundle
+    text bundle_name
     text error_code
   }
+  BUNDLE {
+    text run_id FK
+    int number
+    blob staged_at
+    blob trashed_at
+  }
   SCAN_SUMMARY {
-    text id PK
-    text finished_at
+    int id PK
+    int finished_at
     text kind
     int junk_bytes
     int cache_bytes
@@ -90,8 +102,13 @@ stateDiagram-v2
   quarantined --> restored
   trashed --> restored
   planned --> failed
-  staged --> failed
+  staged --> failed: a different file was swapped in
+  planned --> unknown: found nowhere after a crash
+  staged --> unknown: found nowhere after a crash
+  quarantined --> deleted: user agreed
 ```
+
+A file in a bundle has no place of its own: it is in the bundle, under its name there. Times are seconds since 1970.
 
 The database is upgraded in numbered steps with a backup first. If it is damaged, PhClean keeps the file, starts a new one, and says that old history is not available. Cleaning stays off until the staging folder was checked.
 
