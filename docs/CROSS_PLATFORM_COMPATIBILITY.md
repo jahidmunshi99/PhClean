@@ -36,7 +36,7 @@
 | NTFS, APFS, ext4, Btrfs, XFS | Planned | Planned. Safe moves proven in Phase 4 |
 | ReFS, HFS+ | Planned | Planned. Safe moves proven in Phase 4 |
 | exFAT, FAT32 on Windows and Linux | Planned | Planned with the Trash of the system, if the volume has one. Hard links do not exist there |
-| exFAT, FAT32 on macOS | Planned | **Not in 1.0** (proposed): macOS offers no safe move there, so nothing could be put back safely |
+| exFAT, FAT32 on macOS | Planned | **Not in 1.0**: macOS offers no safe move there, so nothing could be put back safely |
 | Network folders | Yes, slowly | **Never** |
 | Read-only volumes | Yes | Never |
 | Files that exist only in the cloud | Listed, never opened | Never |

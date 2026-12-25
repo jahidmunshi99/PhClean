@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
 
 Each system has one adapter behind the same interface. **An adapter reports what the system says and decides nothing.** Reading lives in `phclean-platform`. Moving and deleting live in `phclean-clean`.
 
@@ -27,8 +27,8 @@ A missing ability is a normal answer (`Unsupported` with a reason), not an error
 
 | Need | Call | Note |
 |---|---|---|
-| List folder | `GetFileInformationByHandleEx`, directory classes | Returns identity and attributes in one pass |
-| Open without links | `NtCreateFile` with a parent handle and `OBJ_DONT_REPARSE` | Works in [a Microsoft moderator's test](https://learn.microsoft.com/answers/a/12957558), but the documentation is unclear. P4-01 |
+| List folder | `GetFileInformationByHandleEx`, directory classes | Returns identity and attributes in one pass. FAT32 and exFAT need the older class |
+| Open without links | `NtCreateFile` with a parent handle and `FILE_OPEN_REPARSE_POINT`, one level at a time | Opens a link itself, never its target. Its type is then checked and links are refused |
 | Identity | [`FILE_ID_INFO`](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info) | Volume number plus 128-bit file number |
 | Link or not | [Reparse tag](https://learn.microsoft.com/en-gb/windows/win32/fileio/reparse-point-tags) | Links and mounts are never entered. Cloud tags are handled separately |
 | Cloud-only | [`FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/placeholders_guidance) | Never read such a file |
@@ -42,7 +42,7 @@ Paths longer than 260 characters are supported. Dates and sizes come from the fo
 
 | Need | Call | Note |
 |---|---|---|
-| List folder | `getattrlistbulk` | Many entries per call |
+| List folder | `getattrlistbulk` | Many entries per call. Folders that may be passed but not listed are opened with `O_SEARCH` |
 | Open without links | `openat` with `O_NOFOLLOW_ANY` | |
 | Identity | Device and inode number | |
 | Cloud-only | `SF_DATALESS`, and downloads switched off for scan threads | [Apple's technical note](https://developer.apple.com/documentation/technotes/tn3150-getting-ready-for-data-less-files.md) describes both |
@@ -56,7 +56,7 @@ Paths longer than 260 characters are supported. Dates and sizes come from the fo
 
 | Need | Call | Note |
 |---|---|---|
-| List folder | `getdents64`, `statx` | |
+| List folder | `getdents64`, `statx` | Always through a newly opened handle. Btrfs shows an older handle only what was there when it was opened |
 | Open without links | `openat2` | Kernel 5.6 or later. All supported distributions have it |
 | Identity | Device and inode number, mount ID | Mount ID also finds bind mounts |
 | Known folders | XDG variables and `user-dirs` | |

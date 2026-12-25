@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
 
 **Files are first moved into a private folder on the same volume, checked there, and only then sent to the Trash or deleted.** That middle step closes the gap in which a file could be swapped after the last check.
 
@@ -46,9 +46,12 @@ The rename stays on one volume, so no content is copied. It never overwrites any
 |---|---|---|
 | Linux | `openat2` with "no links", `renameat2` with "no replace" | [openat2](https://www.man7.org/linux/man-pages/man2/openat2.2.html), [renameat2](https://www.man7.org/linux/man-pages/man2/renameat2.2.html) |
 | macOS | `openat` with `O_NOFOLLOW_ANY`, `renameatx_np` with `RENAME_EXCL` and `RENAME_NOFOLLOW_ANY` | [open](https://keith.github.io/xcode-man-pages/open.2.html), [rename](https://leancrew.com/all-this/man/man2/rename.html) |
-| Windows | Open by parent handle without following reparse points, then rename the open handle | [FILE_RENAME_INFO](https://learn.microsoft.com/en-us/windows/desktop/api/winbase/ns-winbase-file_rename_info) |
+| Windows | Open by parent handle with the option that opens a link itself, refuse it if it is one, then rename the open handle | [FILE_RENAME_INFO](https://learn.microsoft.com/en-us/windows/desktop/api/winbase/ns-winbase-file_rename_info) |
 
-P4-01 and P4-05 must prove this on real systems.
+Phase 4 proved this on real systems (P4-01, P4-05).
+
+- **A different file can be left in the staging folder.** If another program swaps a file during the move and takes its place again, the wrong file cannot go back. It stays whole, and the result names it and offers to put it back.
+- **exFAT and FAT32 under macOS** have no move that is safe against overwriting. Such volumes are analyzed, not cleaned, in 1.0.
 
 ## After staging
 
@@ -61,7 +64,7 @@ P4-01 and P4-05 must prove this on real systems.
 
 | System | Trash call | New place is known from |
 |---|---|---|
-| Windows | [`ITransferSource::RecycleItem`](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-itransfersource-recycleitem) | The returned item |
+| Windows | [`ITransferSource::RecycleItem`](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-itransfersource-recycleitem) | The returned item. The usual `IFileOperation` is never used: it deleted files for good in the Phase 4 tests |
 | macOS | [`trashItem(at:resultingItemURL:)`](https://developer.apple.com/tutorials/data/documentation/foundation/filemanager/trashitem(at:resultingitemurl:).md) | The returned address |
 | Linux | [Trash specification 1.0](https://specifications.freedesktop.org/trash/1.0) | PhClean writes the entry itself |
 
@@ -71,9 +74,9 @@ The staging folder is also the quarantine. Files stay there only if the Trash is
 
 ## Journal and recovery
 
-The full list of planned items is saved before the first file moves. Results are saved in batches, at least every second. A saved plan survives a crash or power failure because the database [syncs each commit](https://www2.sqlite.org/wal.html) in the chosen mode.
+The full list of planned items is saved before the first file moves. Results are saved in batches, at least every second. **Before each batch is saved, the changed folders are written to disk**, so the journal never knows more than the disk. A saved plan survives a crash or power failure because the database [syncs each commit](https://www2.sqlite.org/wal.html) in the chosen mode.
 
-At start, PhClean looks for an unfinished run and checks each item on disk:
+At start, PhClean looks for an unfinished run and checks each item on disk. The number of the device is not compared, because it can change at a restart. File number, size and time decide. On FAT32 and exFAT only name, size and time do, because the file number changes with a move.
 
 | Found | Meaning | Action |
 |---|---|---|

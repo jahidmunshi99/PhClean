@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
 
 A scan reads metadata, never changes anything, and never follows a link. **A file becomes a cleaning candidate only when a named rule explains why.**
 
@@ -78,7 +78,7 @@ min_age_hours  = 0
 | `not_running` | Programs that must be closed |
 | `min_age_hours` | Minimum time since last use or change |
 
-The example shows the format. P4-10 checks the real folder names.
+The folder names of Chrome, Edge and Firefox were checked in Phase 4. On Linux, Firefox 147 and later keep profiles in `~/.config/mozilla/firefox`, older ones in `~/.mozilla/firefox`.
 
 **A rule that does not fit is skipped, not stretched.** If the layout is unknown or a condition cannot be checked, there is no candidate.
 

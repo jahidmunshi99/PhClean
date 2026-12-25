@@ -2,7 +2,7 @@
 
 A careful storage cleaner for Windows, macOS and Linux. It shows what fills your disk and lets you remove only what you choose.
 
-> **Status: planning. There is no app yet and nothing to download.** Phases 0 to 3 are approved. Phase 4, the proof of concept with small test programs, is ready for review. See the [phase tracker](docs/project/PHASE_TRACKER.md).
+> **Status: planning. There is no app yet and nothing to download.** Phases 0 to 4 are approved. Phase 5, the engine, is in progress. See the [phase tracker](docs/project/PHASE_TRACKER.md).
 
 ![The Dashboard as designed, with sample data](docs/design/mockup/pictures/03-dashboard-light.webp)
 

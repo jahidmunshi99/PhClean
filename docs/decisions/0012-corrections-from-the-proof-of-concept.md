@@ -1,6 +1,6 @@
 # 0012: Corrections from the proof of concept
 
-**Status:** PROPOSED, 2026-12-25. Approved together with Phase 4
+**Status:** APPROVED with Phase 4, 2026-12-25
 
 ## Problem
 
@@ -26,4 +26,4 @@ The [Phase 4 tests](../project/test-reports/2026-12-25-proof-of-concept.md) conf
 ## Consequences
 
 - Saving results costs a little time, because the disk must finish first. Results are saved in batches, at least every second, so the cost stays small.
-- The approved documents get these changes after approval. Until then they carry a note that points here.
+- The architecture documents contain these changes since the approval.
