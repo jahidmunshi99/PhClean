@@ -10,8 +10,8 @@ use phclean_core::rules::{Category, QuickScan, Rule, quick_scan};
 use phclean_core::scan::{Exclusions, Scan, scan};
 use phclean_core::tree::{Id, display_path};
 use phclean_platform::{volume_of, volumes};
-use std::path::PathBuf;
 use std::collections::HashSet;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 

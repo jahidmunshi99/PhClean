@@ -48,6 +48,7 @@ test('duplicates are compared, and one copy always stays', async ({ page, comput
   await expect(copies.nth(1).getByRole('checkbox')).toBeDisabled()
   await expect(copies.first().getByRole('checkbox')).toBeEnabled()
   await copies.first().getByRole('radio').check()
+  await expect(copies.first().getByRole('img', { name: /^Preview of/ })).toBeVisible()
   await check(page, 'compare')
   await page.getByRole('button', { name: 'All groups' }).first().click()
   await expect(page.getByRole('button', { name: /^Compare/ }).first()).toBeFocused()
@@ -97,7 +98,9 @@ test('the storage pages show what takes the space', async ({ page, computer }) =
   await expect(steps).toHaveCount(1)
 
   await page.getByRole('link', { name: 'Large files' }).click()
-  await page.getByRole('combobox', { name: 'Larger than' }).selectOption('10 MB')
+  await expect(page.getByText('No files larger than 100 MB')).toBeVisible()
+  await check(page, 'large-none')
+  await page.getByRole('button', { name: 'Show files over 10 MB' }).click()
   await expect(page.getByRole('row').nth(1)).toBeVisible()
   await check(page, 'large')
   await page.getByRole('button', { name: /^Preview of/ }).first().click()
@@ -108,18 +111,37 @@ test('the storage pages show what takes the space', async ({ page, computer }) =
 })
 
 test('the Trash gives back single files, and deletes only after the dialog of the system', async ({ page, computer }) => {
+  test.setTimeout(120_000)
   await open(page)
-  await page.getByRole('link', { name: /^(Trash|Recycle Bin)$/ }).click()
-  await expect(title(page)).toBeFocused()
-  await check(page, 'trash')
+  const trash = page.getByRole('link', { name: /^(Trash|Recycle Bin)$/ })
+  await trash.click()
+  await expect(page.getByText(/is empty/)).toBeVisible()
+  await check(page, 'trash-empty')
+  await deepScan(page)
+  await page.getByRole('button', { name: 'Select all except one in each group' }).click()
+  await page.getByRole('button', { name: 'Preview cleaning' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: /^Move to/ }).click()
+  await expect(title(page)).toContainText(/is in the/)
+
+  await trash.click()
   const boxes = page.getByRole('checkbox')
-  const before = await boxes.count()
-  if (before > 0) {
-    await page.getByRole('button', { name: /^Empty/ }).click()
-    await expect(page.getByText(/is empty/)).toBeVisible()
-    await check(page, 'trash-empty')
-  }
-  void computer
+  await expect(boxes).toHaveCount(4)
+  await boxes.first().check()
+  await check(page, 'trash')
+  await page.getByRole('button', { name: 'Put back' }).click()
+  await expect(page.getByText('1 file is back in its old folder.')).toBeVisible()
+  await expect(boxes).toHaveCount(3)
+
+  // The dialog of the system says no.
+  computer.pretend('delete_from_trash', () => ({ ok: { agreed: false, failed: 0 } }))
+  await page.getByRole('button', { name: /^Empty/ }).click()
+  await expect(page.getByRole('button', { name: /^Empty/ })).toBeEnabled()
+  await expect(boxes).toHaveCount(3)
+  computer.pretend('delete_from_trash', async () => computer.ask('delete_from_trash', { items: [] }))
+  await page.getByRole('button', { name: /^Empty/ }).click()
+  await expect(page.getByText(/is empty/)).toBeVisible()
+  await expect(page.getByText('Deleted.')).toBeVisible()
 })
 
 test('settings apply at once, and nothing is deleted without a question', async ({ page, computer }) => {

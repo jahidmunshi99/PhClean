@@ -20,10 +20,12 @@ type Props = {
   act?: (line: FileLine) => ReactNode
   tools?: ReactNode
   searchable?: boolean
+  /** Shown when the list is empty without a search. */
+  empty?: ReactNode
 }
 
 /** A list of files of any length. Only the visible lines exist, and only the visible parts are asked for. */
-export function FileList({ name, load, third, tick, act, tools, searchable = true }: Props) {
+export function FileList({ name, load, third, tick, act, tools, searchable = true, empty }: Props) {
   const [search, setSearch] = useState('')
   const [asked, setAsked] = useState('')
   const [total, setTotal] = useState<number | null>(null)
@@ -88,7 +90,8 @@ export function FileList({ name, load, third, tick, act, tools, searchable = tru
       </div>}
       <p className="vh" role="status">{total === null ? '' : t('files', { count: total })}</p>
       {total === null && <Loading title={t('files.loading')} />}
-      {total === 0 && <Empty icon={Search} title={t('files.none')} text={t('files.none.text')} />}
+      {total === 0 && !asked && empty}
+      {total === 0 && (asked || !empty) && <Empty icon={Search} title={t('files.none')} text={t('files.none.text')} />}
       {total !== null && total > 0 && (
         <div className="lines" ref={box} role="table" aria-label={name} aria-rowcount={total + 1} tabIndex={0}>
           <div role="rowgroup" className="line top-line">

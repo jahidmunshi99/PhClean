@@ -109,7 +109,12 @@ impl Running {
 
 impl Shared {
     /// Starts a job, if no other one runs.
-    pub(crate) fn start(self: &Arc<Self>, kind: Kind, total: Option<u64>, work: impl FnOnce(&Shared, &Running) -> Reply<Outcome> + Send + 'static) -> Reply<Job> {
+    pub(crate) fn start(
+        self: &Arc<Self>,
+        kind: Kind,
+        total: Option<u64>,
+        work: impl FnOnce(&Shared, &Running) -> Reply<Outcome> + Send + 'static,
+    ) -> Reply<Job> {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let mut slot = lock(&self.job.0);
         if slot.as_ref().is_some_and(|j| lock(&j.end).is_none()) {

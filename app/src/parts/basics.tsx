@@ -15,10 +15,12 @@ export const Rich = ({ text }: { text: string }) =>
 export function Head({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
   const h1 = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    const key = takeFocus()
-    const before = key && document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)
-    ;(before || h1.current)?.focus()
+    ;(takeFocus() ?? h1.current)?.focus()
   }, [])
+  useEffect(() => {
+    // The list came after the title. Do not take the focus from where the user already went.
+    if (document.activeElement === h1.current) takeFocus()?.focus()
+  })
   useEffect(() => {
     document.title = `${title} - PhClean`
   }, [title])

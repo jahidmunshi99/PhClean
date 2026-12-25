@@ -24,7 +24,7 @@ fn main() {
             println!("{text}");
             if text.starts_with("ok ") {
                 pages.fetch_add(1, Ordering::Relaxed);
-            } else if text == "done" && pages.load(Ordering::Relaxed) >= 10 {
+            } else if text == "done" && pages.load(Ordering::Relaxed) >= 24 {
                 window.app_handle().exit(0);
             } else {
                 window.app_handle().exit(1);

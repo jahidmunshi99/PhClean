@@ -12,7 +12,7 @@
     throw new Error(`waited too long for: ${what}. Page: ${document.body.innerText.slice(0, 300)}`)
   }
   const title = (text) => until(`title ${text}`, () => document.querySelector('h1')?.innerText.match(text))
-  const named = (role, text) => [...document.querySelectorAll(role)].find((e) => (e.ariaLabel ?? e.innerText).trim().match(text) && !e.disabled)
+  const named = (role, text) => [...document.querySelectorAll(role)].find((e) => (e.ariaLabel ?? e.labels?.[0]?.innerText ?? e.innerText).trim().match(text) && !e.disabled)
   const press = async (role, text) => (await until(`${role} ${text}`, () => named(role, text))).click()
   const check = async (page) => {
     const { violations } = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })
@@ -25,6 +25,11 @@
   document.addEventListener('securitypolicyviolation', (e) => blocked.push(e.effectiveDirective))
 
   const walk = async () => {
+    await title(/^See what fills your disk/)
+    await check('Welcome')
+    await press('button', /^Set up PhClean/)
+    await check('Setup')
+    await press('button', /^Skip setup/)
     await title(/free$/)
     await check('Dashboard')
     await press('button', /^Quick scan/)
@@ -52,6 +57,36 @@
     await press('button', /^Put back$/)
     await until('the files are back', () => document.body.innerText.match(/files are back in their old folders/))
     await check('History')
+
+    await press('a', /^Dashboard/)
+    await press('button', /^Deep scan/)
+    await check('Deep scan')
+    await press('input', /^Duplicates/)
+    await press('button', /^Start deep scan/)
+    await title(/in extra copies/)
+    await check('Duplicates')
+    await press('button', /^Compare Beach/)
+    await until('the picture', () => document.querySelector('img.pic')?.naturalWidth)
+    await check('Comparison')
+    await press('a', /^Storage/)
+    await until('the kinds', () => document.querySelector('.hb'))
+    await check('Storage')
+    await press('a', /^Map/)
+    await until('the map', () => document.querySelector('.map button'))
+    await check('Map')
+    await press('a', /^Large files/)
+    await press('button', /^Show files over 10 MB/)
+    await until('the large files', () => document.querySelector('.line.at'))
+    await check('Large files')
+    await press('a', /^(Trash|Recycle Bin)$/)
+    await title(/^(Trash|Recycle Bin)/)
+    await check('Trash')
+    await press('a', /^Settings/)
+    for (const [page, sign] of [['General', 'Row height'], ['Exclusions', 'Always protected'], ['Privacy', 'Nothing stored|Delete'], ['Access', 'Your user folder'], ['About', 'MIT License']]) {
+      await press('a', new RegExp(`^${page}`))
+      await until(page, () => document.body.innerText.match(sign))
+      await check(page)
+    }
 
     const ask = (name) => __TAURI_INTERNALS__.invoke(name, { args: null }).then(() => 'answered', () => 'refused')
     if ((await ask('delete_everything')) !== 'refused') throw new Error('an unknown command was answered')

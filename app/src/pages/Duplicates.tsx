@@ -178,7 +178,10 @@ export function Compare({ id }: { id: number }) {
   const keep = (item: number) => {
     const copies = new Map(app.copies)
     copies.delete(item)
-    set({ keep: new Map(app.keep).set(id, item), copies })
+    const other = new Map(app.keep)
+    if (item === group.copies[0]?.file.id) other.delete(id)
+    else other.set(id, item)
+    set({ keep: other, copies })
   }
   const remove = (item: number, yes: boolean) => {
     const copies = new Map(app.copies)

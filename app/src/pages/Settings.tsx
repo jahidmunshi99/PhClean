@@ -9,6 +9,7 @@ import { Button, Empty, Head, Icon, Loading, Note, Page, ProblemNote, Rich, Sele
 import { Tabs } from '../parts/Tabs'
 import { type PageName, set, useApp } from '../state'
 import { t } from '../text'
+import { copySizes } from '../text/names'
 
 type At = Extract<PageName, 'settings' | 'exclusions' | 'privacy' | 'access' | 'about'>
 
@@ -21,8 +22,6 @@ function Line({ title, text, children }: { title: string; text: string; children
   const id = useId()
   return <div className="set"><div><h3>{title}</h3><p id={id}>{text}</p></div><div>{children(id)}</div></div>
 }
-
-const MB = 1024 * 1024
 
 export function Settings() {
   const { settings } = useApp()
@@ -46,7 +45,7 @@ export function Settings() {
       <section>
         <h2 className="gap">{t('settings.scanning')}</h2>
         <Line title={t('quick.developer')} text={t('settings.developer.text')}>{(about) => <input type="checkbox" aria-label={t('quick.developer')} aria-describedby={about} checked={settings['rule.developer'] === 'on'} onChange={(e) => save('rule.developer')(e.target.checked ? 'on' : 'off')} />}</Line>
-        {list('duplicate_min_size', t('settings.copies'), t('settings.copies.text'), String(MB), [[String(MB), size(MB)], [String(10 * MB), size(10 * MB)], [String(100 * MB), size(100 * MB)]])}
+        {list('duplicate_min_size', t('settings.copies'), t('settings.copies.text'), copySizes[0]?.[0] ?? '', copySizes)}
       </section>
       <section>
         <h2 className="gap">{t('settings.cleaning')}</h2>
@@ -161,14 +160,20 @@ export function Privacy() {
 export function Access() {
   const [all, setAll] = useState<Place[] | null>(null)
   const [problem, setProblem] = useState<Failure | null>(null)
-  const [turn, setTurn] = useState(0)
   useEffect(() => {
-    setAll(null)
     call('get_access').then(setAll, (e: unknown) => setProblem(failure(e)))
-  }, [turn])
+  }, [])
+  const again = async () => {
+    setAll(null)
+    try {
+      setAll(await call('get_access'))
+    } catch (e) {
+      setProblem(failure(e))
+    }
+  }
   const { overview } = useApp()
   return (
-    <SettingsPage at="access" text={t('access.text')} act={<Button onClick={() => setTurn(turn + 1)}>{t('access.again')}</Button>}>
+    <SettingsPage at="access" text={t('access.text')} act={<Button onClick={() => void again()}>{t('access.again')}</Button>}>
       <Note><Rich text={t(overview?.administrator ? 'administrator' : 'access.rights')} /></Note>
       {problem && <ProblemNote problem={problem} />}
       {!all && !problem && <Loading title={t('access.checking')} />}

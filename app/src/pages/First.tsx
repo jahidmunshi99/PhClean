@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, CircleX, Eye, Lock, ShieldCheck, TriangleAlert, Undo2 } from 'lucide-react'
+import { Circle, CircleCheck, Eye, Lock, ShieldCheck, TriangleAlert, Undo2 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { attempt, choose, go, refresh } from '../actions'
 import { call, failure } from '../engine/call'
@@ -107,7 +107,7 @@ export function Recovery() {
         <label className="choice"><input type="radio" name="decision" checked={decision === 'finish'} onChange={() => setDecision('finish')} aria-describedby="finish" /><b>{t('recovery.finish')}</b><span id="finish">{t('recovery.finish.text', { files: aside })}</span></label>
       </fieldset>
       <div className="gap"><Note>{t('recovery.note')}</Note></div>
-      {r.unknown > 0 && <Note kind="warn"><Icon as={CircleX} />{t('recovery.unknown.text')}</Note>}
+      {r.unknown > 0 && <Note kind="warn">{t('recovery.unknown.text')}</Note>}
       <div className="btns"><Button look="primary" disabled={going} onClick={() => void decide()}>{going ? t('confirm.starting') : t('preview.continue')}</Button><Button disabled={going} onClick={() => go({ page: 'dashboard' })}>{t('recovery.later')}</Button></div>
     </Bare>
   )

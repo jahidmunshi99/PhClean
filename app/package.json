@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "oxlint --type-aware",
-    "unit": "vitest run",
+    "unit": "vitest run --dir src",
     "e2e": "playwright test"
   },
   "dependencies": {

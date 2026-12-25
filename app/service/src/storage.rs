@@ -98,7 +98,8 @@ impl App {
         let deep = self.shared.deep_of(args.scan)?;
         let found = deep.duplicates.as_ref().ok_or(Failure::new("NOT_SEARCHED"))?;
         let gone = lock(&deep.gone);
-        let mut all: Vec<Copies> = found.groups.iter().enumerate().filter_map(|(id, g)| copies(id, g, &gone)).filter(|c| args.kind.is_empty() || c.kind == args.kind).collect();
+        let mut all: Vec<Copies> =
+            found.groups.iter().enumerate().filter_map(|(id, g)| copies(id, g, &gone)).filter(|c| args.kind.is_empty() || c.kind == args.kind).collect();
         match args.sort.as_str() {
             "name" => all.sort_by_cached_key(|c| c.name.to_lowercase()),
             "copies" => all.sort_by_key(|c| (Reverse(c.copies), Reverse(c.bytes))),
@@ -123,7 +124,12 @@ impl App {
             file: FileLine { why: c.refused.as_ref().map(why), ..line(c.id, &c.path, g.size, deep.scan.tree.modified(c.id)) },
             names: c.names,
         };
-        Ok(CopyGroup { id: args.group, size: g.size, why: keep_name(g.why).into(), copies: g.copies.iter().filter(|c| !gone.contains(&c.id)).map(copy).collect() })
+        Ok(CopyGroup {
+            id: args.group,
+            size: g.size,
+            why: keep_name(g.why).into(),
+            copies: g.copies.iter().filter(|c| !gone.contains(&c.id)).map(copy).collect(),
+        })
     }
 
     pub fn get_storage(&self, args: GetScan) -> Reply<Storage> {
@@ -138,7 +144,12 @@ impl App {
             bytes,
             files,
             unknown,
-            kinds: all.types().into_iter().filter(|(_, t)| t.files > 0).map(|(k, t)| KindTotal { kind: kind_name(k).into(), bytes: t.on_disk, files: t.files }).collect(),
+            kinds: all
+                .types()
+                .into_iter()
+                .filter(|(_, t)| t.files > 0)
+                .map(|(k, t)| KindTotal { kind: kind_name(k).into(), bytes: t.on_disk, files: t.files })
+                .collect(),
             folders: all.largest_folders(8).into_iter().map(|id| FolderLine { id, path: display_path(&tree.path(id)), bytes: all.total(id).on_disk }).collect(),
             duplicates: deep.duplicates.is_some(),
         })
@@ -254,7 +265,9 @@ impl App {
                 let deep = deep()?;
                 let (tree, all) = (&deep.scan.tree, Analysis::new(&deep.scan.tree));
                 let folders = tree.ids().filter(|&i| tree.kind(i) == Node::Folder);
-                let rows = folders.map(|i| (i, all.total(i))).map(|(i, t)| vec![path_cell(&tree.path(i), home), t.on_disk.into(), t.size.into(), t.files.into(), t.unknown.into()]);
+                let rows = folders
+                    .map(|i| (i, all.total(i)))
+                    .map(|(i, t)| vec![path_cell(&tree.path(i), home), t.on_disk.into(), t.size.into(), t.files.into(), t.unknown.into()]);
                 Table { columns: vec!["folder", "size_on_disk", "size", "files", "unreadable_folders"], rows: rows.collect() }
             }
             "duplicates" => {
@@ -262,7 +275,9 @@ impl App {
                 let found = deep.duplicates.as_ref().ok_or(Failure::new("NOT_SEARCHED"))?;
                 let hash = |g: &dup::Group| g.hash.iter().map(|b| format!("{b:02x}")).collect::<String>();
                 let rows = found.groups.iter().enumerate();
-                let rows = rows.flat_map(|(n, g)| g.copies.iter().map(move |c| vec![(n as u64 + 1).into(), path_cell(&c.path, home), g.size.into(), hash(g).as_str().into()]));
+                let rows = rows.flat_map(|(n, g)| {
+                    g.copies.iter().map(move |c| vec![(n as u64 + 1).into(), path_cell(&c.path, home), g.size.into(), hash(g).as_str().into()])
+                });
                 Table { columns: vec!["group", "path", "size", "hash"], rows: rows.collect() }
             }
             _ => return Err(Failure::new("BAD_INPUT")),

@@ -9,6 +9,9 @@ export function driveName({ name }: Drive): string {
   return name === '/' ? t('drive.system') : honest(name)
 }
 
+/** The smallest size of a duplicate, as the user chooses it. The first one is the usual one. */
+export const copySizes: [string, string][] = [[String(1024 * 1024), '1 MB'], [String(10 * 1024 * 1024), '10 MB'], [String(100 * 1024 * 1024), '100 MB']]
+
 const kinds = ['image', 'video', 'audio', 'document', 'archive', 'app', 'code', 'other'] as const
 
 export const kindOptions = (): [string, string][] => [['', t('kind.all')], ...kinds.map((k): [string, string] => [k, t(`kind.${k}`)])]

@@ -71,9 +71,8 @@ pub fn run(change: impl FnOnce(WebviewWindowBuilder<'_, Wry, AppHandle>) -> Webv
             let settings = app.config().app.windows.first().ok_or("the settings describe the window")?.clone();
             debug_assert_eq!(settings.url, WebviewUrl::default());
             // The page is part of the program. No link may lead anywhere else.
-            let window = WebviewWindowBuilder::from_config(app.handle(), &settings)?.on_navigation(|url| {
-                matches!((url.scheme(), url.host_str()), ("tauri", Some("localhost")) | ("http", Some("tauri.localhost" | "localhost")))
-            });
+            let window = WebviewWindowBuilder::from_config(app.handle(), &settings)?
+                .on_navigation(|url| matches!((url.scheme(), url.host_str()), ("tauri", Some("localhost")) | ("http", Some("tauri.localhost" | "localhost"))));
             change(window).build()?;
             Ok(())
         })

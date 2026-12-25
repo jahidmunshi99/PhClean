@@ -136,7 +136,7 @@ impl Practice {
         }
         for &(name, size) in PERSONAL {
             // Files with the same size are copies.
-            w.old_file(w.home(name), &content(size, size), 90);
+            w.old_file(w.home(name), &personal(name, size), 90);
         }
     }
 
@@ -147,6 +147,22 @@ impl Practice {
         bin.refuses = self.refuses.clone();
         Ok(Engine::open(places, policy, Box::new(bin))?)
     }
+}
+
+/// Drawings and a letter, so that the previews have something to show. Whatever follows the end of a picture is ignored.
+fn personal(name: &str, size: u32) -> Vec<u8> {
+    let mut bytes = content(size, size);
+    let start: &[u8] = if name.contains("Beach") {
+        include_bytes!("../assets/beach.png")
+    } else if name.contains("Mountain") {
+        include_bytes!("../assets/mountain.png")
+    } else if name.ends_with(".txt") {
+        return b"Dear reader,\n\nthis letter is made up. PhClean wrote it for its practice computer.\n".repeat(40);
+    } else {
+        return bytes;
+    };
+    bytes[..start.len()].copy_from_slice(start);
+    bytes
 }
 
 /// Different bytes for each `seed`, so that only wanted copies are equal.

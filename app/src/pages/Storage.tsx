@@ -1,5 +1,5 @@
 import { hierarchy, treemap, treemapSquarify } from 'd3-hierarchy'
-import { ChartBarStacked, ChevronRight, Eye, FolderOpen, Folder as FolderIcon } from 'lucide-react'
+import { ChartBarStacked, ChevronRight, Eye, File, FolderOpen, Folder as FolderIcon } from 'lucide-react'
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { choose, go, preview } from '../actions'
 import { call, failure } from '../engine/call'
@@ -70,13 +70,19 @@ export function Storage() {
           <h2>{t('storage.folders')}</h2>
           <Table name={t('storage.folders')} columns={[{ text: t('copies.folder') }, { text: t('files.size'), look: 'num' }]}>
             {all.folders.map((f) => (
-              <tr key={f.id}><th scope="row"><button type="button" className="text wrap-any" data-key={`f${f.id}`} onClick={() => go({ page: 'map', row: f.id })}>{honest(f.path)}</button></th><td className="num"><b>{size(f.bytes)}</b></td></tr>
+              <tr key={f.id}><th scope="row"><button type="button" className="text wrap-any" data-key={`f${f.id}`} onClick={() => go({ page: 'map', row: f.id })}>{honest(inside(all.places, f.path))}</button></th><td className="num"><b>{size(f.bytes)}</b></td></tr>
             ))}
           </Table>
         </section>
       </div>
     </Page>
   )
+}
+
+/** With one measured place, its own path in front of every folder says nothing new. */
+export function inside(places: string[], path: string): string {
+  const start = places.length === 1 ? places[0] : undefined
+  return start && path.startsWith(start) && path.length > start.length + 1 ? path.slice(start.length).replace(/^[/\\]/, '') : path
 }
 
 type Box = { area: Area | null; x: number; y: number; w: number; h: number }
@@ -144,7 +150,6 @@ function AreaMap({ view, at, setAt, open }: { view: FolderView; at: number; setA
           type="button"
           tabIndex={n === focused ? 0 : -1}
           className={`${b.area?.folder ? 'd' : ''}${b.area?.partly ? ' x' : ''}${b.area?.id === at ? ' at' : ''}`}
-          aria-label={areaName(b.area, view)}
           aria-pressed={b.area?.id === at}
           title={areaName(b.area, view)}
           style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
@@ -152,7 +157,8 @@ function AreaMap({ view, at, setAt, open }: { view: FolderView; at: number; setA
           onDoubleClick={() => b.area?.folder && open(b.area)}
           onKeyDown={(e) => keys(e, b.area)}
         >
-          {b.w > 60 && b.h > 24 && <span><b>{b.area ? honest(b.area.name) : t('map.rest')}</b>{b.h > 44 && size(b.area?.bytes ?? view.other_bytes)}</span>}
+          <span className="vh">{areaName(b.area, view)}</span>
+          {b.w > 60 && b.h > 24 && <span aria-hidden="true"><b>{b.area ? honest(b.area.name) : t('map.rest')}</b>{b.h > 44 && size(b.area?.bytes ?? view.other_bytes)}</span>}
         </button>
       ))}
     </div>
@@ -170,11 +176,13 @@ export function StorageMap({ start }: { start?: number }) {
   const [table, setTable] = useState(asTable)
   const [problem, setProblem] = useState<Failure | null>(null)
   const heading = useRef<HTMLElement>(null)
+  const moved = useRef<'asked' | 'arrived' | null>(null)
   useEffect(() => {
     if (scan === null) return
     let mine = true
     call('get_folder', { scan, folder }).then((v) => {
       if (!mine) return
+      if (moved.current) moved.current = 'arrived'
       setView(v)
       setAt(v.areas[0]?.id ?? -1)
     }, (e: unknown) => setProblem(failure(e)))
@@ -183,9 +191,15 @@ export function StorageMap({ start }: { start?: number }) {
     }
   }, [scan, folder])
   const enter = (id: number | null) => {
+    moved.current = 'asked'
     setFolder(id)
-    heading.current?.focus()
   }
+  // The area that had the focus is gone. The path takes it, so that Backspace works at once.
+  useEffect(() => {
+    if (moved.current !== 'arrived') return
+    moved.current = null
+    heading.current?.focus()
+  })
   const up = () => {
     const parent = view?.steps.at(-2)
     if (parent) enter(parent.id)
@@ -275,6 +289,7 @@ export function Large({ kind: first = '' }: { kind?: string }) {
     else large.delete(l.id)
     set({ large })
   }
+  const smaller = sizes[sizes.findIndex(([least]) => least === min) + 1]
   const act = (l: FileLine): ReactNode => (
     <>
       <button type="button" className="icon" aria-label={t('show.preview', { name: honest(l.name) })} title={t('show.preview.short')} onClick={() => setSeen(l)}><Icon as={Eye} /></button>
@@ -293,6 +308,11 @@ export function Large({ kind: first = '' }: { kind?: string }) {
         third={{ title: t('kind'), cell: (l) => (l.why ? whyText(l.why) : t(`kind.${l.category ?? 'other'}` as 'kind.other')) }}
         tick={{ on: (l) => app.large.has(l.id), set: tick, can: (l) => l.why === null, name: (l) => `${honest(l.name)}, ${size(l.bytes)}${l.why ? `, ${whyText(l.why)}` : ''}` }}
         act={act}
+        empty={
+          <Empty icon={File} title={t('large.none', { size: sizes.find(([least]) => least === min)?.[1] ?? '' })} text={t(smaller ? 'large.none.text' : 'files.none.type')}>
+            {smaller && <Button onClick={() => void choose('large_file_size', smaller[0])}>{t('large.smaller', { size: smaller[1] })}</Button>}
+          </Empty>
+        }
         tools={
           <>
             <Select label={t('large.min')} value={min} options={sizes} onChange={(v) => void choose('large_file_size', v)} />

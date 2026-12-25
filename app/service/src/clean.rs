@@ -36,7 +36,8 @@ impl App {
                 let q = s.quick_of(args.scan)?;
                 let without: HashSet<Id> = args.without.iter().copied().collect();
                 let tree = &q.quick.scan.tree;
-                let items: HashSet<Id> = args.rows.iter().flat_map(|&r| q.open(r)).flat_map(|f| f.items.iter().copied()).filter(|i| !without.contains(i)).collect();
+                let items: HashSet<Id> =
+                    args.rows.iter().flat_map(|&r| q.open(r)).flat_map(|f| f.items.iter().copied()).filter(|i| !without.contains(i)).collect();
                 let items = items.into_iter().filter(|&i| !excluded.covers(&tree.path(i))).collect();
                 s.engine.create_plan(Selection::Rules { quick: &q.quick, items: &items }, method)?
             }

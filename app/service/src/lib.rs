@@ -4,8 +4,8 @@
 #![forbid(unsafe_code)]
 
 mod clean;
-pub mod desktop;
 mod convert;
+pub mod desktop;
 mod jobs;
 mod practice;
 mod scans;

@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react'
 import { back, go, lastDeep, startScan } from '../actions'
 import { call, failure } from '../engine/call'
 import type { Failure, ScanPlace } from '../engine/types'
-import { honest, size } from '../format'
+import { honest } from '../format'
 import { Button, Head, Icon, Page, ProblemNote } from '../parts/basics'
 import { isBusy, useApp } from '../state'
 import { t } from '../text'
+import { copySizes } from '../text/names'
 
 export function Deep() {
   const { job, settings } = useApp()
@@ -77,7 +78,7 @@ export function Deep() {
         <section>
           <h2>{t('deep.limits')}</h2>
           <dl className="facts wide">
-            <div><dt>{t('settings.copies')}</dt><dd>{size(Number(settings.duplicate_min_size ?? 1024 * 1024))}</dd></div>
+            <div><dt>{t('settings.copies')}</dt><dd>{(copySizes.find(([bytes]) => bytes === settings.duplicate_min_size) ?? copySizes[0])?.[1]}</dd></div>
             <div><dt>{t('deep.excluded')}</dt><dd>{excluded}</dd></div>
           </dl>
           <Button look="quiet" id="exclusions" onClick={() => go({ page: 'exclusions' })}>{t('deep.excluded.show')}</Button>

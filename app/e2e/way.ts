@@ -11,7 +11,7 @@ export async function open(page: Page) {
 }
 
 export async function deepScan(page: Page) {
-  await open(page)
+  await page.getByRole('link', { name: 'Dashboard' }).click()
   await page.getByRole('button', { name: 'Deep scan' }).click()
   await page.getByRole('checkbox', { name: 'Duplicates' }).check()
   await page.getByRole('button', { name: 'Start deep scan' }).click()

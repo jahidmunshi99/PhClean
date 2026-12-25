@@ -8,22 +8,24 @@ import { nameSystem } from './text'
 const left: { place: Place; focus: string | null }[] = []
 let focusNext: string | null = null
 
-/** The page reads this once, after it is drawn. Nothing means: focus the title. */
-export function takeFocus() {
-  const key = focusNext
-  focusNext = null
-  return key
+/** Finds the control that was used on this page before. A page that is still loading asks again when it is complete. */
+export function takeFocus(): HTMLElement | null {
+  const found = focusNext === null ? null : document.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusNext)}"]`)
+  if (found) focusNext = null
+  return found
 }
 
 export function go(place: Place) {
   const at = document.activeElement?.closest('[data-key]')?.getAttribute('data-key') ?? null
   left.push({ place: get().place, focus: at })
   if (left.length > 50) left.shift()
+  focusNext = null
   set({ place, ended: null })
 }
 
 /** Back to a page. The focus returns to the control that was used there. */
 export function back(place: Place) {
+  focusNext = null
   const found = left.findLastIndex((l) => l.place.page === place.page)
   if (found >= 0) {
     focusNext = left[found]?.focus ?? null
@@ -58,7 +60,15 @@ export function applySettings(settings: T.Settings) {
 }
 
 export async function choose(key: string, value: string) {
-  applySettings(await call('set_setting', { key, value }))
+  const before = get().settings
+  // The answer takes a moment. The control shows the new value at once.
+  applySettings({ values: { ...before, [key]: value } })
+  try {
+    applySettings(await call('set_setting', { key, value }))
+  } catch (e) {
+    applySettings({ values: before })
+    throw e
+  }
 }
 
 export async function start() {

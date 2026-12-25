@@ -2,8 +2,6 @@
 export const en = {
   'files_one': '{{count, number}} file',
   'files_other': '{{count, number}} files',
-  'folders_one': '{{count, number}} folder',
-  'folders_other': '{{count, number}} folders',
 
   'practice': '<b>Practice version.</b> All files here are made up. Your own files are never read or changed.',
   'administrator': '<b>PhClean runs as an administrator.</b> It does not need these rights. You can look around, but cleaning stays off until you start it normally.',
@@ -285,7 +283,6 @@ export const en = {
   'history.tool.duplicates': 'Duplicates',
   'history.tool.large_files': 'Large files',
   'history.details': 'Details of the cleaning {{when}}',
-  'history.took': 'Took',
   'history.can-return': 'Can be put back',
   'history.checking': 'Checking the {{bin}}',
   'history.put-back': 'Put everything back',
@@ -403,7 +400,6 @@ export const en = {
   'deep.excluded.show': 'Show excluded places',
   'deep.cloud': 'Files that exist only in the cloud are listed but never downloaded.',
   'scanning.comparing': 'Comparing files of the same size',
-  'scanning.compared': '{{done}} of {{all}} files compared',
 
   'copies.empty': 'Look for duplicates',
   'copies.empty.text': 'PhClean compares the contents of files with the same size. It reads them but does not change them.',
@@ -485,6 +481,10 @@ export const en = {
   'map.key.file': 'File',
   'large.text': 'Large does not mean unneeded. PhClean only shows the size, you decide.',
   'large.min': 'Larger than',
+  'large.none': 'No files larger than {{size}}',
+  'large.none.text': 'Choose a smaller size to see more files.',
+  'large.smaller': 'Show files over {{size}}',
+  'files.none.type': 'Choose another type of file.',
   'large.selected_one': '{{count, number}} file. It can only go to the {{bin}}.',
   'large.selected_other': '{{count, number}} files. They can only go to the {{bin}}.',
 
