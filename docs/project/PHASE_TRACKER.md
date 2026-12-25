@@ -6,8 +6,8 @@
 | 1 Architecture | APPROVED, 2026-12-25 | [Report](../phase-1/PHASE_1_REPORT.md) |
 | 2 Interface design | APPROVED, 2026-12-25 | [Report](../phase-2/PHASE_2_REPORT.md) |
 | Gate: architecture and design approved | APPROVED, 2026-12-25 | Both reports above |
-| 3 Documents and repository | READY FOR REVIEW | [Report](../phase-3/PHASE_3_REPORT.md) |
-| 4 Proof of concept | NOT STARTED | |
+| 3 Documents and repository | APPROVED, 2026-12-25 | [Report](../phase-3/PHASE_3_REPORT.md) |
+| 4 Proof of concept | IN PROGRESS | |
 | 5 Engine | NOT STARTED | |
 | 6 Interface | NOT STARTED | |
 | 7 Platforms | NOT STARTED | |

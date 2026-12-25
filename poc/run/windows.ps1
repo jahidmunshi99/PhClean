@@ -6,8 +6,18 @@ $out = "$PWD/results.md"
 $failed = 0
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 function Run {
-  & $poc @args | Out-File $out -Append -Encoding utf8
-  if ($LASTEXITCODE -ne 0) { $script:failed = 1 }
+  # A call into Windows can wait for a dialog that nobody sees, so every run has a time limit.
+  $list = $args | ForEach-Object { if ("$_" -match ' |\\$') { '"' + ("$_" -replace '\\$', '\\') + '"' } else { "$_" } }
+  Write-Host "$(Get-Date -Format HH:mm:ss) $list"
+  $one = "$env:RUNNER_TEMP\one.txt"
+  $p = Start-Process $poc -ArgumentList $list -PassThru -NoNewWindow -RedirectStandardOutput $one
+  $null = $p.Handle
+  if (-not $p.WaitForExit(600000)) {
+    $p.Kill(); $p.WaitForExit()
+    "**Stopped after 10 minutes:** $list`n" | Out-File $out -Append -Encoding utf8
+    $script:failed = 1
+  } elseif ($p.ExitCode -ne 0) { $script:failed = 1 }
+  Get-Content $one -Encoding utf8 | Out-File $out -Append -Encoding utf8
 }
 $os = Get-CimInstance Win32_OperatingSystem
 "# $($os.Caption) $($os.Version), $($env:PROCESSOR_ARCHITECTURE)`n" | Out-File $out -Encoding utf8
@@ -59,11 +69,11 @@ Run crash
 Run speed --title "NTFS"
 
 $programs = @(
-  @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", '--headless=new', '--no-first-run'),
-  @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", '--headless=new', '--no-first-run'),
-  @("$env:ProgramFiles\Mozilla Firefox\firefox.exe", '--headless'))
+  @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", '--no-first-run', '--no-default-browser-check'),
+  @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", '--no-first-run', '--no-default-browser-check'),
+  @("$env:ProgramFiles\Mozilla Firefox\firefox.exe", '-new-window'))
 foreach ($p in $programs) { if (Test-Path $p[0]) { Start-Process $p[0] -ArgumentList ($p[1..9] + 'https://example.com/') } }
-Start-Sleep 25
+Start-Sleep 40
 Run browsers --expect running
 Stop-Process -Name chrome, msedge, firefox -Force -ErrorAction SilentlyContinue
 Start-Sleep 5

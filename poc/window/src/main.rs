@@ -27,7 +27,7 @@ fn report(app: tauri::AppHandle, m: Measured) -> String {
         "| Measured | Value |\n|---|---|\n| System | {} {} |\n| Web view | {view} |\n| Browser engine | {} |\n\
          | Layout of 2,000 areas | {:.1} ms |\n| Draw 2,000 areas, middle and slowest | {:.1} ms, {:.1} ms |\n\
          | Time between pictures, middle and slowest of {} | {:.1} ms, {:.1} ms |\n\
-         | Page cannot reach the internet | {} |\n| From start to the end of the measurement | {up} ms |\n",
+         | Page rules stop a request to the internet | {} |\n| From start to the end of the measurement | {up} ms |\n",
         std::env::consts::OS,
         std::env::consts::ARCH,
         m.engine.replace('|', "/"),

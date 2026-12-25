@@ -1,6 +1,6 @@
 # 0011: Oxlint instead of ESLint
 
-**Status:** PROPOSED, 2026-12-25. Approved together with Phase 3
+**Status:** APPROVED with Phase 3, 2026-12-25
 
 ## Problem
 

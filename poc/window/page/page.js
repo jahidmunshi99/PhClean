@@ -40,7 +40,11 @@ function frame(now) {
 
 async function finish() {
   draw(1)
-  const blocked = await fetch('https://example.com/').then(() => false, () => true)
+  // The page rules must stop the request themselves. A failed request alone would prove nothing.
+  let blocked = false
+  document.addEventListener('securitypolicyviolation', e => { blocked ||= e.effectiveDirective === 'connect-src' })
+  await fetch('https://example.com/').catch(() => {})
+  await new Promise(done => setTimeout(done, 200))
   const m = {
     layout_ms, blocked, frames: gaps.length, engine: navigator.userAgent,
     draw_ms: middle(draws), slowest_draw_ms: Math.max(...draws),

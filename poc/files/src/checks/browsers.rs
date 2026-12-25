@@ -9,8 +9,8 @@ type Any = Box<dyn std::error::Error>;
 
 struct Browser {
     name: &'static str,
-    /// Folder that holds the profiles, seen from the system folder in `base`.
-    profiles: (&'static str, &'static str),
+    /// Folders that can hold the profiles: a variable of the system and the path below it.
+    profiles: &'static [(&'static str, &'static str)],
     /// Folder that holds the caches of these profiles.
     caches: (&'static str, &'static str),
     /// A file that every real profile has.
@@ -24,7 +24,7 @@ struct Browser {
 const BROWSERS: &[Browser] = &[
     Browser {
         name: "Chrome",
-        profiles: ("LOCALAPPDATA", "Google/Chrome/User Data"),
+        profiles: &[("LOCALAPPDATA", "Google/Chrome/User Data")],
         caches: ("LOCALAPPDATA", "Google/Chrome/User Data"),
         proof: "Preferences",
         folders: &["Cache", "Code Cache", "GPUCache"],
@@ -32,7 +32,7 @@ const BROWSERS: &[Browser] = &[
     },
     Browser {
         name: "Edge",
-        profiles: ("LOCALAPPDATA", "Microsoft/Edge/User Data"),
+        profiles: &[("LOCALAPPDATA", "Microsoft/Edge/User Data")],
         caches: ("LOCALAPPDATA", "Microsoft/Edge/User Data"),
         proof: "Preferences",
         folders: &["Cache", "Code Cache", "GPUCache"],
@@ -40,7 +40,7 @@ const BROWSERS: &[Browser] = &[
     },
     Browser {
         name: "Firefox",
-        profiles: ("APPDATA", "Mozilla/Firefox/Profiles"),
+        profiles: &[("APPDATA", "Mozilla/Firefox/Profiles")],
         caches: ("LOCALAPPDATA", "Mozilla/Firefox/Profiles"),
         proof: "prefs.js",
         folders: &["cache2", "startupCache"],
@@ -51,7 +51,7 @@ const BROWSERS: &[Browser] = &[
 const BROWSERS: &[Browser] = &[
     Browser {
         name: "Chrome",
-        profiles: ("HOME", "Library/Application Support/Google/Chrome"),
+        profiles: &[("HOME", "Library/Application Support/Google/Chrome")],
         caches: ("HOME", "Library/Caches/Google/Chrome"),
         proof: "Preferences",
         folders: &["Cache", "Code Cache"],
@@ -59,7 +59,7 @@ const BROWSERS: &[Browser] = &[
     },
     Browser {
         name: "Edge",
-        profiles: ("HOME", "Library/Application Support/Microsoft Edge"),
+        profiles: &[("HOME", "Library/Application Support/Microsoft Edge")],
         caches: ("HOME", "Library/Caches/Microsoft Edge"),
         proof: "Preferences",
         folders: &["Cache", "Code Cache"],
@@ -67,7 +67,7 @@ const BROWSERS: &[Browser] = &[
     },
     Browser {
         name: "Firefox",
-        profiles: ("HOME", "Library/Application Support/Firefox/Profiles"),
+        profiles: &[("HOME", "Library/Application Support/Firefox/Profiles")],
         caches: ("HOME", "Library/Caches/Firefox/Profiles"),
         proof: "prefs.js",
         folders: &["cache2", "startupCache"],
@@ -78,7 +78,7 @@ const BROWSERS: &[Browser] = &[
 const BROWSERS: &[Browser] = &[
     Browser {
         name: "Chrome",
-        profiles: ("HOME", ".config/google-chrome"),
+        profiles: &[("HOME", ".config/google-chrome")],
         caches: ("HOME", ".cache/google-chrome"),
         proof: "Preferences",
         folders: &["Cache", "Code Cache"],
@@ -86,7 +86,7 @@ const BROWSERS: &[Browser] = &[
     },
     Browser {
         name: "Edge",
-        profiles: ("HOME", ".config/microsoft-edge"),
+        profiles: &[("HOME", ".config/microsoft-edge")],
         caches: ("HOME", ".cache/microsoft-edge"),
         proof: "Preferences",
         folders: &["Cache", "Code Cache"],
@@ -94,7 +94,7 @@ const BROWSERS: &[Browser] = &[
     },
     Browser {
         name: "Firefox",
-        profiles: ("HOME", ".mozilla/firefox"),
+        profiles: &[("HOME", ".config/mozilla/firefox"), ("HOME", ".mozilla/firefox")],
         caches: ("HOME", ".cache/mozilla/firefox"),
         proof: "prefs.js",
         folders: &["cache2", "startupCache"],
@@ -111,13 +111,16 @@ pub fn run(expect: &str, title: &str) -> Result<bool, Any> {
         let running = system.processes().values().filter(|p| p.name().eq_ignore_ascii_case(b.process)).count();
         report.check((running > 0) == (expect == "running"), format!("{}: is it running?", b.name), format!("{running} processes named {:?}", b.process));
         let base = |(variable, path): (&str, &str)| -> PathBuf { Path::new(&std::env::var_os(variable).unwrap_or_default()).join(path) };
-        let (profiles, caches) = (base(b.profiles), base(b.caches));
-        let Ok(list) = fs::read_dir(&profiles) else {
-            report.check(false, format!("{}: profile folder", b.name), format!("nothing at {}", b.profiles.1));
-            continue;
-        };
-        let real: Vec<_> = list.flatten().map(|e| e.file_name()).filter(|n| profiles.join(n).join(b.proof).is_file()).collect();
-        report.check(!real.is_empty(), format!("{}: profiles with {:?}", b.name, b.proof), format!("{} in {}", real.len(), b.profiles.1));
+        let caches = base(b.caches);
+        let mut real = Vec::new();
+        for (variable, path) in b.profiles {
+            let folder = base((*variable, *path));
+            let names = || fs::read_dir(&folder).into_iter().flatten().flatten().map(|e| e.file_name());
+            real.extend(names().filter(|n| folder.join(n).join(b.proof).is_file()));
+            // The names help to find out what changed when a browser moves its folders. This runs on throwaway computers only.
+            report.note(format!("{}: folders below {path}", b.name), format!("{:?}", names().filter(|n| folder.join(n).is_dir()).take(8).collect::<Vec<_>>()));
+        }
+        report.check(!real.is_empty(), format!("{}: profiles with {:?}", b.name, b.proof), real.len().to_string());
         for folder in b.folders {
             let (mut found, mut files) = (0, 0);
             for profile in &real {

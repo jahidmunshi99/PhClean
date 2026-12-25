@@ -26,10 +26,10 @@ run crash
 run speed --title "APFS"
 
 browsers() {
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-first-run https://example.com/ >/dev/null 2>&1 &
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless=new --no-first-run https://example.com/ >/dev/null 2>&1 &
-  "/Applications/Firefox.app/Contents/MacOS/firefox" --headless https://example.com/ >/dev/null 2>&1 &
-  sleep 25
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --no-first-run --no-default-browser-check https://example.com/ >/dev/null 2>&1 &
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --no-first-run --no-default-browser-check https://example.com/ >/dev/null 2>&1 &
+  "/Applications/Firefox.app/Contents/MacOS/firefox" https://example.com/ >/dev/null 2>&1 &
+  sleep 40
   run browsers --expect running
   pkill -f "Google Chrome"; pkill -f "Microsoft Edge"; pkill firefox; sleep 5
   run browsers --expect closed

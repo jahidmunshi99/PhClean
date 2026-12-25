@@ -26,7 +26,7 @@ pub fn run(at: Option<&Path>, attempts: u64, title: &str) -> Result<bool, Any> {
         [("Folder swapped for a link", false), ("File swapped for another file", false), ("Folder swapped for a link, simple move by path", true)]
     {
         let folder_swap = what.starts_with("Folder");
-        let n = if by_path { attempts / 10 } else { attempts };
+        let n = attempts;
         let started = Instant::now();
         let (count, swaps) = attack(at, n, folder_swap, by_path)?;
         let text = format!(

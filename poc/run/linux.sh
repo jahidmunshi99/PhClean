@@ -32,11 +32,17 @@ run crash
 run speed --title "$(findmnt -no FSTYPE -T /tmp)"
 
 browsers() {
-  google-chrome --headless=new --no-first-run https://example.com/ >/dev/null 2>&1 &
-  microsoft-edge --headless=new --no-first-run https://example.com/ >/dev/null 2>&1 &
-  firefox --headless https://example.com/ >/dev/null 2>&1 &
-  sleep 25
+  # With a window on a made-up screen, because browsers without a window use other folders.
+  Xvfb :77 >/dev/null 2>&1 &
+  export DISPLAY=:77
+  sleep 1
+  google-chrome --no-first-run --no-default-browser-check https://example.com/ >/tmp/chrome.log 2>&1 &
+  microsoft-edge --no-first-run --no-default-browser-check https://example.com/ >/tmp/edge.log 2>&1 &
+  firefox https://example.com/ >/tmp/firefox.log 2>&1 &
+  sleep 40
   run browsers --expect running
+  ps -eo comm= | grep -iE "chrom|edge|fire" | sort | uniq -c
+  tail -n 3 /tmp/chrome.log /tmp/edge.log /tmp/firefox.log
   pkill chrome; pkill msedge; pkill firefox; sleep 5
   run browsers --expect closed
 }
