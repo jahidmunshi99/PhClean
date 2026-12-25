@@ -5,27 +5,16 @@ on:
 permissions:
   contents: read
 jobs:
-  speed:
+  look:
     strategy:
       fail-fast: false
       matrix:
         os: [windows-2025, windows-11-arm]
-        disk: [plain, own]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: cargo build --release --locked -p phclean-core --example speed
-      - shell: pwsh
-        run: |
-          Get-Volume | Out-Host; Get-PhysicalDisk | Out-Host; Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled | Out-Host
-          "temp: $env:TEMP, runner: $env:RUNNER_TEMP"
-          if ('${{ matrix.disk }}' -eq 'own') {
-            $file = "$env:RUNNER_TEMP\speed.vhdx"
-            "create vdisk file=`"$file`" maximum=16000 type=expandable`nselect vdisk file=`"$file`"`nattach vdisk`ncreate partition primary`nassign letter=V" | Out-File d.txt -Encoding ascii
-            diskpart /s d.txt; Format-Volume -DriveLetter V -FileSystem NTFS -Confirm:$false | Out-Host
-            $env:PHCLEAN_SPEED_DISK = $file; $env:TEMP = 'V:\'; $env:TMP = 'V:\'
-          }
-          cargo run --release --locked -p phclean-core --example speed -- 1000000
+      - shell: bash
+        run: for i in 1 2 3 4 5; do cargo test -q --locked -p phclean-core --test rules || exit 1; done
