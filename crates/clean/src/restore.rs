@@ -82,7 +82,7 @@ impl Engine {
         // For a file that another program had swapped in, there is no plan to compare with.
         let planned = if stray { dir.look(own)?.snapshot } else { item.snapshot };
         self.return_one(&dir, own, &planned, has_lasting_numbers(&dir) || stray, &target)?;
-        if item.state == ItemState::Trashed && item.new_place.is_some() {
+        if item.state != ItemState::Quarantined && item.new_place.is_some() {
             let _ = self.bin.forget(place);
         }
         Ok(target)

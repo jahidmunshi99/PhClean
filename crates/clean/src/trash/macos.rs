@@ -1,4 +1,4 @@
-use super::{Bin, Trashed, check_arrival};
+use super::{Bin, Put, Trashed, check_arrival};
 use crate::dir::Dir;
 use objc2::rc::Retained;
 use objc2_foundation::{NSFileManager, NSString, NSURL};
@@ -18,11 +18,11 @@ impl SystemBin {
 
 #[allow(private_interfaces)]
 impl Bin for SystemBin {
-    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Result<PathBuf> {
+    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Put {
         let path = from.path().join(name);
         crate::fence::check(&path)?;
         if from.look(name)?.snapshot != *planned {
-            return Err(Problem::Changed);
+            return Err(Problem::Changed.into());
         }
         let url = NSURL::fileURLWithPath(&NSString::from_str(path.to_str().ok_or(Problem::InvalidName)?));
         let mut place: Option<Retained<NSURL>> = None;

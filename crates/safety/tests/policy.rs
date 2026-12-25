@@ -55,6 +55,7 @@ fn a_cache_file_may_go() {
     assert!(allowed.folder().look(allowed.name()).is_ok());
     assert!(t.policy.judge(&file, &snapshot(&file), &tool, Method::Delete).is_ok());
     assert_eq!(t.policy.check_folder(&folder, &tool), Ok(()));
+    assert_eq!(t.policy.check_folder(&t.world.places.own, &Tool::Picked), Err(Reason::PhClean));
 }
 
 #[test]
@@ -395,9 +396,32 @@ fn putting_back() {
     assert_eq!(t.policy.may_return(&t.world.home("link")).err(), Some(Reason::Link));
 }
 
+/// Only a cache folder inside the profile is an exception, not one that holds the profile.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_profile_below_a_folder_named_cache_stays_protected() {
+    let mut world = World::new();
+    let config = world.area.dir(world.home("Cache")).unwrap();
+    world.places.bases.insert(Base::Config, config.clone());
+    let profile = world.area.dir(config.join("google-chrome")).unwrap();
+    let policy = Policy::new(&world.places, false).with_running(&[]);
+    assert_eq!(policy.may_return(&profile).err(), Some(Reason::Profile));
+}
+
 #[test]
 fn every_reason_has_a_sentence_and_a_known_code() {
     use phclean_platform::Problem;
+    for (reason, code) in [
+        (Reason::Changed, "CHANGED"),
+        (Reason::Link, "LINK"),
+        (Reason::CloudOnly, "CLOUD_ONLY"),
+        (Reason::UnclearName, "INVALID_PATH"),
+        (Reason::Running("x".into()), "IN_USE"),
+        (Reason::System, "REFUSED"),
+        (Reason::Problem(Problem::Exists), "EXISTS"),
+    ] {
+        assert_eq!(reason.code(), code);
+    }
     let known = ["ACCESS_DENIED", "IN_USE", "NOT_FOUND", "CHANGED", "REFUSED", "LINK", "CLOUD_ONLY", "DISK_FULL", "IO", "INVALID_PATH"];
     for r in [
         Reason::Changed,

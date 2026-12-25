@@ -108,6 +108,7 @@ impl<'a> Dir<'a> {
         if now != *planned {
             return Err(Problem::Changed);
         }
+        fence::moment("move");
         item.rename(self, name, to, new_name)?;
         // Between the look and the move, another program could have put a different file at this place.
         // On FAT volumes a file gets a new number when it moves. There, Windows is asked again through the handle that moved.
@@ -115,6 +116,7 @@ impl<'a> Dir<'a> {
         if moved.meta().snapshot.identity == item.now()?.snapshot.identity {
             return Ok(());
         }
+        fence::moment("back");
         match moved.rename(to, new_name, self, name) {
             Ok(()) => Err(Problem::SwappedAndPutBack),
             Err(_) => Err(Problem::SwappedAndKept),

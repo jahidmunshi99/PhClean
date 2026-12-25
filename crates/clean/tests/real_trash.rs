@@ -12,6 +12,7 @@ use lab::*;
 use phclean_clean::trash::{SystemBin, Trashed};
 use phclean_clean::*;
 use phclean_core::scan::Control;
+use phclean_platform::Places;
 use phclean_safety::Method;
 use phclean_testkit::World;
 use std::collections::BTreeSet;
@@ -22,7 +23,9 @@ fn lab() -> Option<Lab> {
         return None;
     }
     let world = World::new();
-    let bin = Box::new(SystemBin::new(&world.places));
+    // The Trash of a Mac is in the home folder of the person who runs the test.
+    let places = if cfg!(target_os = "macos") { Places::of_this_user().unwrap() } else { world.places.clone() };
+    let bin = Box::new(SystemBin::new(&places));
     Some(Lab::with(world, bin))
 }
 

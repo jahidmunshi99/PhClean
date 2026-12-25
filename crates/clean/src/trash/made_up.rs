@@ -1,4 +1,4 @@
-use super::{Bin, Trashed};
+use super::{Bin, NotTrashed, Put, Trashed};
 use crate::dir::Dir;
 use phclean_platform::{Folder, Kind, Problem, Result, Snapshot};
 use std::ffi::OsStr;
@@ -21,9 +21,9 @@ impl MadeUpBin {
 
 #[allow(private_interfaces)]
 impl Bin for MadeUpBin {
-    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Result<PathBuf> {
+    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Put {
         if self.refuses.load(Relaxed) {
-            return Err(Problem::TrashUnavailable);
+            return Err(Problem::TrashUnavailable.into());
         }
         let bin = Dir::open_or_create(&self.folder)?;
         loop {
@@ -37,10 +37,14 @@ impl Bin for MadeUpBin {
             bin.sync(false)?;
             crate::fence::step();
             return match from.move_to(name, planned, &bin, own.as_ref()) {
-                Ok(()) => bin.sync(false).map(|()| self.folder.join(own)),
+                Ok(()) => {
+                    bin.sync(false)?;
+                    Ok(self.folder.join(own))
+                }
+                Err(problem @ Problem::SwappedAndKept) => Err(NotTrashed { problem, stray: Some(self.folder.join(own)) }),
                 Err(e) => {
                     self.forget(&self.folder.join(own))?;
-                    Err(e)
+                    Err(e.into())
                 }
             };
         }

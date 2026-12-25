@@ -37,6 +37,25 @@ pub fn step() {
     }
 }
 
+/// A test can act as another program at the worst moment, for example between the last look at a file and its move.
+#[cfg(debug_assertions)]
+type Other = Box<dyn FnMut(&str)>;
+#[cfg(debug_assertions)]
+thread_local!(static OTHER: std::cell::RefCell<Option<Other>> = const { std::cell::RefCell::new(None) });
+
+#[cfg(debug_assertions)]
+pub fn other_program(acts: Option<Other>) {
+    OTHER.set(acts);
+}
+
+pub fn moment(_name: &str) {
+    #[cfg(debug_assertions)]
+    if let Some(mut acts) = OTHER.take() {
+        acts(_name);
+        OTHER.set(Some(acts));
+    }
+}
+
 #[cfg(all(test, debug_assertions))]
 mod tests {
     use super::*;

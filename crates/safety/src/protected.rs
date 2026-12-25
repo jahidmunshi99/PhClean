@@ -136,3 +136,26 @@ pub fn list(places: &Places) -> Vec<Guarded> {
     all.push(Guarded::new(&places.own, Reason::PhClean));
     all
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_that_are_protected_everywhere() {
+        for (name, reason) in [
+            (".SSH", Reason::Credentials),
+            ("Keychains", Reason::Credentials),
+            ("System Volume Information", Reason::System),
+            ("WinSxS", Reason::System),
+            ("lost+found", Reason::System),
+            ("WindowsApps", Reason::Programs),
+            ("$RECYCLE.BIN", Reason::Trash),
+            (".Trash-1000", Reason::Trash),
+            (".phclean-staging-1000", Reason::PhClean),
+        ] {
+            assert_eq!(by_name(OsStr::new(name)), Some(reason), "{name}");
+        }
+        assert_eq!(by_name(OsStr::new("trash")), None);
+    }
+}

@@ -1,4 +1,4 @@
-use super::{Bin, Trashed, check_arrival, read_small};
+use super::{Bin, Put, Trashed, check_arrival, read_small};
 use crate::dir::Dir;
 use phclean_platform::{Folder, Kind, Places, Problem, Result, Snapshot, volumes};
 use std::ffi::{OsStr, OsString};
@@ -75,11 +75,11 @@ fn read_note(bytes: &[u8]) -> Option<(u64, i64, PathBuf)> {
 
 #[allow(private_interfaces)]
 impl Bin for SystemBin {
-    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Result<PathBuf> {
+    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Put {
         let path = from.path().join(name);
         crate::fence::check(&path)?;
         if from.look(name)?.snapshot != *planned {
-            return Err(Problem::Changed);
+            return Err(Problem::Changed.into());
         }
         let place = recycle(&path).map_err(|e| match WIN32_ERROR((e.code().0 & 0xffff) as u32) {
             ERROR_SHARING_VIOLATION | ERROR_LOCK_VIOLATION => Problem::InUse,

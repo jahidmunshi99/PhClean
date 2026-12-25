@@ -16,6 +16,8 @@ pub mod trash;
 
 pub use db::{Bundle, Db, Item, ItemState, Record, RunState, ScanSummary};
 pub use engine::{Engine, EngineError};
+#[cfg(debug_assertions)]
+pub use fence::other_program;
 pub use plan::{IfRefused, PlanError, PlanItem, PlanView, Selection};
 pub use recovery::{Decision, Unfinished};
 pub use restore::{Confirmation, Returned};

@@ -1,6 +1,6 @@
 //! Trash specification 1.0: https://specifications.freedesktop.org/trash/1.0
 
-use super::{Bin, Trashed, read_small};
+use super::{Bin, NotTrashed, Put, Trashed, read_small};
 use crate::dir::Dir;
 use crate::engine::top_of_volume;
 use crate::time;
@@ -78,11 +78,11 @@ impl SystemBin {
 
 #[allow(private_interfaces)]
 impl Bin for SystemBin {
-    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Result<PathBuf> {
+    fn put(&self, from: &Dir, name: &OsStr, planned: &Snapshot) -> Put {
         let (root, top) = self.root_for(from)?;
         let trash = Dir::open_or_create(&root).map_err(|_| Problem::TrashUnavailable)?;
         if !Folder::open(root.parent().unwrap_or(&root))?.look(root.file_name().unwrap_or_default())?.mine {
-            return Err(Problem::TrashUnavailable);
+            return Err(Problem::TrashUnavailable.into());
         }
         let ready = |name: &str| Dir::open_or_create(&trash.path().join(name)).map_err(|_| Problem::TrashUnavailable);
         let (info, files) = (ready("info")?, ready("files")?);
@@ -111,17 +111,19 @@ impl Bin for SystemBin {
                     files.sync(false)?;
                     return Ok(root.join("files").join(own));
                 }
+                // It keeps its note, so that every Trash window shows it.
+                Err(problem @ Problem::SwappedAndKept) => return Err(NotTrashed { problem, stray: Some(root.join("files").join(own)) }),
                 Err(e) => {
                     self.forget(&root.join("files").join(&own))?;
                     match e {
                         Problem::Exists => {}
-                        Problem::OtherVolume => return Err(Problem::TrashUnavailable),
-                        e => return Err(e),
+                        Problem::OtherVolume => return Err(Problem::TrashUnavailable.into()),
+                        e => return Err(e.into()),
                     }
                 }
             }
         }
-        Err(Problem::TrashUnavailable)
+        Err(Problem::TrashUnavailable.into())
     }
 
     fn list(&self) -> Result<Vec<Trashed>> {

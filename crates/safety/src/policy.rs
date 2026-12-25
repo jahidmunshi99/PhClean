@@ -455,3 +455,24 @@ fn is_old_enough(meta: &Meta, min_age: Duration, now: SystemTime) -> bool {
     let last = meta.snapshot.modified.max(meta.accessed) as i128;
     now - last >= min_age.as_nanos() as i128
 }
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use phclean_testkit::World;
+
+    /// Real folders of the system, only looked at.
+    #[test]
+    fn volumes_that_are_never_cleaned() {
+        let world = World::new();
+        let policy = Policy::new(&world.places, false);
+        let check = |path: &str| policy.check_volume(&Folder::open(Path::new(path)).unwrap());
+        assert_eq!(policy.check_volume(&Folder::open(&world.places.home).unwrap()), Ok(()));
+        if cfg!(target_os = "linux") {
+            assert_eq!(check("/proc"), Err(Reason::UnknownVolume));
+        } else {
+            // The system volume of a Mac is read-only.
+            assert_eq!(check("/"), Err(Reason::ReadOnlyVolume));
+        }
+    }
+}

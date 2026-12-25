@@ -51,4 +51,11 @@ mod tests {
             assert!(!is_unclear_on_windows(OsStr::new(n)), "{n:?}");
         }
     }
+
+    #[test]
+    fn unclear_names_here() {
+        assert!(is_unclear(OsStr::new("a\0b")));
+        assert!(!is_unclear(OsStr::new("a b")));
+        assert_eq!(is_unclear(OsStr::new("a:b")), cfg!(windows));
+    }
 }

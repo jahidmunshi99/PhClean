@@ -7,6 +7,7 @@ use crate::fence::step;
 use crate::plan::{IfRefused, Plan, PlanError, PlanItem};
 use crate::restore::Confirmation;
 use crate::time;
+use crate::trash::NotTrashed;
 use phclean_core::duplicates::same_content;
 use phclean_core::scan::Control;
 use phclean_platform::{Folder, Problem, Snapshot, volume_of};
@@ -340,7 +341,8 @@ impl<'e> Job<'e> {
                     }
                 }
             }
-            Err(problem) => {
+            Err(NotTrashed { problem, stray }) => {
+                self.items[i].new_place = stray;
                 self.fail(i, &problem);
                 stop = matches!(problem, Problem::SwappedAndPutBack | Problem::SwappedAndKept | Problem::DiskFull);
             }
@@ -417,7 +419,7 @@ impl<'e> Job<'e> {
                 self.save()?;
                 Ok(false)
             }
-            Err(problem) => {
+            Err(NotTrashed { problem, .. }) => {
                 if if_refused == IfRefused::Quarantine {
                     for i in mine {
                         let stored = self.items[i].bundle.as_ref().map(|x| b.staged_at.join(&x.1));
