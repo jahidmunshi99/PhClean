@@ -250,7 +250,7 @@ fn looking_changes_nothing() {
     for n in ["Pictures/a", "Pictures/b", "Downloads/c"] {
         world.old_file(world.home(n), b"the same", 40);
     }
-    world.old_file(world.cache().join("pip/http/x"), b"cache", 40);
+    make(&world, "Temp:old");
     fn all(folder: &std::path::Path, found: &mut Vec<(PathBuf, Vec<u8>, std::time::SystemTime, bool)>) {
         for e in std::fs::read_dir(folder).unwrap() {
             let e = e.unwrap();
@@ -268,9 +268,10 @@ fn looking_changes_nothing() {
         found
     };
     let before = look();
-    let policy = Policy::new(&world.places, false).with_running(&[]);
+    let policy = Policy::new(&world.places, false).with_running(&["x"]);
     let rules = built_in().unwrap();
     let quick = quick_scan(&rules.iter().collect::<Vec<_>>(), &world.places, &policy, &Exclusions::default(), &Control::default());
+    // Reading the files above made them "just used" for the rules, so only the look counts here, not what is found.
     assert!(quick.scan.tree.len() > 1);
     let deep = scan(std::slice::from_ref(&world.places.home), &Exclusions::default(), &Control::default());
     let options = Options { min_size: 1, readers: 2, always_keep: vec![], passing: vec![] };
