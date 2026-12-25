@@ -293,6 +293,226 @@ struct ResolveRecovery {
     pub decision: Decision,
 }
 
+struct Copies {
+    /// Position in the list of groups.
+    pub id: u32,
+    pub name: String,
+    pub kind: String,
+    pub copies: u32,
+    /// Of one copy.
+    pub size: u64,
+    /// What removing all copies but one frees at most.
+    pub bytes: u64,
+    /// Copies that can be removed while the suggested one stays.
+    pub removable: Vec<u32>,
+}
+
+struct GetDuplicates {
+    pub scan: u64,
+    /// `size`, `name` or `copies`
+    pub sort: String,
+    /// One of the kinds of `get_storage`, or empty for all.
+    #[serde(default)]
+    pub kind: String,
+    pub offset: u32,
+    pub limit: u32,
+}
+
+struct Duplicates {
+    pub finished_at: i64,
+    pub total: u32,
+    /// Of all groups of this kind.
+    pub bytes: u64,
+    pub groups: Vec<Copies>,
+    pub cloud_only: u64,
+    pub changed: u64,
+}
+
+struct GetCopies {
+    pub scan: u64,
+    pub group: u32,
+}
+
+struct Copy {
+    pub file: FileLine,
+    /// More than one name leads to this file. Removing one name frees nothing.
+    pub names: u32,
+}
+
+struct CopyGroup {
+    pub id: u32,
+    pub size: u64,
+    /// Why the first copy is suggested to stay: `marked`, `protected`, `not_in_downloads`, `older`, `shorter_path` or `alphabet`.
+    pub why: String,
+    pub copies: Vec<Copy>,
+}
+
+struct GetScan {
+    pub scan: u64,
+}
+
+struct KindTotal {
+    pub kind: String,
+    pub bytes: u64,
+    pub files: u64,
+}
+
+struct FolderLine {
+    pub id: u32,
+    pub path: String,
+    pub bytes: u64,
+}
+
+struct Storage {
+    pub finished_at: i64,
+    pub places: Vec<String>,
+    pub bytes: u64,
+    pub files: u64,
+    /// Folders that could not be read. If this is not 0, the real size is larger.
+    pub unknown: u64,
+    pub kinds: Vec<KindTotal>,
+    pub folders: Vec<FolderLine>,
+    pub duplicates: bool,
+}
+
+struct GetFolder {
+    pub scan: u64,
+    /// Nothing means the place where the scan began.
+    pub folder: Option<u32>,
+}
+
+struct Area {
+    pub id: u32,
+    pub name: String,
+    pub folder: bool,
+    pub bytes: u64,
+    pub files: u64,
+    pub modified: i64,
+    /// Only a part could be read, so the real size is larger.
+    pub partly: bool,
+}
+
+struct Step {
+    pub id: u32,
+    pub name: String,
+}
+
+struct FolderView {
+    pub id: Option<u32>,
+    /// From the start of the scan to this folder.
+    pub steps: Vec<Step>,
+    pub bytes: u64,
+    pub files: u64,
+    pub partly: bool,
+    pub areas: Vec<Area>,
+    pub other_bytes: u64,
+    pub other_items: u64,
+}
+
+struct GetLargest {
+    pub scan: u64,
+    pub min_size: u64,
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub search: String,
+    /// `size`, `name` or `modified`
+    pub sort: String,
+    pub offset: u32,
+    pub limit: u32,
+}
+
+/// One file or folder of the last deep scan.
+struct ScanItem {
+    pub scan: u64,
+    pub item: u32,
+}
+
+struct FilePreview {
+    /// `text`, `picture` or `facts`
+    pub kind: String,
+    pub text: String,
+    /// There is more in the file.
+    pub cut: bool,
+    /// For a picture: its type, such as `image/png`, and its content as Base64.
+    pub media: String,
+    pub data: String,
+}
+
+struct TrashLine {
+    pub id: u32,
+    pub name: String,
+    pub from: Option<String>,
+    pub folder: bool,
+    pub bytes: Option<u64>,
+    pub deleted_at: Option<i64>,
+    /// Holds the files of one cleaning by PhClean.
+    pub cleaning: bool,
+}
+
+struct TrashList {
+    pub bytes: u64,
+    pub lines: Vec<TrashLine>,
+}
+
+struct Items {
+    /// Empty means everything.
+    pub items: Vec<u32>,
+}
+
+struct Deleted {
+    /// The user agreed in the dialog of the system.
+    pub agreed: bool,
+    pub failed: u32,
+}
+
+struct Exclusion {
+    pub id: u32,
+    /// `path`: left alone completely. `keep`: its copies always stay.
+    pub kind: String,
+    pub value: String,
+    /// It exists right now.
+    pub found: bool,
+}
+
+struct AddExclusion {
+    pub kind: String,
+    /// Asks for a file instead of a folder.
+    #[serde(default)]
+    pub file: bool,
+    /// An item of the last deep scan. Without it, the dialog of the system asks.
+    pub item: Option<ScanItem>,
+}
+
+struct RemoveExclusion {
+    pub id: u32,
+}
+
+struct Access {
+    /// `home`, `personal`, `caches`, `temporary` or `system`
+    pub place: String,
+    pub path: String,
+    /// `open`, `closed` or `missing`
+    pub state: String,
+}
+
+struct Stored {
+    /// Results in memory, until PhClean closes.
+    pub scan: u64,
+    pub history: u64,
+    pub cleanings: u32,
+    pub can_return: u32,
+}
+
+struct SaveReport {
+    /// `history`, `storage` or `duplicates`
+    pub what: String,
+    /// `csv` or `json`
+    pub format: String,
+    /// Replaces the home folder by `~`.
+    pub hide: bool,
+}
+
 struct SetSetting {
     pub key: String,
     pub value: String,

@@ -7,21 +7,17 @@ use crate::{App, lock};
 use phclean_clean::{self as engine, EngineError, IfRefused, Item, ItemState, Selection};
 use phclean_core::tree::Id;
 use phclean_safety::{Class, Method as How};
-use std::collections::{BTreeSet, HashSet};
+use std::collections::HashSet;
 use std::sync::Arc;
 
 /// Settings that the interface may read.
-const SETTINGS: [&str; 6] = ["theme", "language", "history_days", "duplicate_min_size", "large_file_size", "rule.developer"];
-
-fn can_return(i: &Item) -> bool {
-    matches!(i.state, ItemState::Trashed | ItemState::Quarantined) || i.error.as_deref() == Some("SWAPPED_KEPT")
-}
+const SETTINGS: [&str; 8] = ["theme", "welcome", "rows", "language", "history_days", "duplicate_min_size", "large_file_size", "rule.developer"];
 
 fn stayed(i: &Item) -> bool {
     matches!(i.state, ItemState::Skipped | ItemState::Failed | ItemState::Returned | ItemState::Unknown)
 }
 
-fn fits(line: &FileLine, search: &str) -> bool {
+pub(crate) fn fits(line: &FileLine, search: &str) -> bool {
     search.is_empty() || format!("{}/{}", line.folder, line.name).to_lowercase().contains(search)
 }
 
@@ -142,12 +138,14 @@ impl App {
     pub fn get_run(&self, args: GetRun) -> Reply<Run> {
         let (record, items) = self.items(&args.run)?;
         let left = items.iter().filter(|i| stayed(i)).map(|i| why_code(i.error.as_deref().unwrap_or("STOPPED")));
-        let count = |test: fn(&Item) -> bool| Some(items.iter().filter(|i| test(i)).count() as u32);
-        Ok(Run { stayed: grouped(left), can_return: count(can_return), set_aside: count(|i| i.state == ItemState::Quarantined), ..run(record) })
+        let can_return = self.shared.engine.can_return(&args.run)?.len() as u32;
+        let set_aside = items.iter().filter(|i| i.state == ItemState::Quarantined).count() as u32;
+        Ok(Run { stayed: grouped(left), can_return: Some(can_return), set_aside: Some(set_aside), ..run(record) })
     }
 
     pub fn get_run_files(&self, args: GetRunFiles) -> Reply<Page> {
         let (_, items) = self.items(&args.run)?;
+        let there = self.shared.engine.can_return(&args.run)?;
         let search = args.search.to_lowercase();
         let all: Vec<FileLine> = items
             .iter()
@@ -156,7 +154,7 @@ impl App {
                 category: self.category_name(i.rule.as_deref()),
                 state: Some(i.state.name().into()),
                 why: i.error.as_deref().map(why_code),
-                can_return: can_return(i),
+                can_return: there.contains(&i.position),
                 ..line(i.position, &i.original, i.on_disk, i.snapshot.modified)
             })
             .filter(|l| fits(l, &search))
@@ -169,9 +167,9 @@ impl App {
         if self.shared.is_cleaning() {
             return Err(Failure::new("BUSY"));
         }
-        let (_, items) = self.items(&args.run)?;
         let all = args.positions.is_empty();
-        let wanted: BTreeSet<u32> = items.iter().filter(|i| can_return(i)).map(|i| i.position).filter(|p| all || args.positions.contains(p)).collect();
+        let mut wanted = self.shared.engine.can_return(&args.run)?;
+        wanted.retain(|p| all || args.positions.contains(p));
         if wanted.is_empty() {
             return Err(Failure::new("NOTHING_CHOSEN"));
         }

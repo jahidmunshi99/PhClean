@@ -40,6 +40,12 @@ pub enum Outcome {
 #[derive(Default)]
 pub struct Slot(Mutex<Option<Arc<Running>>>);
 
+impl Slot {
+    pub fn is_busy(&self) -> bool {
+        lock(&self.0).as_ref().is_some_and(|j| lock(&j.end).is_none())
+    }
+}
+
 impl Running {
     pub fn stage(&self, stage: &'static str) {
         *lock(&self.stage) = stage;

@@ -174,6 +174,8 @@ impl Engine {
             "history_days" => days(),
             "duplicate_min_size" => value.parse::<u64>().is_ok_and(|n| n >= 1),
             "large_file_size" => value.parse::<u64>().is_ok_and(|n| n >= 1),
+            "welcome" => value == "done",
+            "rows" => ["normal", "compact"].contains(&value),
             _ => match key.strip_prefix("rule.") {
                 Some(id) => !id.is_empty() && id.len() < 80 && ["on", "off"].contains(&value),
                 None => false,
@@ -185,9 +187,9 @@ impl Engine {
         Ok(self.db().set_setting(key, value)?)
     }
 
-    /// Forgets old records after the time that the user chose. Without a choice, after one year.
+    /// Forgets old records after the time that the user chose. Without a choice, after 90 days.
     pub fn tidy_history(&self) -> Result<usize> {
-        let days = self.db().setting("history_days")?.and_then(|d| d.parse::<i64>().ok()).unwrap_or(365);
+        let days = self.db().setting("history_days")?.and_then(|d| d.parse::<i64>().ok()).unwrap_or(90);
         Ok(self.db().clear_history(Some(crate::time::seconds() - days * 86_400))?)
     }
 
@@ -206,6 +208,14 @@ impl Engine {
         }
         Ok(Table { columns, rows })
     }
+}
+
+/// Writes a report to a new file. An existing file is never replaced.
+pub fn save_report(path: &Path, text: &str) -> Result<()> {
+    use std::io::Write;
+    let mut file = std::fs::File::create_new(path).map_err(Problem::from)?;
+    file.write_all(text.as_bytes()).and_then(|()| file.sync_all()).map_err(Problem::from)?;
+    Ok(())
 }
 
 fn staging_name() -> OsString {

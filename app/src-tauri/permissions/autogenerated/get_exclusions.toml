@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-exclusions"
+description = "Enables the get_exclusions command without any pre-configured scope."
+commands.allow = ["get_exclusions"]
+
+[[permission]]
+identifier = "deny-get-exclusions"
+description = "Denies the get_exclusions command without any pre-configured scope."
+commands.deny = ["get_exclusions"]

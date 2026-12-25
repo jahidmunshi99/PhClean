@@ -4,12 +4,16 @@
 #![forbid(unsafe_code)]
 
 mod clean;
+pub mod desktop;
 mod convert;
 mod jobs;
 mod practice;
 mod scans;
+mod storage;
+mod trash;
 pub mod types;
 
+use desktop::Desktop;
 use jobs::Slot;
 use phclean_clean::{Engine, EngineError, PlanError, PlanView};
 use phclean_core::rules::{Rule, built_in};
@@ -27,6 +31,7 @@ pub(crate) struct Shared {
     session: Mutex<Session>,
     job: Slot,
     plan: Mutex<Option<Arc<PlanView>>>,
+    desktop: Box<dyn Desktop>,
 }
 
 /// The app without its window. There is one for each running PhClean.
@@ -80,6 +85,25 @@ commands! {
     resolve_recovery(types::ResolveRecovery),
     get_settings(),
     set_setting(types::SetSetting),
+    get_duplicates(types::GetDuplicates),
+    get_copies(types::GetCopies),
+    get_storage(types::GetScan),
+    get_folder(types::GetFolder),
+    get_largest(types::GetLargest),
+    get_preview(types::ScanItem),
+    show_in_folder(types::ScanItem),
+    choose_folder(),
+    get_trash(),
+    restore_from_trash(types::Items),
+    delete_from_trash(types::Items),
+    get_exclusions(),
+    add_exclusion(types::AddExclusion),
+    remove_exclusion(types::RemoveExclusion),
+    get_access(),
+    get_stored(),
+    forget_scan(),
+    clear_history(),
+    save_report(types::SaveReport),
 }
 
 fn read<T: DeserializeOwned>(args: Value) -> Reply<T> {
@@ -91,12 +115,12 @@ fn answer(value: impl Serialize) -> Reply<Value> {
 }
 
 impl App {
-    pub fn open(practice: Practice) -> Reply<App> {
+    pub fn open(practice: Practice, desktop: Box<dyn Desktop>) -> Reply<App> {
         let engine = practice.engine()?;
         let rules = built_in().map_err(|e| Failure { code: "INTERNAL".into(), detail: e.to_string() })?;
         // A failure here only means that old records stay a little longer.
         let _ = engine.tidy_history();
-        let shared = Shared { engine, rules, session: Mutex::default(), job: Slot::default(), plan: Mutex::default() };
+        let shared = Shared { engine, rules, session: Mutex::default(), job: Slot::default(), plan: Mutex::default(), desktop };
         Ok(App { shared: Arc::new(shared), practice })
     }
 }

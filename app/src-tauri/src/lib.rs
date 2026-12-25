@@ -3,6 +3,8 @@
 //! The interface can only use the commands in capabilities/main.json. It cannot open other pages or windows.
 #![forbid(unsafe_code)]
 
+mod desktop;
+
 use phclean_service::types::{Failure, Reply};
 use phclean_service::{App, Practice};
 use serde_json::Value;
@@ -52,17 +54,20 @@ pub fn run(change: impl FnOnce(WebviewWindowBuilder<'_, Wry, AppHandle>) -> Webv
     let slot = Slot::default();
     let (ready, started) = std::sync::mpsc::channel();
     let opening = slot.clone();
+    let (window, opened) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         // Questions of the interface wait here until the engine is open.
         let mut slot = opening.write().unwrap_or_else(PoisonError::into_inner);
         let _ = ready.send(());
-        *slot = Some(App::open(Practice::new(1)));
+        *slot = opened.recv().ok().map(|app| App::open(Practice::new(1), Box::new(desktop::System(app))));
     });
     let _ = started.recv();
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(slot)
         .invoke_handler(answer)
-        .setup(|app| {
+        .setup(move |app| {
+            window.send(app.handle().clone())?;
             let settings = app.config().app.windows.first().ok_or("the settings describe the window")?.clone();
             debug_assert_eq!(settings.url, WebviewUrl::default());
             // The page is part of the program. No link may lead anywhere else.
