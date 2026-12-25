@@ -222,15 +222,17 @@ fn recover(area: &Area, db: &Connection) -> Result<(), Any> {
         }
         Err(e) => return Err(e.into()),
     };
-    let mut query = db.prepare("SELECT id, place, volume, number, size, modified FROM item")?;
+    // Device numbers change when the computer restarts, so the saved one says nothing. Everything is on the volume of the staging folder.
+    let volume = top.item(OsStr::new(STAGING))?.stamp().volume;
+    let mut query = db.prepare("SELECT id, place, number, size, modified FROM item")?;
     let items: Vec<(i64, String, Stamp)> = query
         .query_map((), |r| {
             let text = |i: usize| r.get::<_, String>(i);
             let stamp = Stamp {
-                volume: text(2)?.parse().unwrap(),
-                number: text(3)?.parse().unwrap(),
-                size: r.get::<_, i64>(4)? as u64,
-                modified: text(5)?.parse().unwrap(),
+                volume,
+                number: text(2)?.parse().unwrap(),
+                size: r.get::<_, i64>(3)? as u64,
+                modified: text(4)?.parse().unwrap(),
                 kind: crate::folder::Kind::File,
             };
             Ok((r.get(0)?, r.get(1)?, stamp))

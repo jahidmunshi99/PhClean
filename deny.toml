@@ -1,0 +1,23 @@
+# Rules for Rust packages, checked by cargo-deny. See docs/architecture/TECH_STACK.md.
+[graph]
+targets = ["x86_64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu"]
+
+[advisories]
+yanked = "deny"
+unmaintained = "all"
+
+[licenses]
+allow = [
+  "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "Unicode-3.0", "CC0-1.0", "0BSD", "MPL-2.0",
+]
+unused-allowed-license = "allow"
+# Used only while building on Linux. The exception makes the license looser, not stricter.
+exceptions = [{ crate = "target-lexicon", allow = ["Apache-2.0 WITH LLVM-exception"] }]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

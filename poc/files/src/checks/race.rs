@@ -18,6 +18,7 @@ struct Count {
     put_back: u64,
     kept: u64,
     wrong: u64,
+    taken_back: u64,
 }
 
 impl Count {
@@ -27,6 +28,7 @@ impl Count {
         self.put_back += c.put_back;
         self.kept += c.kept;
         self.wrong += c.wrong;
+        self.taken_back += c.taken_back;
     }
 }
 
@@ -48,11 +50,12 @@ pub fn run(at: Option<&Path>, attempts: u64, title: &str) -> Result<bool, Any> {
             swaps += s;
         }
         let text = format!(
-            "{n} attempts, {swaps} swaps, {} moved, {} refused, {} wrong file put back, {} wrong file kept aside, **{} wrong file taken**, {:.0} s",
+            "{n} attempts, {swaps} swaps, {} moved, {} refused, {} wrong file put back, {} wrong file kept aside, {} taken away by the attacker, **{} wrong file taken**, {:.0} s",
             count.moved,
             count.refused,
             count.put_back,
             count.kept,
+            count.taken_back,
             count.wrong,
             started.elapsed().as_secs_f32()
         );
@@ -118,7 +121,11 @@ fn attack(at: Option<&Path>, attempts: u64, folder_swap: bool, by_path: bool) ->
                 };
                 match outcome {
                     Ok(()) => {
-                        let content = fs::read(&staged)?;
+                        // On Windows the attacker's rename can also follow the open file and take it out of the staging folder.
+                        let Ok(content) = fs::read(&staged) else {
+                            count.taken_back += 1;
+                            continue;
+                        };
                         if content == b"cache" {
                             count.moved += 1
                         } else {

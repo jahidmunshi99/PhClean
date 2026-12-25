@@ -46,7 +46,7 @@ browsers() {
   run browsers --expect running
   ps -eo comm= | grep -iE "chrom|edge|fire" | sort | uniq -c
   tail -n 3 /tmp/chrome.log /tmp/edge.log /tmp/firefox.log
-  pkill chrome; pkill msedge; pkill firefox; sleep 5
+  pkill -9 chrome; pkill -9 msedge; pkill -9 firefox; sleep 5
   run browsers --expect closed
 }
 browsers

@@ -35,6 +35,16 @@ pub fn run(at: Option<&Path>, other: Option<&Path>, title: &str) -> Result<bool,
     let moved = move_checked(&from, n("folder"), &before, &staging, n("2"));
     report.check(moved.is_ok() && staging_path.join("2/a/b.txt").exists(), "Move a folder", format!("{moved:?}"));
 
+    // The list of a folder agrees with the items.
+    let mut list = Vec::new();
+    staging.entries(&mut |e| {
+        list.push((e.name.to_string_lossy().into_owned(), e.kind, e.size));
+        true
+    })?;
+    list.sort_by(|a, b| a.0.cmp(&b.0));
+    let right = list.len() == 2 && list[0] == ("1".into(), Kind::File, 7) && list[1].1 == Kind::Folder;
+    report.check(right, "List a folder", format!("{list:?}"));
+
     // Never overwrite.
     area.file("from/new.txt", b"new")?;
     area.file("staging/taken", b"old")?;

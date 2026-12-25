@@ -113,6 +113,20 @@ pub fn leads_elsewhere(attributes: u32, tag: u32) -> bool {
     attributes & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0 && tag & 0x2000_0000 != 0
 }
 
+/// What the volume answers when it does not know a kind of question. FAT32 and exFAT do that often.
+const UNKNOWN: Refusal = Refusal::System(ERROR_INVALID_PARAMETER.0 as i64);
+
+fn tag(handle: HANDLE) -> Result<FILE_ATTRIBUTE_TAG_INFO> {
+    match info(handle, FileAttributeTagInfo) {
+        Err(UNKNOWN) => {
+            // These volumes have no links. If one ever reports a link here, it counts as one.
+            let basic: FILE_BASIC_INFO = info(handle, FileBasicInfo)?;
+            Ok(FILE_ATTRIBUTE_TAG_INFO { FileAttributes: basic.FileAttributes, ReparseTag: u32::MAX })
+        }
+        other => other,
+    }
+}
+
 fn stamp(handle: HANDLE) -> Result<Stamp> {
     let (volume, number) = match info::<FILE_ID_INFO>(handle, FileIdInfo) {
         Ok(id) => (id.VolumeSerialNumber, u128::from_le_bytes(id.FileId.Identifier)),
@@ -123,7 +137,7 @@ fn stamp(handle: HANDLE) -> Result<Stamp> {
             (old.dwVolumeSerialNumber.into(), (old.nFileIndexHigh as u128) << 32 | old.nFileIndexLow as u128)
         }
     };
-    let tag: FILE_ATTRIBUTE_TAG_INFO = info(handle, FileAttributeTagInfo)?;
+    let tag = tag(handle)?;
     let basic: FILE_BASIC_INFO = info(handle, FileBasicInfo)?;
     let standard: FILE_STANDARD_INFO = info(handle, FileStandardInfo)?;
     Ok(Stamp {
@@ -195,7 +209,7 @@ impl Folder {
             Err(Refusal::Access) if disposition == FILE_OPEN => open_name(self.handle(), name, LIST, disposition, options, OBJ_CASE_INSENSITIVE)?,
             other => other?,
         };
-        let tag: FILE_ATTRIBUTE_TAG_INFO = info(raw(&handle), FileAttributeTagInfo)?;
+        let tag = tag(raw(&handle))?;
         if leads_elsewhere(tag.FileAttributes, tag.ReparseTag) {
             return Err(Refusal::Link);
         }
@@ -238,48 +252,107 @@ impl Folder {
 impl Folder {
     /// Reads all entries with their details in few system calls. Stops when `each` returns false.
     pub fn entries(&self, each: &mut dyn FnMut(crate::tree::Entry) -> bool) -> Result<()> {
+        match self.entries_as::<FILE_ID_EXTD_DIR_INFO>(each) {
+            // FAT32 and exFAT know only the older list, with shorter numbers.
+            Err(UNKNOWN) => self.entries_as::<FILE_ID_BOTH_DIR_INFO>(each),
+            other => other,
+        }
+    }
+
+    fn entries_as<T: Listed>(&self, each: &mut dyn FnMut(crate::tree::Entry) -> bool) -> Result<()> {
         use std::os::windows::ffi::OsStringExt;
         let mut buffer = vec![0u64; 16 * 1024]; // 128 KiB, aligned
         let size = (buffer.len() * 8) as u32;
         loop {
-            match unsafe { GetFileInformationByHandleEx(self.handle(), FileIdExtdDirectoryInfo, buffer.as_mut_ptr().cast(), size) } {
+            match unsafe { GetFileInformationByHandleEx(self.handle(), T::CLASS, buffer.as_mut_ptr().cast(), size) } {
                 Ok(()) => {}
                 Err(e) if e.code() == ERROR_NO_MORE_FILES.to_hresult() => return Ok(()),
                 Err(e) => return Err(refusal((e.code().0 & 0xffff) as u32)),
             }
             let mut at = buffer.as_ptr() as *const u8;
             loop {
-                let (e, name) = unsafe {
-                    let e = &*(at as *const FILE_ID_EXTD_DIR_INFO);
-                    let text = at.add(offset_of!(FILE_ID_EXTD_DIR_INFO, FileName)) as *const u16;
-                    (e, std::ffi::OsString::from_wide(std::slice::from_raw_parts(text, e.FileNameLength as usize / 2)))
+                let (d, name) = unsafe {
+                    let d = (*(at as *const T)).details();
+                    let text = std::slice::from_raw_parts(at.add(T::NAME) as *const u16, d.name_bytes as usize / 2);
+                    (d, std::ffi::OsString::from_wide(text))
                 };
                 if !crate::tree::is_dots(&name) {
                     let go_on = each(crate::tree::Entry {
                         name,
-                        kind: if leads_elsewhere(e.FileAttributes, e.ReparsePointTag) {
+                        kind: if leads_elsewhere(d.attributes, d.tag) {
                             Kind::Link
-                        } else if e.FileAttributes & FILE_ATTRIBUTE_DIRECTORY.0 != 0 {
+                        } else if d.attributes & FILE_ATTRIBUTE_DIRECTORY.0 != 0 {
                             Kind::Folder
                         } else {
                             Kind::File
                         },
-                        size: e.EndOfFile as u64,
-                        on_disk: e.AllocationSize as u64,
-                        modified: e.LastWriteTime,
-                        number: u64::from_le_bytes(e.FileId.Identifier[..8].try_into().unwrap()),
-                        cloud_only: e.FileAttributes & (FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS.0 | FILE_ATTRIBUTE_RECALL_ON_OPEN.0 | FILE_ATTRIBUTE_OFFLINE.0)
-                            != 0,
+                        size: d.size as u64,
+                        on_disk: d.on_disk as u64,
+                        modified: d.modified,
+                        number: d.number,
+                        cloud_only: d.attributes & (FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS.0 | FILE_ATTRIBUTE_RECALL_ON_OPEN.0 | FILE_ATTRIBUTE_OFFLINE.0) != 0,
                     });
                     if !go_on {
                         return Ok(());
                     }
                 }
-                if e.NextEntryOffset == 0 {
+                if d.next == 0 {
                     break;
                 }
-                at = unsafe { at.add(e.NextEntryOffset as usize) };
+                at = unsafe { at.add(d.next as usize) };
             }
+        }
+    }
+}
+
+struct Details {
+    next: u32,
+    name_bytes: u32,
+    attributes: u32,
+    tag: u32,
+    size: i64,
+    on_disk: i64,
+    modified: i64,
+    number: u64,
+}
+
+/// One entry of a folder list, in the two forms that Windows offers.
+trait Listed {
+    const CLASS: FILE_INFO_BY_HANDLE_CLASS;
+    const NAME: usize;
+    fn details(&self) -> Details;
+}
+
+impl Listed for FILE_ID_EXTD_DIR_INFO {
+    const CLASS: FILE_INFO_BY_HANDLE_CLASS = FileIdExtdDirectoryInfo;
+    const NAME: usize = offset_of!(FILE_ID_EXTD_DIR_INFO, FileName);
+    fn details(&self) -> Details {
+        Details {
+            next: self.NextEntryOffset,
+            name_bytes: self.FileNameLength,
+            attributes: self.FileAttributes,
+            tag: self.ReparsePointTag,
+            size: self.EndOfFile,
+            on_disk: self.AllocationSize,
+            modified: self.LastWriteTime,
+            number: u64::from_le_bytes(self.FileId.Identifier[..8].try_into().unwrap()),
+        }
+    }
+}
+
+impl Listed for FILE_ID_BOTH_DIR_INFO {
+    const CLASS: FILE_INFO_BY_HANDLE_CLASS = FileIdBothDirectoryInfo;
+    const NAME: usize = offset_of!(FILE_ID_BOTH_DIR_INFO, FileName);
+    fn details(&self) -> Details {
+        Details {
+            next: self.NextEntryOffset,
+            name_bytes: self.FileNameLength,
+            attributes: self.FileAttributes,
+            tag: self.EaSize, // holds the tag when the entry is a link
+            size: self.EndOfFile,
+            on_disk: self.AllocationSize,
+            modified: self.LastWriteTime,
+            number: self.FileId as u64,
         }
     }
 }
