@@ -1,0 +1,24 @@
+[package]
+name = "phclean-service"
+description = "The commands of PhClean: what the interface may ask for, without a window"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+phclean-clean.workspace = true
+phclean-core.workspace = true
+phclean-platform.workspace = true
+phclean-safety.workspace = true
+# Only for the practice computer. Builds for real files do not exist before Phase 7.
+phclean-testkit.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+ts-rs.workspace = true
+
+[lints]
+workspace = true

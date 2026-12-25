@@ -1,0 +1,125 @@
+//! Everything the interface can ask for. The window (`app/src-tauri`) only passes these commands on.
+//!
+//! The interface sends numbers of items, never paths. Design: docs/architecture/DATA_MODEL.md
+#![forbid(unsafe_code)]
+
+mod clean;
+mod convert;
+mod jobs;
+mod practice;
+mod scans;
+pub mod types;
+
+use jobs::Slot;
+use phclean_clean::{Engine, EngineError, PlanError, PlanView};
+use phclean_core::rules::{Rule, built_in};
+pub use practice::Practice;
+use scans::Session;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+use std::sync::{Arc, Mutex, MutexGuard};
+use types::{Failure, Reply};
+
+pub(crate) struct Shared {
+    engine: Engine,
+    rules: Vec<Rule>,
+    session: Mutex<Session>,
+    job: Slot,
+    plan: Mutex<Option<Arc<PlanView>>>,
+}
+
+/// The app without its window. There is one for each running PhClean.
+pub struct App {
+    pub(crate) shared: Arc<Shared>,
+    /// Holds the made-up files. They are removed when the app ends.
+    pub practice: Practice,
+}
+
+pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+macro_rules! commands {
+    ($($name:ident($($args:ty)?)),* $(,)?) => {
+        /// The complete list. The window grants exactly these to the interface.
+        pub const COMMANDS: &[&str] = &[$(stringify!($name)),*];
+
+        impl App {
+            /// Checks the input and runs one command.
+            pub fn call(&self, name: &str, args: Value) -> Reply<Value> {
+                match name {
+                    $(stringify!($name) => answer(self.$name($(read::<$args>(args)?)?)?),)*
+                    _ => Err(Failure::new("UNKNOWN_COMMAND")),
+                }
+            }
+        }
+    };
+}
+
+commands! {
+    get_overview(),
+    get_places(),
+    start_scan(types::StartScan),
+    get_job(),
+    pause_job(),
+    resume_job(),
+    cancel_job(),
+    get_candidates(),
+    get_files(types::GetFiles),
+    create_plan(types::CreatePlan),
+    get_plan(types::GetPlan),
+    execute_plan(types::ExecutePlan),
+    get_history(),
+    get_run(types::GetRun),
+    get_run_files(types::GetRunFiles),
+    restore_items(types::RestoreItems),
+    resolve_recovery(types::ResolveRecovery),
+    get_settings(),
+    set_setting(types::SetSetting),
+}
+
+fn read<T: DeserializeOwned>(args: Value) -> Reply<T> {
+    serde_json::from_value(args).map_err(|e| Failure { code: "BAD_INPUT".into(), detail: e.to_string() })
+}
+
+fn answer(value: impl Serialize) -> Reply<Value> {
+    serde_json::to_value(value).map_err(|e| Failure { code: "INTERNAL".into(), detail: e.to_string() })
+}
+
+impl App {
+    pub fn open(practice: Practice) -> Reply<App> {
+        let engine = practice.engine()?;
+        let rules = built_in().map_err(|e| Failure { code: "INTERNAL".into(), detail: e.to_string() })?;
+        // A failure here only means that old records stay a little longer.
+        let _ = engine.tidy_history();
+        let shared = Shared { engine, rules, session: Mutex::default(), job: Slot::default(), plan: Mutex::default() };
+        Ok(App { shared: Arc::new(shared), practice })
+    }
+}
+
+impl From<EngineError> for Failure {
+    fn from(e: EngineError) -> Failure {
+        let code = match &e {
+            EngineError::AlreadyOpen => "ALREADY_OPEN",
+            EngineError::Unfinished => "UNFINISHED",
+            EngineError::Leftovers => "LEFTOVERS",
+            EngineError::Busy => "BUSY",
+            EngineError::NoRecord => "NO_RECORD",
+            EngineError::Setting => "SETTING",
+            EngineError::Journal(_) => "JOURNAL",
+            EngineError::Problem(p) => p.code(),
+            EngineError::Refused(r) => r.code(),
+            EngineError::Plan(p) => match p {
+                PlanError::Empty => "PLAN_EMPTY",
+                PlanError::UnknownItem => "UNKNOWN_ITEM",
+                PlanError::NoCopyStays => "NO_COPY_STAYS",
+                PlanError::TrashOnly => "TRASH_ONLY",
+                PlanError::Unfinished => "SCAN_UNFINISHED",
+                PlanError::NotValid => "PLAN_NOT_VALID",
+                PlanError::NotConfirmed => "NOT_CONFIRMED",
+            },
+        };
+        Failure { code: code.into(), detail: e.to_string() }
+    }
+}

@@ -76,6 +76,15 @@ impl Engine {
         self.db.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// The one policy for looking and for cleaning.
+    pub fn policy(&self) -> &Policy {
+        &self.policy
+    }
+
+    pub fn places(&self) -> &Places {
+        &self.places
+    }
+
     pub(crate) fn plan(&self) -> MutexGuard<'_, Option<Plan>> {
         self.plan.lock().unwrap_or_else(|e| e.into_inner())
     }

@@ -64,9 +64,14 @@ pub struct Control {
     pub folders: AtomicU64,
     pub files: AtomicU64,
     pub bytes: AtomicU64,
+    /// Places that were read completely, in the order in which they were finished.
+    finished: Mutex<Vec<PathBuf>>,
 }
 
 impl Control {
+    pub fn finished(&self) -> Vec<PathBuf> {
+        guard(&self.finished).clone()
+    }
     pub fn cancel(&self) {
         self.cancel.store(true, Relaxed);
         self.wake.notify_all();
@@ -114,6 +119,14 @@ struct Job {
     /// Of the folder above.
     path: Arc<Path>,
     slot: Slot,
+    place: Arc<Place>,
+}
+
+/// One of the places that the scan was asked for.
+struct Place {
+    path: PathBuf,
+    /// Its folders that wait or are being read.
+    open: AtomicUsize,
 }
 
 /// Where the number of the folder's own item will appear.
@@ -152,7 +165,8 @@ pub fn scan_with(roots: &[PathBuf], exclusions: &Exclusions, control: &Control, 
                 if seen.insert(identity) {
                     let slot = Slot::default();
                     let _ = slot.set(tree.add_root(root, &root_meta(identity)));
-                    first.push((Arc::new(folder), Arc::<Path>::from(root.as_path()), slot));
+                    let place = Arc::new(Place { path: root.clone(), open: AtomicUsize::new(1) });
+                    first.push((Arc::new(folder), Arc::<Path>::from(root.as_path()), slot, place));
                 }
             }
             Err(problem) => missing.push((root.clone(), problem)),
@@ -169,8 +183,8 @@ pub fn scan_with(roots: &[PathBuf], exclusions: &Exclusions, control: &Control, 
             scope.spawn(move || {
                 loop {
                     let next = guard(first).pop();
-                    let Some((folder, path, slot)) = next else { break };
-                    read(&folder, &path, slot, shared, &send);
+                    let Some((folder, path, slot, place)) = next else { break };
+                    read(&folder, &path, slot, &place, shared, &send);
                 }
                 work(shared, &send);
             });
@@ -229,23 +243,26 @@ fn work(shared: &Shared, send: &mpsc::SyncSender<Message>) {
         drop(job.parent);
         match opened {
             // Bind mounts and firmlinks show the same folder at two places.
-            Ok((identity, _)) if !guard(&shared.seen).insert(identity) => finish(shared),
-            Ok((_, folder)) => read(&Arc::new(folder), &job.path.join(&job.name).into(), job.slot, shared, send),
+            Ok((identity, _)) if !guard(&shared.seen).insert(identity) => finish(shared, &job.place),
+            Ok((_, folder)) => read(&Arc::new(folder), &job.path.join(&job.name).into(), job.slot, &job.place, shared, send),
             Err(problem) => {
                 let _ = send.send(Message::Unreadable(job.slot, problem));
-                finish(shared);
+                finish(shared, &job.place);
             }
         }
     }
 }
 
-fn finish(shared: &Shared) {
+fn finish(shared: &Shared, place: &Place) {
+    if place.open.fetch_sub(1, Relaxed) == 1 && !shared.control.is_cancelled() {
+        guard(&shared.control.finished).push(place.path.clone());
+    }
     if shared.open.fetch_sub(1, Relaxed) == 1 {
         shared.wake.notify_all();
     }
 }
 
-fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, shared: &Shared, send: &mpsc::SyncSender<Message>) {
+fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, place: &Arc<Place>, shared: &Shared, send: &mpsc::SyncSender<Message>) {
     let control = shared.control;
     let flush = |entries: &mut Vec<(Entry, Option<Slot>)>| {
         let mut jobs = Vec::new();
@@ -254,7 +271,7 @@ fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, shared: &Shared, sen
             if entry.meta.snapshot.kind == Kind::Folder {
                 let own = Slot::default();
                 *slot = Some(own.clone());
-                jobs.push(Job { parent: folder.clone(), name: entry.name.clone(), path: path.clone(), slot: own });
+                jobs.push(Job { parent: folder.clone(), name: entry.name.clone(), path: path.clone(), slot: own, place: place.clone() });
             } else {
                 files += 1;
                 bytes += entry.meta.snapshot.size;
@@ -264,6 +281,7 @@ fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, shared: &Shared, sen
         control.bytes.fetch_add(bytes, Relaxed);
         let _ = send.send(Message::Entries(slot.clone(), std::mem::take(entries)));
         if !jobs.is_empty() {
+            place.open.fetch_add(jobs.len(), Relaxed);
             shared.open.fetch_add(jobs.len(), Relaxed);
             guard(&shared.queue).extend(jobs);
             shared.wake.notify_all();
@@ -285,5 +303,5 @@ fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, shared: &Shared, sen
         let _ = send.send(Message::Unreadable(slot, problem));
     }
     control.folders.fetch_add(1, Relaxed);
-    finish(shared);
+    finish(shared, place);
 }
