@@ -34,10 +34,12 @@ Commit `53b9e2e`, [run 51804066541](https://github.com/jahidmunshi99/PhClean/act
 | Ubuntu 24.04 | WebKitGTK 2.52.6 | Passed | DEB, and AppImage with 80 MB |
 | Ubuntu 26.04 | WebKitGTK 2.52.6 | Passed | DEB, and AppImage with 84 MB |
 | macOS 15, Apple chip | WebKit 20621 | Passed | DMG, 4.3 MB |
-| macOS 26 | | **Not run yet**. GitHub had no free Mac and cancelled it; started again | |
+| macOS 26 | WebKit 21624 | Passed | DMG, 4.3 MB |
 | macOS 27 | WebKit 22625 | Passed | DMG, 4.3 MB |
 
-The tests of the engine passed again on Windows, Linux, macOS 26 and macOS 27, and the system test passed on macOS 15. GitHub cancelled four engine jobs because no Mac was free: the tests on macOS 15, the system tests on macOS 26 and 27, and the speed test on macOS 26. They were started again once.
+The tests of the engine and the system tests passed again on all seven computers. GitHub cancelled some Mac jobs at first because no Mac was free. They were started again once, and all but one ran.
+
+**Not run for this commit:** the speed test on macOS 26. GitHub had no free Mac for it twice. It last passed for pull request 2.
 
 ## Found and fixed
 
