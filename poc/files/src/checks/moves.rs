@@ -24,7 +24,7 @@ pub fn run(at: Option<&Path>, other: Option<&Path>, title: &str) -> Result<bool,
     let moved = move_checked(&from, n("plain.txt"), &before, &staging, n("1"));
     if moved == Err(Refusal::NoSafeMove) {
         let kept = fs::read(&file)? == b"made up" && staging.item(n("1")).err() == Some(Refusal::NotFound);
-        report.check(kept, "The volume has no safe move", "refused, the file stays in its place. PhClean must not clean here".into());
+        report.check(kept, "The volume has no safe move", "refused, the file stays in its place. PhClean must not clean here");
         return Ok(report.finish());
     }
     let after = staging.item(n("1"))?.stamp();
