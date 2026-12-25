@@ -1,7 +1,22 @@
-const canvas = document.getElementById('map'), ink = canvas.getContext('2d')
 const ratio = window.devicePixelRatio
-canvas.width = 1160 * ratio
-canvas.height = 560 * ratio
+let drawing = 'normal drawing'
+let ink = prepare(document.getElementById('map'))
+try {
+  ink.fillRect(0, 0, 1, 1)
+  ink.getImageData(0, 0, 1, 1)
+} catch (e) {
+  // Seen on a virtual Mac with macOS 27: the system gives no memory of the graphics card. Drawing without it needs a new canvas.
+  drawing = `drawing without graphics card, because of ${e.name}`
+  const old = document.getElementById('map'), fresh = old.cloneNode()
+  old.replaceWith(fresh)
+  ink = prepare(fresh, { willReadFrequently: true })
+}
+
+function prepare(canvas, options) {
+  canvas.width = 1160 * ratio
+  canvas.height = 560 * ratio
+  return canvas.getContext('2d', options)
+}
 
 // 2,000 made-up sizes, always the same: few large ones and many small ones.
 const areas = Array.from({ length: 2000 }, (_, i) => ({ name: `Folder ${i}`, size: 1e9 / (i + 1) ** 0.8 }))
@@ -58,7 +73,7 @@ async function finish() {
   await fetch('https://example.com/').catch(() => {})
   await new Promise(done => setTimeout(done, 200))
   const m = {
-    layout_ms, blocked, frames: gaps.length, engine: `${navigator.userAgent} (page ${document.visibilityState})`,
+    layout_ms, blocked, frames: gaps.length, engine: `${navigator.userAgent} (page ${document.visibilityState}, ${drawing})`,
     draw_ms: middle(draws), slowest_draw_ms: Math.max(...draws),
     frame_ms: middle(gaps) ?? 0, slowest_frame_ms: Math.max(0, ...gaps),
   }
