@@ -1,0 +1,19 @@
+[package]
+name = "phclean-poc-window"
+description = "Test window of Phase 4. Not part of the app."
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+tauri = { version = "=2.13.1", features = [] }
+
+[profile.release]
+strip = true
+lto = "thin"

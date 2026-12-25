@@ -2,6 +2,8 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
+> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+
 **Files are first moved into a private folder on the same volume, checked there, and only then sent to the Trash or deleted.** That middle step closes the gap in which a file could be swapped after the last check.
 
 ## Plan

@@ -1,6 +1,6 @@
 # Phase 3 report: documents and repository
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25
 
 The project has all documents the brief asks for, a license, policies, and an automatic check that keeps the documents consistent. **There is still no app code.**
 
@@ -18,14 +18,14 @@ The project has all documents the brief asks for, a license, policies, and an au
 Nothing in the documents. Three things need the owner, because this workspace is not allowed to change repository settings:
 
 1. Turn on **private vulnerability reporting** in the [security settings](https://github.com/jahidmunshi99/PhClean/settings/security_analysis). It is off, and the security policy depends on it.
-2. Check there that secret scanning with push protection is on. Its state could not be read.
+2. ~~Check secret scanning with push protection.~~ Both are on, read on 2026-12-25 after this report.
 3. Add a description and topics on the [main page](https://github.com/jahidmunshi99/PhClean), and turn the wiki off. Optional.
 
 Protection of `main` follows in Phase 4.
 
 ## Changes to approved decisions
 
-Approving Phase 3 approves both, unless you say otherwise.
+The owner approved both with Phase 3.
 
 | Change | Why |
 |---|---|

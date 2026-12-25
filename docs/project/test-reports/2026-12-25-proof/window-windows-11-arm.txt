@@ -1,0 +1,21 @@
+# Windows Microsoft Windows [Version 10.0.26200.10251], AMD64
+
+- PhClean Test Window_0.0.1_arm64-setup.exe: 1696 KB
+- Signature: NotSigned
+- Installed for one user, without an administrator's question, in %LOCALAPPDATA%: yes
+
+### Installer: starts
+
+| Measured | Value |
+|---|---|
+| System | windows aarch64 |
+| Web view | 159.0.4402.55 |
+| Browser engine | Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0 (page visible, normal drawing) |
+| Layout of 2,000 areas | 5.0 ms |
+| Draw 2,000 areas, middle and slowest | 1.2 ms, 14.2 ms |
+| Time between pictures, middle and slowest of 119 | 15.6 ms, 15.8 ms |
+| Page rules stop a request to the internet | true |
+| From start to the end of the measurement | 3714 ms |
+
+- Uninstalled: yes
+

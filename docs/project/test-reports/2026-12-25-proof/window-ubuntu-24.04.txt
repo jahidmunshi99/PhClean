@@ -1,0 +1,59 @@
+# Ubuntu 24.04.5 LTS
+
+- PhClean Test Window_0.0.1_amd64.deb: 2621 KB
+- PhClean Test Window-0.0.1-1.x86_64.rpm: 2629 KB
+- PhClean Test Window_0.0.1_amd64.AppImage: 81222 KB
+
+### DEB, installed: starts
+
+| Measured | Value |
+|---|---|
+| System | linux x86_64 |
+| Web view | 2.52.6 |
+| Browser engine | Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15 (page visible, normal drawing) |
+| Layout of 2,000 areas | 3.0 ms |
+| Draw 2,000 areas, middle and slowest | 5.0 ms, 143.0 ms |
+| Time between pictures, middle and slowest of 119 | 16.0 ms, 241.0 ms |
+| Page rules stop a request to the internet | true |
+| From start to the end of the measurement | 34081 ms |
+
+### AppImage: starts
+
+| Measured | Value |
+|---|---|
+| System | linux x86_64 |
+| Web view | 2.52.6 |
+| Browser engine | Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15 (page visible, normal drawing) |
+| Layout of 2,000 areas | 3.0 ms |
+| Draw 2,000 areas, middle and slowest | 5.0 ms, 22.0 ms |
+| Time between pictures, middle and slowest of 119 | 16.0 ms, 41.0 ms |
+| Page rules stop a request to the internet | true |
+| From start to the end of the measurement | 32968 ms |
+
+### rpm in Fedora Linux 45 (Container Image): starts
+
+| Measured | Value |
+|---|---|
+| System | linux x86_64 |
+| Web view | 2.54.5 |
+| Browser engine | Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15 (page visible, normal drawing) |
+| Layout of 2,000 areas | 2.0 ms |
+| Draw 2,000 areas, middle and slowest | 6.0 ms, 13.0 ms |
+| Time between pictures, middle and slowest of 119 | 16.0 ms, 49.0 ms |
+| Page rules stop a request to the internet | true |
+| From start to the end of the measurement | 2637 ms |
+
+### app in Fedora Linux 45 (Container Image): starts
+
+| Measured | Value |
+|---|---|
+| System | linux x86_64 |
+| Web view | 2.52.6 |
+| Browser engine | Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15 (page visible, normal drawing) |
+| Layout of 2,000 areas | 3.0 ms |
+| Draw 2,000 areas, middle and slowest | 5.0 ms, 34.0 ms |
+| Time between pictures, middle and slowest of 119 | 17.0 ms, 94.0 ms |
+| Page rules stop a request to the internet | true |
+| From start to the end of the measurement | 3003 ms |
+
+

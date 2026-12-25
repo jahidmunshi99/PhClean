@@ -2,6 +2,8 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
+> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+
 **Tauri 2, a Rust engine, and a React interface in TypeScript.** The owner accepted this direction with the Phase 0 report. The comparison with Electron, Qt, Avalonia and Slint is in [section E of that report](../phase-0/PHASE_0_REPORT.md#e-technology-stack).
 
 Versions are the current stable releases on 2026-12-25. Exact versions are in [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md). Lock files follow with the first package in Phase 4.
@@ -46,7 +48,7 @@ Versions are the current stable releases on 2026-12-25. Exact versions are in [T
 | Rust tests | Built-in tests, `proptest` for generated cases, `tempfile` for isolated folders, `cargo-fuzz` for paths and rules |
 | Interface tests | Vitest, Playwright with axe-core for accessibility |
 | Whole-app tests | [WebdriverIO's Tauri service](https://v2.tauri.app/develop/tests/webdriver/), which covers all three systems without a paid key |
-| Quality | rustfmt, Clippy, Oxlint with type-aware rules. ESLint was planned, but its TypeScript support does not work with TypeScript 7. PROPOSED in [decision 0011](../decisions/0011-oxlint-instead-of-eslint.md) |
+| Quality | rustfmt, Clippy, Oxlint with type-aware rules. ESLint was planned, but its TypeScript support does not work with TypeScript 7. See [decision 0011](../decisions/0011-oxlint-instead-of-eslint.md) |
 | Licenses and known weaknesses | `cargo-deny`, `cargo-audit`, `npm audit` |
 | Automatic checks | GitHub Actions, free for public repositories |
 | Packages | Tauri bundler: NSIS, DMG, AppImage, DEB, RPM |
@@ -74,6 +76,6 @@ A throwaway project with the engine dependencies above was resolved on 2026-12-2
 ## Rules for dependencies
 
 1. A new dependency needs a reason in the pull request: what it does, its license, its last release, and what it would cost to write ourselves.
-2. Allowed licenses: MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, CC0, 0BSD, and MPL-2.0 unchanged. Others need the owner's decision. PROPOSED with Phase 3: tools that are never shipped may also use BlueOak-1.0.0, PSF-2.0 and CC-BY.
+2. Allowed licenses: MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, CC0, 0BSD, and MPL-2.0 unchanged. Others need the owner's decision. Tools that are never shipped may also use BlueOak-1.0.0, PSF-2.0 and CC-BY.
 3. `phclean-safety` uses only the standard library and `phclean-platform`.
 4. Lock files are committed. Updates arrive as reviewed pull requests.

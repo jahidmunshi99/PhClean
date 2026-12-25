@@ -2,6 +2,8 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
+> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+
 Each system has one adapter behind the same interface. **An adapter reports what the system says and decides nothing.** Reading lives in `phclean-platform`. Moving and deleting live in `phclean-clean`.
 
 ## Interface

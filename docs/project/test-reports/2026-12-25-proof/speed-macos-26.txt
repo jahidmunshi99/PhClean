@@ -1,0 +1,15 @@
+### P4-07 Scan of 1000000 files, macos-26
+
+| Result | Case | Observed |
+|---|---|---|
+| note | Made-up files | 1000000 files in 81010 folders, up to 16 KB each, 200 levels deep in one place, 100000 in the widest folder, made in 62 s |
+| PASS | Every file, folder and byte is counted | 1000000 files, 81010 folders, 8166854845 bytes, 0 unreadable |
+| PASS | Time with an empty cache, 3 workers on 3 processors | 27.80 s, from 26.58 to 43.83 in 5 runs |
+| PASS | Time with a warm cache, 3 workers | 26.12 s, from 25.63 to 26.92 in 5 runs |
+| note | Time with a warm cache, 1 worker | 61.75 s |
+| PASS | Highest memory of the whole program | 99 MB, 7 MB before the scans. The tree itself: 134 MB |
+| note | Sizes of all folders | 50 ms, 1081011 nodes, newest item true |
+| note | Longest folder queue | 602 |
+| PASS | Time to cancel | 0.7 ms, after 307960 of 1000000 files |
+
+

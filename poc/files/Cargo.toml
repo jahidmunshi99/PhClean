@@ -1,0 +1,46 @@
+[package]
+name = "phclean-poc-files"
+description = "Test programs of Phase 4. Not part of the app."
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[dependencies]
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+sysinfo = { version = "=0.40.5", default-features = false, features = ["system"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "=1.1.7", features = ["fs", "process"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "=0.6.5"
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSError", "NSFileManager", "NSString", "NSURL"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-core = "=0.101.0"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "=0.101.0"
+features = [
+  "Wdk_Foundation",
+  "Wdk_Storage_FileSystem",
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Storage_CloudFilters",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_CorrelationVector",
+  "Win32_System_IO",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_PropertiesSystem",
+]
+
+[profile.release]
+debug = 1
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

@@ -1,0 +1,343 @@
+# Microsoft Windows 11 Enterprise 10.0.26200, ARM64
+
+### P4-01 Move by handle, NTFS, main disk
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 0)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| PASS | The item is a link to a file | Link, Err(Link) |
+| PASS | A folder in the path is a link or junction | Link, Link |
+| note | The same with OBJ_DONT_REPARSE | Link |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| note | Name: new line | this volume refuses the name: Name |
+| note | Name: quotes and percent | this volume refuses the name: Name |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| PASS | Open in a program that does not share it | Err(InUse) |
+| PASS | File with two hard links | Ok(()), the other name stays |
+| note | Read-only file | Ok(()) |
+| PASS | Move to another volume | Err(OtherVolume) |
+
+### P4-05 Swaps during a move, NTFS, main disk
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Folder swapped for a link | 100000 attempts, 1445 swaps, 1262 moved, 98738 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 6 s |
+| PASS | File swapped for another file | 100000 attempts, 14680 swaps, 4031 moved, 95444 refused, 0 wrong file put back, 0 wrong file kept aside, 525 taken away by the attacker, **0 wrong file taken**, 108 s |
+| note | Control: folder swapped for a link, simple move by path | 100000 attempts, 3060 swaps, 2469 moved, 97531 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 12 s |
+
+### P4-01 Move by handle, ReFS
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 0)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| PASS | The item is a link to a file | Link, Err(Link) |
+| PASS | A folder in the path is a link or junction | Link, Link |
+| note | The same with OBJ_DONT_REPARSE | Link |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| note | Name: new line | this volume refuses the name: Name |
+| note | Name: quotes and percent | this volume refuses the name: Name |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| PASS | Open in a program that does not share it | Err(InUse) |
+| PASS | File with two hard links | Ok(()), the other name stays |
+| note | Read-only file | Ok(()) |
+| not run | Move to another volume | no second volume was given |
+
+### P4-05 Swaps during a move, ReFS
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Folder swapped for a link | 100000 attempts, 8788 swaps, 4549 moved, 95451 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 9 s |
+| PASS | File swapped for another file | 100000 attempts, 10676 swaps, 6403 moved, 93288 refused, 0 wrong file put back, 0 wrong file kept aside, 309 taken away by the attacker, **0 wrong file taken**, 121 s |
+| note | Control: folder swapped for a link, simple move by path | 100000 attempts, 22557 swaps, 5355 moved, 94645 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 20 s |
+
+### P4-01 Move by handle, FAT32
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | false |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 0)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| note | The item is a link to a file | this volume or user cannot create one: Incorrect function. (os error 1) |
+| note | A folder in the path is a link or junction | this volume cannot have one: Local NTFS volumes are required to complete the operation.\r\n |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| note | Name: new line | this volume refuses the name: Name |
+| note | Name: quotes and percent | this volume refuses the name: Name |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| PASS | Open in a program that does not share it | Err(InUse) |
+| note | File with two hard links | this volume has none: Incorrect function. (os error 1) |
+| note | Read-only file | Ok(()) |
+| not run | Move to another volume | no second volume was given |
+
+### P4-01 Move by handle, exFAT
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | false |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 0)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| note | The item is a link to a file | this volume or user cannot create one: Incorrect function. (os error 1) |
+| note | A folder in the path is a link or junction | this volume cannot have one: Local NTFS volumes are required to complete the operation.\r\n |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| note | Name: new line | this volume refuses the name: Name |
+| note | Name: quotes and percent | this volume refuses the name: Name |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| PASS | Open in a program that does not share it | Err(InUse) |
+| note | File with two hard links | this volume has none: Incorrect function. (os error 1) |
+| note | Read-only file | Ok(()) |
+| not run | Move to another volume | no second volume was given |
+
+### P4-02, P4-06 Recycle Bin, main disk
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | RecycleItem: one file | in the bin, same identity: true, answer: accepted, 98 ms |
+| PASS | RecycleItem: list and put back one file | listed as "C:\\\\Users\\\\USER\\\\AppData\\\\Local\\\\Temp\\\\phclean-poc-6808-18f479ece77b3d50\\\\RecycleItem\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | RecycleItem: entry is gone afterwards | true |
+| PASS | RecycleItem: folder with 2,000 files | in the bin, same identity: true, answer: accepted, 583 ms |
+| PASS | RecycleItem: list and put back folder with 2,000 files | listed as "C:\\\\Users\\\\USER\\\\AppData\\\\Local\\\\Temp\\\\phclean-poc-6808-18f479ece77b3d50\\\\RecycleItem\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | RecycleItem: entry is gone afterwards | true |
+| note | IFileOperation with guard: one file | in the bin, same identity: true, answer: accepted, 42 ms |
+| PASS | IFileOperation with guard: list and put back one file | listed as "C:\\\\Users\\\\USER\\\\AppData\\\\Local\\\\Temp\\\\phclean-poc-6808-18f479ece77b3d50\\\\IFileOperation-with-guard\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation with guard: entry is gone afterwards | true |
+| note | IFileOperation with guard: folder with 2,000 files | in the bin, same identity: true, answer: accepted, 414 ms |
+| PASS | IFileOperation with guard: list and put back folder with 2,000 files | listed as "C:\\\\Users\\\\USER\\\\AppData\\\\Local\\\\Temp\\\\phclean-poc-6808-18f479ece77b3d50\\\\IFileOperation-with-guard\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation with guard: entry is gone afterwards | true |
+| note | IFileOperation without guard: one file | in the bin, same identity: true, answer: accepted, 21 ms |
+| PASS | IFileOperation without guard: list and put back one file | listed as "C:\\\\Users\\\\USER\\\\AppData\\\\Local\\\\Temp\\\\phclean-poc-6808-18f479ece77b3d50\\\\IFileOperation-without-guard\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation without guard: entry is gone afterwards | true |
+| note | IFileOperation without guard: folder with 2,000 files | in the bin, same identity: true, answer: accepted, 433 ms |
+| PASS | IFileOperation without guard: list and put back folder with 2,000 files | listed as "C:\\\\Users\\\\USER\\\\AppData\\\\Local\\\\Temp\\\\phclean-poc-6808-18f479ece77b3d50\\\\IFileOperation-without-guard\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation without guard: entry is gone afterwards | true |
+
+### P4-02, P4-06 Recycle Bin, volume whose bin holds 50 MB
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | RecycleItem: one file | in the bin, same identity: true, answer: accepted, 57 ms |
+| PASS | RecycleItem: list and put back one file | listed as "T:\\\\phclean-poc-6084-18f479ee72fdfd1c\\\\RecycleItem\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | RecycleItem: entry is gone afterwards | true |
+| PASS | RecycleItem: folder with 2,000 files | in the bin, same identity: true, answer: accepted, 167 ms |
+| PASS | RecycleItem: list and put back folder with 2,000 files | listed as "T:\\\\phclean-poc-6084-18f479ee72fdfd1c\\\\RecycleItem\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | RecycleItem: entry is gone afterwards | true |
+| PASS | RecycleItem: file larger than the bin | left in place, same identity: false, answer: 80270037 , 5 ms |
+| PASS | RecycleItem: folder larger than the bin | left in place, same identity: false, answer: 80270037 , 2 ms |
+| note | IFileOperation with guard: one file | in the bin, same identity: true, answer: accepted, 15 ms |
+| PASS | IFileOperation with guard: list and put back one file | listed as "T:\\\\phclean-poc-6084-18f479ee72fdfd1c\\\\IFileOperation-with-guard\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation with guard: entry is gone afterwards | true |
+| note | IFileOperation with guard: folder with 2,000 files | in the bin, same identity: true, answer: accepted, 262 ms |
+| PASS | IFileOperation with guard: list and put back folder with 2,000 files | listed as "T:\\\\phclean-poc-6084-18f479ee72fdfd1c\\\\IFileOperation-with-guard\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation with guard: entry is gone afterwards | true |
+| note | IFileOperation with guard: file larger than the bin | **deleted for good**, same identity: false, answer: 80004005 deleted, and Windows named no new place, 13 ms |
+| note | IFileOperation with guard: folder larger than the bin | left in place, same identity: false, answer: 80004004 stopped, Windows would delete it for good, 17 ms |
+| note | IFileOperation without guard: one file | in the bin, same identity: true, answer: accepted, 22 ms |
+| PASS | IFileOperation without guard: list and put back one file | listed as "T:\\\\phclean-poc-6084-18f479ee72fdfd1c\\\\IFileOperation-without-guard\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation without guard: entry is gone afterwards | true |
+| note | IFileOperation without guard: folder with 2,000 files | in the bin, same identity: true, answer: accepted, 365 ms |
+| PASS | IFileOperation without guard: list and put back folder with 2,000 files | listed as "T:\\\\phclean-poc-6084-18f479ee72fdfd1c\\\\IFileOperation-without-guard\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation without guard: entry is gone afterwards | true |
+| note | IFileOperation without guard: file larger than the bin | **deleted for good**, same identity: false, answer: 80004005 deleted, and Windows named no new place, 12 ms |
+| note | IFileOperation without guard: folder larger than the bin | **deleted for good**, same identity: false, answer: 80004005 deleted, and Windows named no new place, 28 ms |
+| note | Two items of 30 MB in a bin that holds 50 MB | older still in the bin: true, newer in the bin: true |
+
+### P4-02, P4-06 Recycle Bin, bin switched off for the volume
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | RecycleItem: one file | left in place, same identity: false, answer: 80270036 , 57 ms |
+| PASS | RecycleItem: folder with 2,000 files | left in place, same identity: false, answer: 80270036 , 3 ms |
+| note | IFileOperation with guard: one file | left in place, same identity: false, answer: 80004004 stopped, Windows would delete it for good, 28 ms |
+| note | IFileOperation with guard: folder with 2,000 files | left in place, same identity: false, answer: 80004004 stopped, Windows would delete it for good, 27 ms |
+| note | IFileOperation without guard: one file | **deleted for good**, same identity: false, answer: 80004005 deleted, and Windows named no new place, 24 ms |
+| note | IFileOperation without guard: folder with 2,000 files | **deleted for good**, same identity: false, answer: 80004005 deleted, and Windows named no new place, 1070 ms |
+
+### P4-02, P4-06 Recycle Bin, FAT32 volume
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | RecycleItem: one file | in the bin, same identity: false, answer: accepted, 64 ms |
+| PASS | RecycleItem: list and put back one file | listed as "V:\\\\phclean-poc-10768-18f479f0edd86cdc\\\\RecycleItem\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | RecycleItem: entry is gone afterwards | true |
+| PASS | RecycleItem: folder with 2,000 files | in the bin, same identity: false, answer: accepted, 195 ms |
+| PASS | RecycleItem: list and put back folder with 2,000 files | listed as "V:\\\\phclean-poc-10768-18f479f0edd86cdc\\\\RecycleItem\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | RecycleItem: entry is gone afterwards | true |
+| note | IFileOperation with guard: one file | in the bin, same identity: false, answer: accepted, 20 ms |
+| PASS | IFileOperation with guard: list and put back one file | listed as "V:\\\\phclean-poc-10768-18f479f0edd86cdc\\\\IFileOperation-with-guard\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation with guard: entry is gone afterwards | true |
+| note | IFileOperation with guard: folder with 2,000 files | in the bin, same identity: false, answer: accepted, 328 ms |
+| PASS | IFileOperation with guard: list and put back folder with 2,000 files | listed as "V:\\\\phclean-poc-10768-18f479f0edd86cdc\\\\IFileOperation-with-guard\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation with guard: entry is gone afterwards | true |
+| note | IFileOperation without guard: one file | in the bin, same identity: false, answer: accepted, 19 ms |
+| PASS | IFileOperation without guard: list and put back one file | listed as "V:\\\\phclean-poc-10768-18f479f0edd86cdc\\\\IFileOperation-without-guard\\\\one" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation without guard: entry is gone afterwards | true |
+| note | IFileOperation without guard: folder with 2,000 files | in the bin, same identity: false, answer: accepted, 203 ms |
+| PASS | IFileOperation without guard: list and put back folder with 2,000 files | listed as "V:\\\\phclean-poc-10768-18f479f0edd86cdc\\\\IFileOperation-without-guard\\\\PhClean 2026-12-25 14.30" with the right folder: true, put back: Ok(()), same size and time: true |
+| PASS | IFileOperation without guard: entry is gone afterwards | true |
+
+### P4-02, P4-06 Recycle Bin, network share
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | RecycleItem: one file | left in place, same identity: false, answer: 8027003A , 205 ms |
+| PASS | RecycleItem: folder with 2,000 files | left in place, same identity: false, answer: 8027003A , 10 ms |
+| note | IFileOperation with guard: one file | left in place, same identity: false, answer: 80004004 stopped, Windows would delete it for good, 37 ms |
+| note | IFileOperation with guard: folder with 2,000 files | left in place, same identity: false, answer: 80004004 stopped, Windows would delete it for good, 58 ms |
+| note | IFileOperation without guard: one file | **deleted for good**, same identity: false, answer: 80004005 deleted, and Windows named no new place, 37 ms |
+| note | IFileOperation without guard: folder with 2,000 files | **deleted for good**, same identity: false, answer: 80004005 deleted, and Windows named no new place, 3342 ms |
+
+### P4-09 Files that are only in the cloud, windows
+
+| Result | Case | Observed |
+|---|---|---|
+| note | Make a cloud folder | Ok(()) |
+| PASS | Enter the cloud folder itself | Ok("opened") |
+| PASS | Cloud-only file | Some(("cloud-only.bin", File, true, 5000000, 0)) (name, kind, cloud only, size, size on disk) |
+| PASS | Normal file beside it | Some(("local.txt", File, false, 4, 8)) |
+| PASS | Enter a folder that belongs to the cloud | Ok("opened"), listed as Some(Folder) |
+| note | The same with OBJ_DONT_REPARSE | Ok("opened") |
+| not run | Real OneDrive and Dropbox | needs an account and a client. Both use this Windows function |
+
+### P4-11 Killed at every step, windows
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Every file is whole and in one known place | 218 kills, at 26 steps of the cleaning and up to 9 steps of the recovery. Problems: 0 |
+| note | Ended with: all files in the Trash | 10 times |
+| note | Ended with: all files put back | 204 times |
+| note | Ended with: nothing had moved | 4 times |
+| note | Power cut | not part of this test: a killed program does not lose what waits in the system's cache. run/power.sh tests it on Linux |
+
+### P4-07 Scan of 200000 files, NTFS
+
+| Result | Case | Observed |
+|---|---|---|
+| note | Made-up files | 200000 files in 16370 folders, up to 16 KB each, 200 levels deep in one place, 20000 in the widest folder, made in 81 s |
+| PASS | Every file, folder and byte is counted | 200000 files, 16370 folders, 1610391170 bytes, 0 unreadable |
+| not run | Time with an empty cache | this system offers no command to empty it |
+| PASS | Time with a warm cache, 4 workers | 0.77 s, from 0.60 to 11.41 in 5 runs |
+| note | Time with a warm cache, 1 worker | 1.56 s |
+| PASS | Highest memory of the whole program | 28 MB, 11 MB before the scans. The tree itself: 17 MB |
+| note | Sizes of all folders | 1 ms, 216371 nodes, newest item true |
+| note | Longest folder queue | 607 |
+| PASS | Time to cancel | 0.3 ms, after 85830 of 200000 files |
+
+### P4-10 Browsers, running, windows
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Chrome: is it running? | 12 processes named "chrome.exe" |
+| note | Chrome: folders below Google/Chrome/User Data | ["ActorSafetyLists", "AmountExtractionHeuristicRegexes", "CaptchaProviders", "CertificateRevocation", "component_crx_cache", "Crashpad", "Crowd Deny", "Default"] |
+| PASS | Chrome: profiles with "Preferences" | 1 |
+| PASS | Chrome: Cache | in 1 of 1 profiles, 7 files, below Google/Chrome/User Data |
+| note | Chrome: Code Cache | in 1 of 1 profiles, 5 files, below Google/Chrome/User Data |
+| note | Chrome: GPUCache | in 1 of 1 profiles, 5 files, below Google/Chrome/User Data |
+| PASS | Edge: is it running? | 8 processes named "msedge.exe" |
+| note | Edge: folders below Microsoft/Edge/User Data | ["Ad Blocking", "Autofill", "AutoLaunchProtocolsComponent", "BrowserMetrics", "CertificateRevocation", "component_crx_cache", "Crashpad", "Default"] |
+| PASS | Edge: profiles with "Preferences" | 1 |
+| PASS | Edge: Cache | in 1 of 1 profiles, 8 files, below Microsoft/Edge/User Data |
+| note | Edge: Code Cache | in 1 of 1 profiles, 5 files, below Microsoft/Edge/User Data |
+| note | Edge: GPUCache | in 1 of 1 profiles, 5 files, below Microsoft/Edge/User Data |
+| PASS | Firefox: is it running? | 10 processes named "firefox.exe" |
+| note | Firefox: folders below Mozilla/Firefox/Profiles | ["kzn0cyqw.default", "qz2ifvx9.default-release"] |
+| PASS | Firefox: profiles with "prefs.js" | 1 |
+| PASS | Firefox: cache2 | in 1 of 1 profiles, 563 files, below Mozilla/Firefox/Profiles |
+| note | Firefox: startupCache | in 1 of 1 profiles, 5 files, below Mozilla/Firefox/Profiles |
+
+### P4-10 Browsers, closed, windows
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Chrome: is it running? | 0 processes named "chrome.exe" |
+| note | Chrome: folders below Google/Chrome/User Data | ["ActorSafetyLists", "AmountExtractionHeuristicRegexes", "CaptchaProviders", "CertificateRevocation", "component_crx_cache", "Crashpad", "Crowd Deny", "Default"] |
+| PASS | Chrome: profiles with "Preferences" | 1 |
+| PASS | Chrome: Cache | in 1 of 1 profiles, 7 files, below Google/Chrome/User Data |
+| note | Chrome: Code Cache | in 1 of 1 profiles, 5 files, below Google/Chrome/User Data |
+| note | Chrome: GPUCache | in 1 of 1 profiles, 5 files, below Google/Chrome/User Data |
+| PASS | Edge: is it running? | 0 processes named "msedge.exe" |
+| note | Edge: folders below Microsoft/Edge/User Data | ["Ad Blocking", "Autofill", "AutoLaunchProtocolsComponent", "BrowserMetrics", "CertificateRevocation", "component_crx_cache", "Crashpad", "Default"] |
+| PASS | Edge: profiles with "Preferences" | 1 |
+| PASS | Edge: Cache | in 1 of 1 profiles, 8 files, below Microsoft/Edge/User Data |
+| note | Edge: Code Cache | in 1 of 1 profiles, 5 files, below Microsoft/Edge/User Data |
+| note | Edge: GPUCache | in 1 of 1 profiles, 5 files, below Microsoft/Edge/User Data |
+| PASS | Firefox: is it running? | 0 processes named "firefox.exe" |
+| note | Firefox: folders below Mozilla/Firefox/Profiles | ["kzn0cyqw.default", "qz2ifvx9.default-release"] |
+| PASS | Firefox: profiles with "prefs.js" | 1 |
+| PASS | Firefox: cache2 | in 1 of 1 profiles, 563 files, below Mozilla/Firefox/Profiles |
+| note | Firefox: startupCache | in 1 of 1 profiles, 5 files, below Mozilla/Firefox/Profiles |
+
+

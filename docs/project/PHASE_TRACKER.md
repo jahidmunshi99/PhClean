@@ -6,8 +6,8 @@
 | 1 Architecture | APPROVED, 2026-12-25 | [Report](../phase-1/PHASE_1_REPORT.md) |
 | 2 Interface design | APPROVED, 2026-12-25 | [Report](../phase-2/PHASE_2_REPORT.md) |
 | Gate: architecture and design approved | APPROVED, 2026-12-25 | Both reports above |
-| 3 Documents and repository | READY FOR REVIEW | [Report](../phase-3/PHASE_3_REPORT.md) |
-| 4 Proof of concept | NOT STARTED | |
+| 3 Documents and repository | APPROVED, 2026-12-25 | [Report](../phase-3/PHASE_3_REPORT.md) |
+| 4 Proof of concept | READY FOR REVIEW | [Report](../phase-4/PHASE_4_REPORT.md), [test results](test-reports/2026-12-25-proof-of-concept.md) |
 | 5 Engine | NOT STARTED | |
 | 6 Interface | NOT STARTED | |
 | 7 Platforms | NOT STARTED | |
@@ -34,7 +34,7 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 
 | Item | Needed by |
 |---|---|
-| Which computers are available for hand tests | Phase 4 |
+| Which computers are available for hand tests. The [open tests](test-reports/2026-12-25-proof-of-concept.md#not-run) need a Mac with macOS 27.3, a Windows 11 computer with a USB drive, and a Linux desktop | Phase 5 for the Mac, otherwise Phase 6 |
 | Change PhUninstaller's Cleanup plan to match D-2. It is another repository, so it waits for the owner's word | Phase 5 |
 | Check WebdriverIO's known weaknesses again ([SF-02](SECURITY_FINDINGS.md)) | Phase 6 |
-| Protect `main` on GitHub | Phase 4 |
+| Protect `main` on GitHub. Only the owner can switch it on | Phase 5 |

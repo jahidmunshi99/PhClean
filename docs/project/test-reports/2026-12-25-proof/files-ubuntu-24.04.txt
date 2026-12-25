@@ -1,0 +1,352 @@
+# Ubuntu 24.04.5 LTS, kernel 7.0.0-1020-azure
+
+### P4-01 Move by handle, ext4
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 4096)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| PASS | The item is a link to a file | Link, Err(Link) |
+| PASS | A folder in the path is a link or junction | Link, Link |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| PASS | Name: new line | away Ok(()), back Ok(()) |
+| PASS | Name: quotes and percent | away Ok(()), back Ok(()) |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| note | Open in another program | Ok(()), so the file moves and the program keeps it |
+| PASS | File with two hard links | Ok(()), the other name stays |
+| note | Read-only file | Ok(()) |
+| PASS | Move to another volume | Err(OtherVolume) |
+
+### P4-05 Swaps during a move, ext4
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Folder swapped for a link | 1000000 attempts, 304954 swaps, 302991 moved, 697009 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 7 s |
+| PASS | File swapped for another file | 1000000 attempts, 99229 swaps, 13658 moved, 986017 refused, 311 wrong file put back, 14 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 4 s |
+| note | Control: folder swapped for a link, simple move by path | 1000000 attempts, 119588 swaps, 61218 moved, 938764 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **18 wrong file taken**, 3 s |
+
+### P4-01 Move by handle, btrfs
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 2)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| PASS | The item is a link to a file | Link, Err(Link) |
+| PASS | A folder in the path is a link or junction | Link, Link |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| PASS | Name: new line | away Ok(()), back Ok(()) |
+| PASS | Name: quotes and percent | away Ok(()), back Ok(()) |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| note | Open in another program | Ok(()), so the file moves and the program keeps it |
+| PASS | File with two hard links | Ok(()), the other name stays |
+| note | Read-only file | Ok(()) |
+| PASS | Move to another volume | Err(OtherVolume) |
+| PASS | Enter a mount point during a scan | OtherVolume |
+
+### P4-05 Swaps during a move, btrfs
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Folder swapped for a link | 100000 attempts, 13030 swaps, 12896 moved, 87104 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 1 s |
+| PASS | File swapped for another file | 100000 attempts, 20244 swaps, 525 moved, 99445 refused, 29 wrong file put back, 1 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 1 s |
+| note | Control: folder swapped for a link, simple move by path | 100000 attempts, 7242 swaps, 3897 moved, 96102 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **1 wrong file taken**, 1 s |
+
+### P4-01 Move by handle, xfs
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 15)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| PASS | The item is a link to a file | Link, Err(Link) |
+| PASS | A folder in the path is a link or junction | Link, Link |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| PASS | Name: new line | away Ok(()), back Ok(()) |
+| PASS | Name: quotes and percent | away Ok(()), back Ok(()) |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| note | Open in another program | Ok(()), so the file moves and the program keeps it |
+| PASS | File with two hard links | Ok(()), the other name stays |
+| note | Read-only file | Ok(()) |
+| PASS | Move to another volume | Err(OtherVolume) |
+| PASS | Enter a mount point during a scan | OtherVolume |
+
+### P4-05 Swaps during a move, xfs
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Folder swapped for a link | 100000 attempts, 42625 swaps, 31186 moved, 68814 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 1 s |
+| PASS | File swapped for another file | 100000 attempts, 14479 swaps, 783 moved, 99175 refused, 41 wrong file put back, 1 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 1 s |
+| note | Control: folder swapped for a link, simple move by path | 100000 attempts, 33040 swaps, 17246 moved, 82743 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **11 wrong file taken**, 1 s |
+
+### P4-01 Move by handle, ext4
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 4096)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| PASS | The item is a link to a file | Link, Err(Link) |
+| PASS | A folder in the path is a link or junction | Link, Link |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| PASS | Name: new line | away Ok(()), back Ok(()) |
+| PASS | Name: quotes and percent | away Ok(()), back Ok(()) |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| note | Open in another program | Ok(()), so the file moves and the program keeps it |
+| PASS | File with two hard links | Ok(()), the other name stays |
+| note | Read-only file | Ok(()) |
+| PASS | Move to another volume | Err(OtherVolume) |
+| PASS | Enter a mount point during a scan | OtherVolume |
+
+### P4-05 Swaps during a move, ext4
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Folder swapped for a link | 100000 attempts, 30444 swaps, 29987 moved, 70013 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 1 s |
+| PASS | File swapped for another file | 100000 attempts, 8883 swaps, 1509 moved, 98456 refused, 33 wrong file put back, 2 wrong file kept aside, 0 taken away by the attacker, **0 wrong file taken**, 0 s |
+| note | Control: folder swapped for a link, simple move by path | 100000 attempts, 12725 swaps, 6440 moved, 93559 refused, 0 wrong file put back, 0 wrong file kept aside, 0 taken away by the attacker, **1 wrong file taken**, 0 s |
+
+### P4-01 Move by handle, vfat
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 4096)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| note | The item is a link to a file | this volume or user cannot create one: Operation not permitted (os error 1) |
+| note | A folder in the path is a link or junction | this volume cannot have one: Operation not permitted (os error 1) |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| note | Name: only spaces | this volume refuses the name: Name |
+| note | Name: space at the end | this volume refuses the name: Name |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| note | Name: new line | this volume refuses the name: Name |
+| note | Name: quotes and percent | this volume refuses the name: Name |
+| PASS | Name: not valid Unicode | away Ok(()), back Ok(()) |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| note | Open in another program | Ok(()), so the file moves and the program keeps it |
+| note | File with two hard links | this volume has none: Operation not permitted (os error 1) |
+| note | Read-only file | Ok(()) |
+| PASS | Move to another volume | Err(OtherVolume) |
+| PASS | Enter a mount point during a scan | OtherVolume |
+
+### P4-01 Move by handle, exfat
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Move a file | Ok(()), same size and time: true |
+| note | The system's number for the file stays the same | true |
+| PASS | Move a folder | Ok(()) |
+| PASS | List a folder | [("1", File, 7), ("2", Folder, 32768)] |
+| PASS | Target name is taken | Err(Exists), both files unchanged: true |
+| PASS | Content changed since the scan | Err(Changed) |
+| PASS | Another file with the same name, size and time | Err(Changed) |
+| note | The item is a link to a file | this volume or user cannot create one: Operation not permitted (os error 1) |
+| note | A folder in the path is a link or junction | this volume cannot have one: Operation not permitted (os error 1) |
+| PASS | The parent is replaced while it is open | Ok(()), took the checked file, not the decoy: true |
+| PASS | Name: 255 characters | away Ok(()), back Ok(()) |
+| PASS | Name: leading dash | away Ok(()), back Ok(()) |
+| PASS | Name: right-to-left mark | away Ok(()), back Ok(()) |
+| PASS | Name: composed and decomposed accents | away Ok(()), back Ok(()) |
+| PASS | Name: emoji | away Ok(()), back Ok(()) |
+| PASS | Name: only spaces | away Ok(()), back Ok(()) |
+| PASS | Name: space at the end | away Ok(()), back Ok(()) |
+| PASS | Name: dot at the end | away Ok(()), back Ok(()) |
+| PASS | Name: device name | away Ok(()), back Ok(()) |
+| note | Name: new line | this volume refuses the name: Name |
+| note | Name: quotes and percent | this volume refuses the name: Name |
+| note | Name: not valid Unicode | this volume refuses the name: Name |
+| PASS | Refuse the name ".." | Name |
+| PASS | Refuse the name "." | Name |
+| PASS | Refuse the name "a/b" | Name |
+| PASS | Refuse the name "" | Name |
+| PASS | Item below a path of 1,600 characters | Ok(()) |
+| note | Open in another program | Ok(()), so the file moves and the program keeps it |
+| note | File with two hard links | this volume has none: Operation not permitted (os error 1) |
+| note | Read-only file | Ok(()) |
+| PASS | Move to another volume | Err(OtherVolume) |
+| PASS | Enter a mount point during a scan | OtherVolume |
+
+### P4-06 Trash, linux
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Put, list, put back: home Trash | 6 of 6 names, including long and odd ones |
+| PASS | Put back where a new file is: home Trash | Err("Exists"), nothing overwritten, 3 entries kept |
+| PASS | Put, list, put back: Trash of a volume | 6 of 6 names, including long and odd ones |
+| PASS | Put back where a new file is: Trash of a volume | Err("Exists"), nothing overwritten, 3 entries kept |
+| PASS | Bundle with 10,000 files | 11.4 ms |
+| PASS | The shared folder ".Trash" is a link | not used, the own folder is used |
+| PASS | ".Trash" without the sticky bit | not used, the own folder is used |
+| PASS | ".Trash" with the sticky bit | used, with one folder for each user |
+| PASS | The own Trash folder is a link | Err("the Trash folder is a link") |
+| PASS | Entry with ".." in its place | ignored |
+| PASS | File that GNOME's tool "gio" put in the Trash | listed and put back |
+
+### P4-09 Files that are only in the cloud, linux
+
+| Result | Case | Observed |
+|---|---|---|
+| not run | Linux | OneDrive, iCloud and Dropbox offer no cloud-only files for Linux. Network mounts are already left out by their type |
+
+### P4-11 Killed at every step, linux
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Every file is whole and in one known place | 218 kills, at 26 steps of the cleaning and up to 9 steps of the recovery. Problems: 0 |
+| note | Ended with: all files in the Trash | 10 times |
+| note | Ended with: all files put back | 204 times |
+| note | Ended with: nothing had moved | 4 times |
+| note | Power cut | not part of this test: a killed program does not lose what waits in the system's cache. run/power.sh tests it on Linux |
+
+### P4-11 Power cut at every step
+
+| Result | Volume | Observed |
+|---|---|---|
+| PASS | ext4 | 26 power cuts. 2 all files in the Trash, 22 all files put back, 2 nothing had moved |
+| PASS | btrfs | 26 power cuts. 2 all files in the Trash, 22 all files put back, 2 nothing had moved |
+| PASS | xfs | 26 power cuts. 2 all files in the Trash, 22 all files put back, 2 nothing had moved |
+
+### P4-07 Scan of 1000000 files, ext4
+
+| Result | Case | Observed |
+|---|---|---|
+| note | Made-up files | 1000000 files in 81010 folders, up to 16 KB each, 200 levels deep in one place, 100000 in the widest folder, made in 22 s |
+| PASS | Every file, folder and byte is counted | 1000000 files, 81010 folders, 8166854845 bytes, 0 unreadable |
+| PASS | Time with an empty cache, 4 workers on 4 processors | 6.75 s, from 6.66 to 11.11 in 5 runs |
+| PASS | Time with a warm cache, 4 workers | 0.77 s, from 0.76 to 0.77 in 5 runs |
+| note | Time with a warm cache, 1 worker | 2.18 s |
+| PASS | Highest memory of the whole program | 83 MB, 5 MB before the scans. The tree itself: 134 MB |
+| note | Sizes of all folders | 12 ms, 1081011 nodes, newest item true |
+| note | Longest folder queue | 794 |
+| PASS | Time to cancel | 0.1 ms, after 292060 of 1000000 files |
+
+### P4-10 Browsers, running, linux
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Chrome: is it running? | 20 processes named "chrome" |
+| note | Chrome: folders below .config/google-chrome | ["OnDeviceHeadSuggestModel", "ZxcvbnData", "OptimizationHints", "GPUPersistentCache", "Dictionaries", "CaptchaProviders", "WidevineCdm", "PKIMetadata"] |
+| PASS | Chrome: profiles with "Preferences" | 1 |
+| PASS | Chrome: Cache | in 1 of 1 profiles, 9 files, below .cache/google-chrome |
+| note | Chrome: Code Cache | in 1 of 1 profiles, 5 files, below .cache/google-chrome |
+| PASS | Edge: is it running? | 23 processes named "msedge" |
+| note | Edge: folders below .config/microsoft-edge | ["OnDeviceHeadSuggestModel", "ZxcvbnData", "EADPData Component", "EdgeEmojiLocales", "Trust Protection Lists", "GPUPersistentCache", "Dictionaries", "Edge Sidebar"] |
+| PASS | Edge: profiles with "Preferences" | 1 |
+| PASS | Edge: Cache | in 1 of 1 profiles, 4 files, below .cache/microsoft-edge |
+| note | Edge: Code Cache | in 1 of 1 profiles, 4 files, below .cache/microsoft-edge |
+| PASS | Firefox: is it running? | 2 processes named "firefox" |
+| note | Firefox: folders below .config/mozilla/firefox | ["yml9albn.default", "zyt4wp4c.default-release", "Profile Groups", "Pending Pings", "Crash Reports"] |
+| note | Firefox: folders below .mozilla/firefox | [] |
+| PASS | Firefox: profiles with "prefs.js" | 1 |
+| PASS | Firefox: cache2 | in 1 of 1 profiles, 89 files, below .cache/mozilla/firefox |
+| note | Firefox: startupCache | in 1 of 1 profiles, 5 files, below .cache/mozilla/firefox |
+
+### P4-10 Browsers, closed, linux
+
+| Result | Case | Observed |
+|---|---|---|
+| PASS | Chrome: is it running? | 0 processes named "chrome" |
+| note | Chrome: folders below .config/google-chrome | ["OnDeviceHeadSuggestModel", "ZxcvbnData", "OptimizationHints", "GPUPersistentCache", "Dictionaries", "CaptchaProviders", "WidevineCdm", "PKIMetadata"] |
+| PASS | Chrome: profiles with "Preferences" | 1 |
+| PASS | Chrome: Cache | in 1 of 1 profiles, 9 files, below .cache/google-chrome |
+| note | Chrome: Code Cache | in 1 of 1 profiles, 5 files, below .cache/google-chrome |
+| PASS | Edge: is it running? | 0 processes named "msedge" |
+| note | Edge: folders below .config/microsoft-edge | ["OnDeviceHeadSuggestModel", "ZxcvbnData", "EADPData Component", "EdgeEmojiLocales", "Trust Protection Lists", "GPUPersistentCache", "Dictionaries", "Edge Sidebar"] |
+| PASS | Edge: profiles with "Preferences" | 1 |
+| PASS | Edge: Cache | in 1 of 1 profiles, 4 files, below .cache/microsoft-edge |
+| note | Edge: Code Cache | in 1 of 1 profiles, 4 files, below .cache/microsoft-edge |
+| PASS | Firefox: is it running? | 0 processes named "firefox" |
+| note | Firefox: folders below .config/mozilla/firefox | ["yml9albn.default", "zyt4wp4c.default-release", "Profile Groups", "Pending Pings", "Crash Reports"] |
+| note | Firefox: folders below .mozilla/firefox | [] |
+| PASS | Firefox: profiles with "prefs.js" | 1 |
+| PASS | Firefox: cache2 | in 1 of 1 profiles, 89 files, below .cache/mozilla/firefox |
+| note | Firefox: startupCache | in 1 of 1 profiles, 5 files, below .cache/mozilla/firefox |
+
+

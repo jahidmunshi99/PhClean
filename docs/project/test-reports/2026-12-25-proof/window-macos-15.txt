@@ -1,0 +1,21 @@
+# macOS 15.8.3, arm64
+
+- PhClean Test Window_0.0.1_aarch64.dmg: 2352 KB
+- Signature: Signature=adhoc
+- Would Gatekeeper accept a download of it: rejected
+- The signature fits the app: yes
+
+### DMG, copied to Applications: starts
+
+| Measured | Value |
+|---|---|
+| System | macos aarch64 |
+| Web view | 20621.3.11.11.3 |
+| Browser engine | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) (page visible, normal drawing) |
+| Layout of 2,000 areas | 9.0 ms |
+| Draw 2,000 areas, middle and slowest | 4.0 ms, 627.0 ms |
+| Time between pictures, middle and slowest of 119 | 17.0 ms, 628.0 ms |
+| Page rules stop a request to the internet | true |
+| From start to the end of the measurement | 6686 ms |
+
+
