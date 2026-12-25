@@ -46,6 +46,8 @@ fn main() {
         "browsers" => checks::browsers::run(&o.expect, &o.title),
         "speed" => checks::speed::run(at, o.n.unwrap_or(1_000_000), &o.title),
         "crash" => checks::crash::run(at, &o.title),
+        "crash-setup" => checks::crash::setup_main(at.unwrap_or(Path::new(""))),
+        "crash-verify" => checks::crash::verify_main(at.unwrap_or(Path::new(""))),
         // Used only by "crash", which starts this program again to kill it.
         "crash-child" => checks::crash::child_main(at.unwrap_or(Path::new("")), &o.title, o.n.unwrap_or(0) as u32),
         _ => {

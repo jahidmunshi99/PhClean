@@ -55,7 +55,7 @@ pub fn run(at: Option<&Path>, title: &str) -> Result<bool, Any> {
     for (end, n) in endings {
         report.note(format!("Ended with: {end}"), format!("{n} times"));
     }
-    report.not_run("Power failure", "a killed program does not lose data that waits in the system's cache. Needs a virtual machine that is switched off");
+    report.note("Power cut", "not part of this test: a killed program does not lose what waits in the system's cache. run/power.sh tests it on Linux");
     Ok(report.finish())
 }
 
@@ -66,6 +66,22 @@ fn setup(at: Option<&Path>) -> Result<Area, Any> {
     }
     area.dir("trash")?;
     Ok(area)
+}
+
+/// For run/power.sh: makes the files and prints where they are.
+pub fn setup_main(at: &Path) -> Result<bool, Any> {
+    let area = setup(Some(at))?;
+    println!("{}", area.root().display());
+    area.keep();
+    Ok(true)
+}
+
+/// For run/power.sh: checks every file after the recovery.
+pub fn verify_main(root: &Path) -> Result<bool, Any> {
+    let mut problems = Vec::new();
+    let end = verify(&Area::existing(root)?, &mut problems, "after the power cut")?;
+    println!("{end}{}", problems.iter().map(|p| format!(", PROBLEM {p}")).collect::<String>());
+    Ok(problems.is_empty())
 }
 
 /// Runs this program again and returns if it got to its end.
@@ -133,12 +149,20 @@ fn clean(area: &Area, db: &Connection) -> Result<(), Any> {
     // 2. Each file moves into the staging folder. Results are saved in batches of two.
     let staging = top.create_child(OsStr::new(STAGING))?;
     step();
+    let mut waiting = Vec::new();
     for (i, (place, stamp)) in plan.iter().enumerate() {
         let folder = top.child(OsStr::new(place))?;
         step();
         move_checked(&folder, OsStr::new("item"), stamp, &staging, &staged_name(i))?;
         step();
+        waiting.push(folder);
         if i % 2 == 1 {
+            // The journal must never know more than the disk. Without this, Btrfs lost moves that were already recorded.
+            staging.sync()?;
+            for folder in waiting.drain(..) {
+                folder.sync()?;
+            }
+            step();
             db.execute("UPDATE item SET state = 'staged' WHERE id <= ?1", [i as i64])?;
             step();
         }
@@ -151,6 +175,9 @@ fn clean(area: &Area, db: &Connection) -> Result<(), Any> {
     // 4. Stands for the Trash of the system, which also moves the folder in one step.
     let trash = top.child(OsStr::new("trash"))?;
     move_checked(&top, OsStr::new(STAGING), &top.item(OsStr::new(STAGING))?.stamp(), &trash, OsStr::new("$R1"))?;
+    step();
+    trash.sync()?;
+    top.sync()?;
     step();
     db.execute("UPDATE run SET state = 'done'", ())?;
     step();
@@ -180,6 +207,7 @@ fn recover(area: &Area, db: &Connection) -> Result<(), Any> {
             true
         })?;
         if found {
+            trash.sync()?;
             db.execute("UPDATE run SET state = 'done'", ())?;
             step();
             return Ok(());
@@ -210,12 +238,15 @@ fn recover(area: &Area, db: &Connection) -> Result<(), Any> {
         .collect::<Result<_, _>>()?;
     for (id, place, stamp) in items {
         // The disk decides, not the saved state, because results are saved in batches.
-        match move_checked(&staging, &staged_name(id as usize), &stamp, &top.child(OsStr::new(&place))?, OsStr::new("item")) {
-            Ok(()) | Err(Refusal::NotFound) => {}
+        let folder = top.child(OsStr::new(&place))?;
+        match move_checked(&staging, &staged_name(id as usize), &stamp, &folder, OsStr::new("item")) {
+            Ok(()) => folder.sync()?,
+            Err(Refusal::NotFound) => {}
             Err(e) => return Err(e.into()),
         }
         step();
     }
+    staging.sync()?;
     db.execute("UPDATE run SET state = 'recovered'", ())?;
     step();
     Ok(())

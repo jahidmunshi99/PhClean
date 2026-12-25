@@ -178,6 +178,11 @@ impl Folder {
         self.enter(name, FILE_OPEN)
     }
 
+    /// Waits until the names in this folder are safe from a power cut.
+    pub fn sync(&self) -> Result<()> {
+        unsafe { FlushFileBuffers(self.handle()) }.map_err(|e| refusal((e.code().0 & 0xffff) as u32))
+    }
+
     pub fn create_child(&self, name: &OsStr) -> Result<Folder> {
         self.enter(name, FILE_CREATE)
     }

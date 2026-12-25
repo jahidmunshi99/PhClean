@@ -102,6 +102,15 @@ impl Folder {
         Ok(rustix::fs::fstat(&self.fd).map_err(refusal)?.st_dev as u64)
     }
 
+    /// Waits until the names in this folder are safe from a power cut.
+    pub fn sync(&self) -> Result<()> {
+        #[cfg(target_os = "macos")]
+        if rustix::fs::fcntl_fullfsync(&self.fd).is_ok() {
+            return Ok(());
+        }
+        rustix::fs::fsync(&self.fd).map_err(refusal)
+    }
+
     pub fn create_child(&self, name: &OsStr) -> Result<Folder> {
         rustix::fs::mkdirat(&self.fd, plain(name)?, Mode::RWXU).map_err(refusal)?;
         self.child(name)

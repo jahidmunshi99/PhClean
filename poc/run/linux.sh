@@ -29,6 +29,7 @@ done
 run trash
 run cloud
 run crash
+sudo ./../run/power.sh >>"$out" || failed=1
 run speed --title "$(findmnt -no FSTYPE -T /tmp)"
 
 browsers() {

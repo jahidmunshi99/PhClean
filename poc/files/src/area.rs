@@ -32,6 +32,11 @@ impl Area {
         Ok(area)
     }
 
+    /// Leaves the files for another run.
+    pub fn keep(mut self) {
+        self.keep = true;
+    }
+
     pub fn root(&self) -> &Path {
         &self.root
     }
