@@ -1,10 +1,10 @@
 # PhClean product requirements
 
-**Status:** READY FOR REVIEW · **Phase:** 0 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25, together with decisions D-1 to D-8
 
 This is the Product Requirements Document. It turns the project brief into numbered requirements that later phases can design, build and test against. Nothing here is implemented.
 
-**Release column.** `1.0` is proposed for the first release. `Later` is proposed for after it. `Decide` depends on an open question in section O of the [Phase 0 report](phase-0/PHASE_0_REPORT.md).
+**Release column.** `1.0` is planned for the first release, `Later` for after it. The reasons are in section O of the [Phase 0 report](phase-0/PHASE_0_REPORT.md).
 
 **Source column.** The section of the project brief. "Research" marks a requirement that Phase 0 research added.
 
@@ -42,7 +42,7 @@ PhClean helps people see what fills their disk and remove what they no longer ne
 | JNK-03 | macOS rules: user temp, app caches, diagnostic logs, crash reports | 3.2 | 1.0 |
 | JNK-04 | Linux rules: user temp, app caches, thumbnail cache, user-owned logs | 3.2 | 1.0 |
 | JNK-05 | Exclude temporary files that are recent, open or locked. Honor `flock` on Linux | 3.2, Research | 1.0 |
-| JNK-06 | Windows system temp and Linux package caches, which need administrator rights | 3.2 | Decide |
+| JNK-06 | Windows system temp and Linux package caches, which need administrator rights (D-4) | 3.2 | Later |
 | JNK-07 | Installer leftovers, only with proof that they are not needed. Never touch `WinSxS` or `C:\Windows\Installer` | 3.2, Research | Later |
 
 ### Cache cleaner
@@ -54,7 +54,7 @@ PhClean helps people see what fills their disk and remove what they no longer ne
 | CCH-03 | Browser rules name exact cache folders. Passwords, bookmarks, history, cookies and sessions are never candidates | 3.3 | 1.0 |
 | CCH-04 | Skip a browser or app that is running, and say so | 3.2, Research | 1.0 |
 | CCH-05 | Developer caches are optional and off by default. Exclude folders that can hold work that cannot be downloaded again | 3.3 | 1.0 |
-| CCH-06 | System caches | 3.3 | Decide |
+| CCH-06 | System caches (D-4) | 3.3 | Later |
 
 ### Duplicate finder
 
@@ -134,10 +134,10 @@ These apply to every feature. A release is blocked while any of them fails a tes
 |---|---|---|---|
 | SAFE | A named rule matched, the owner can recreate it, and it is not in use | Yes | Yes, after confirmation |
 | REVIEW | Probably not needed, but only the user can know | No | Yes, after selection and confirmation |
-| RESTRICTED | Needs special permission or may be sensitive | No | Not in 1.0, unless decided otherwise |
+| RESTRICTED | Needs special permission or may be sensitive | No | Not in 1.0 (D-4) |
 | PROTECTED | System, personal, credential, profile or project data | Never | Never by the cleaners |
 
-**One rule needs care.** The brief protects Documents, Desktop and Downloads, but duplicates and large files are often there. Proposal: the junk and cache cleaners can never touch those folders. The duplicate and large-file tools can, only for files the user picks one by one or by a visible selection rule, and only to the Trash.
+**One rule needs care (D-7).** The brief protects Documents, Desktop and Downloads, but duplicates and large files are often there. The junk and cache cleaners can never touch those folders. The duplicate and large-file tools can, only for files the user picks one by one or by a visible selection rule, and only to the Trash.
 
 ## Non-functional requirements
 
@@ -160,10 +160,4 @@ Numbers are **proposed targets**. None is measured yet. Phase 4 tests them and c
 
 ## Traceability
 
-| Requirement group | Design (Phase 1 and 2) | Code | Test | Status |
-|---|---|---|---|---|
-| DSH, JNK, CCH, DUP, STO, LRG, TRS, HIS, SET | None yet | None | None | PROPOSED |
-| SAF | None yet | None | None | PROPOSED |
-| NFR | None yet | None | None | PROPOSED |
-
-This table gets one row for each requirement in Phase 1, when there are designs to link to.
+Each requirement is linked to its design and planned proof in the [traceability matrix](project/TRACEABILITY.md).

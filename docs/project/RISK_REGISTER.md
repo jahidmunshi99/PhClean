@@ -1,6 +1,6 @@
 # PhClean risk register
 
-**Status:** READY FOR REVIEW · **Phase:** 0 · **Date:** 2026-12-25
+**Status:** IN PROGRESS, reviewed at the end of Phase 1 · **Date:** 2026-12-25
 
 Likelihood and impact are judgements made before any code exists. Each risk is reviewed at the end of every phase. The evidence is in the [Phase 0 report](../phase-0/PHASE_0_REPORT.md).
 
@@ -11,7 +11,7 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 | ID | Risk | Likelihood | Impact | Rating | Planned treatment | Proven in |
 |---|---|---|---|---|---|---|
 | R-01 | A cleaning rule matches a file the user needs | Medium | Severe | Critical | Named rules only, central policy with default refuse, REVIEW class, Trash by default | Phase 5, 8 |
-| R-02 | A folder is replaced by a link between scan and removal | Low | Severe | Critical | Open without following links, check identity again at removal, never work with administrator rights | Phase 4 |
+| R-02 | A folder is replaced by a link between scan and removal | Low | Severe | Critical | Open folder handles, private staging folder, identity check after the move, no administrator rights | Phase 4 |
 | R-03 | The system Trash cannot take an item and deletes it permanently instead | Medium | Severe | Critical | Use calls that only recycle. If refused, leave the item and report it | Phase 4 |
 | R-04 | All copies in a duplicate group are removed | Low | Severe | Critical | The engine keeps one verified copy and compares bytes before removal | Phase 5 |
 | R-05 | Browser profile data is removed with the cache, because on Windows they share a folder | Medium | Severe | Critical | Exact folder names, skip running browsers, tests with a full synthetic profile | Phase 4, 5 |
@@ -19,7 +19,7 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 | R-07 | A mounted drive or network share is cleaned by accident | Low | Severe | High | Stay on one volume. Network volumes are read-only for PhClean | Phase 4 |
 | R-08 | A release or a dependency is tampered with | Low | Severe | High | Pinned dependencies and CI actions, few packages, checksums, signed updates, owner publishes | Phase 9 |
 | R-09 | A hostile file name runs code in the interface or a shell | Low | High | High | No shell. Names are shown as text. Strict content policy | Phase 6, 8 |
-| R-10 | An administrator helper gives other programs a way to gain rights | Medium | Severe | High | No helper in 1.0 (recommended). Otherwise a separate design and review | Phase 1 |
+| R-10 | An administrator helper gives other programs a way to gain rights | Medium | Severe | High | No helper in 1.0 (decided, D-4). Cleaning is off when started as administrator | Closed for 1.0 |
 
 ## Platform
 
@@ -40,9 +40,17 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 | R-18 | Microsoft Defender flags PhClean as unwanted software | Medium | High | High | No scores, no alarm wording, exact lists. Submit builds for review | Phase 8, 9 |
 | R-19 | Browser, system or app updates move cache folders | High | Medium | Medium | Rules are versioned data. An unknown layout means "skip" | Phase 5 |
 | R-20 | The scope is too large to finish well | High | High | High | Small 1.0, optional features later, approval at each phase | Phase 1 |
-| R-21 | PhClean and PhUninstaller build the same cleaning feature twice | High | Medium | Medium | Decide ownership now | Phase 1 |
+| R-21 | PhClean and PhUninstaller build the same cleaning feature twice | High | Medium | Medium | Decided (D-2): PhClean owns cleaning. PhUninstaller's plan still has to be changed | Phase 3 |
 | R-22 | A dependency's license conflicts with MIT distribution | Low | Medium | Low | Automatic license check, license register | Phase 3 |
 | R-23 | Tauri 3 arrives during development | Medium | Medium | Medium | Stay on Tauri 2. Keep the engine free of Tauri code | Phase 1 |
+
+## Added in Phase 1
+
+| ID | Risk | Likelihood | Impact | Rating | Planned treatment | Proven in |
+|---|---|---|---|---|---|---|
+| R-24 | The app stops while files are in the staging folder | Medium | High | High | Plan saved first, recovery at start, cleaning off until resolved | Phase 4 |
+| R-25 | A bundle in the Trash confuses users who look for one file | Medium | Low | Low | Clear folder name, "put back" in History | Phase 2 |
+| R-26 | The Windows call for opening without links is not clearly documented | Medium | High | High | Test on Windows 10 and 11, NTFS and ReFS. Fallback: open each level and check it | Phase 4 |
 
 ## Security findings
 

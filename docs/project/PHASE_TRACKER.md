@@ -1,0 +1,36 @@
+# Phase tracker
+
+| Phase | Status | Evidence |
+|---|---|---|
+| 0 Research | APPROVED, 2026-12-25 | [Report](../phase-0/PHASE_0_REPORT.md) |
+| 1 Architecture | READY FOR REVIEW | [Report](../phase-1/PHASE_1_REPORT.md) |
+| 2 Interface design | NOT STARTED | |
+| Gate: architecture and design approved | NOT STARTED | |
+| 3 Documents and repository | NOT STARTED | |
+| 4 Proof of concept | NOT STARTED | |
+| 5 Engine | NOT STARTED | |
+| 6 Interface | NOT STARTED | |
+| 7 Platforms | NOT STARTED | |
+| 8 Testing | NOT STARTED | |
+| 9 Packaging | NOT STARTED | |
+| 10 Audit and release | NOT STARTED | |
+
+## Owner's decisions
+
+| ID | Decision | Date |
+|---|---|---|
+| D-1 | Trash by default. Permanent deletion is offered for SAFE caches, never preselected | 2026-12-25 |
+| D-2 | PhClean owns cleaning. PhUninstaller keeps only leftovers of apps it removes | 2026-12-25 |
+| D-3 | Full support: Windows 11, macOS 15 or later on Apple silicon, Ubuntu 24.04 and 26.04. Second tier: Windows 10 22H2, Intel Mac, Fedora | 2026-12-25 |
+| D-4 | Nothing in 1.0 needs administrator rights | 2026-12-25 |
+| D-5 | Similar images and videos come after 1.0 | 2026-12-25 |
+| D-6 | Tauri 2, Rust, React, TypeScript. Avalonia is the fallback after Phase 4 | 2026-12-25 |
+| D-7 | Duplicates and large files in personal folders: only files the user selects, only to the Trash | 2026-12-25 |
+| D-8 | No paid signing now. Decide before Phase 9 | 2026-12-25 |
+
+## Outstanding
+
+| Item | Needed by |
+|---|---|
+| Which computers are available for hand tests | Phase 4 |
+| Change PhUninstaller's Cleanup plan to match D-2 | Phase 3 |

@@ -1,6 +1,6 @@
 # PhClean Phase 0 report: research and feasibility
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-25 · **Next gate:** the owner approves Phase 1
+**Status:** APPROVED by the owner on 2026-12-25 with all recommendations (D-1 to D-8). This report is kept as it was approved. Later documents replace its architecture sketch.
 
 ## Summary
 
@@ -325,7 +325,7 @@ Development costs nothing. Public releases without friction may not be free.
 
 | Phase | Result | Can remove files | Status |
 |---|---|---|---|
-| 0 Research | This report, requirements, risks | No | READY FOR REVIEW |
+| 0 Research | This report, requirements, risks | No | APPROVED |
 | 1 Architecture | Technology decision, architecture, data models, decision records | No | NOT STARTED |
 | 2 Interface design | All screens, design system, both themes | No | NOT STARTED |
 | **Gate** | **Architecture and design approved before any application code** | | |
