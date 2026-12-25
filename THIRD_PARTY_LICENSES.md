@@ -2,7 +2,7 @@
 
 **PhClean's own code is under the [MIT License](LICENSE). That license does not cover the work of others.** Each library keeps its own license, and its notices must travel with every release.
 
-> **Planned libraries, checked on 2026-12-25.** No app exists, so nothing below is shipped yet. The only third-party work in this repository today is the set of icons in the mockup.
+> **Checked on 2026-12-25.** No app exists, so nothing below is shipped yet. The engine uses `windows`, `objc2`, `objc2-foundation`, `rustix`, `blake3`, `rusqlite`, `sysinfo`, `serde`, `toml` and `thiserror` from this list. The only third-party work inside this repository is the set of icons in the mockup.
 
 ## In this repository now
 

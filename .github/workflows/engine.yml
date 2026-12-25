@@ -2,7 +2,7 @@ name: Engine
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
     paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]
   pull_request:
     paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]

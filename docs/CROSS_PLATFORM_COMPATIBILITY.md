@@ -1,6 +1,6 @@
 # Compatibility
 
-**Status:** plan. **There is no app, so no system is supported yet.** Small test programs ran on the systems below, see the [Phase 4 report](project/test-reports/2026-12-25-proof-of-concept.md). "Planned" is not a promise.
+**Status:** plan. **There is no app, so no system is supported yet.** The engine passed its tests with made-up files on the systems below, see the [Phase 5 test report](project/test-reports/2026-12-25-engine.md). "Planned" is not a promise.
 
 ## Systems
 
@@ -21,7 +21,7 @@
 | Feature | Windows | macOS | Linux |
 |---|---|---|---|
 | Sizes, map, large files, exact duplicates | Yes | Yes, for readable places | Yes |
-| Temporary files, logs, crash reports, thumbnails | Yes | Yes. No thumbnail rule | Yes. Logs of named apps only |
+| Temporary files, logs, crash reports, thumbnails | Yes | Yes. No thumbnail rule | Yes. Logs of named apps only, no crash reports |
 | Browser and app caches | Yes | If access is given | Yes |
 | Developer caches | Yes, off at first | Yes, off at first | Yes, off at first |
 | Move to Trash and put back | Yes | Yes | Yes |
@@ -33,10 +33,10 @@
 
 | Place | Analyze | Clean |
 |---|---|---|
-| NTFS, APFS, ext4, Btrfs, XFS | Planned | Planned. Safe moves proven in Phase 4 |
-| ReFS, HFS+ | Planned | Planned. Safe moves proven in Phase 4 |
-| exFAT, FAT32 on Windows and Linux | Planned | Planned with the Trash of the system, if the volume has one. Hard links do not exist there |
-| exFAT, FAT32 on macOS | Planned | **Not in 1.0**: macOS offers no safe move there, so nothing could be put back safely |
+| NTFS, APFS, ext4, Btrfs, XFS | Engine tested | Engine tested |
+| ReFS, HFS+ | Engine tested | Engine tested |
+| exFAT, FAT32 on Windows and Linux | Engine tested | Engine tested on test volumes, not on USB drives. Hard links do not exist there |
+| exFAT, FAT32 on macOS | Engine tested. macOS 15 may show fewer duplicates there | **Not in 1.0**: macOS offers no safe move there, so nothing could be put back safely |
 | Network folders | Yes, slowly | **Never** |
 | Read-only volumes | Yes | Never |
 | Files that exist only in the cloud | Listed, never opened | Never |

@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** plan. Only the automatic check of the documents runs today.
+**Status:** the levels Unit, Integration, Security without `cargo-fuzz`, and Speed run since Phase 5. The others follow with the interface.
 
 **The most important test question is not "does it clean?" but "can it ever remove the wrong file?"**
 
@@ -25,7 +25,7 @@ A test that breaks one of these rules is treated as a safety bug.
 | Security | Own programs, `cargo-fuzz` | See below | Short on every change, long each week |
 | Interface | Vitest, Playwright, axe-core | All screens and states, keyboard, both themes, 800 by 560 | Every change from Phase 6 |
 | Whole app | WebdriverIO with Tauri | Main tasks from scan to put back | Every change from Phase 6, three systems |
-| Speed | Own program | [Targets](PERFORMANCE_BENCHMARKS.md) | Each week and before a release |
+| Speed | Own program | [Targets](PERFORMANCE_BENCHMARKS.md) | Every change to the engine |
 | By hand | Checklist | Real Windows 11, screen readers, drives removed, sleep, updates | Before a release |
 
 ## Safety cases that must always pass
