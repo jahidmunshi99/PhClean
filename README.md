@@ -1,26 +1,42 @@
 # PhClean
 
-A careful storage cleaner for Windows, macOS and Linux.
+A careful storage cleaner for Windows, macOS and Linux. It shows what fills your disk and lets you remove only what you choose.
 
-> **Status: planning.** Phase 2, the interface design, is ready for review. There is no application yet and nothing to download.
-
-## Documents
-
-| Document | Content |
-|---|---|
-| [Phase tracker](docs/project/PHASE_TRACKER.md) | Where the project stands |
-| [Requirements](docs/REQUIREMENTS.md) | Numbered product and safety requirements |
-| [Architecture](docs/architecture/ARCHITECTURE.md) | How PhClean will be built, with links to every design document |
-| [Safety policy](docs/architecture/CLEANING_SAFETY_POLICY.md) | What PhClean may never remove |
-| [Interface design](docs/design/UI_UX_SPECIFICATION.md) | Principles, design system, interactions and [all screens](docs/design/SCREENS.md) |
-| [Decision records](docs/decisions/README.md) | Why the main choices were made |
-| [Risk register](docs/project/RISK_REGISTER.md) | Known risks and how they are treated |
-| [Phase 0 report](docs/phase-0/PHASE_0_REPORT.md), [Phase 1 report](docs/phase-1/PHASE_1_REPORT.md), [Phase 2 report](docs/phase-2/PHASE_2_REPORT.md) | Results of each phase |
+> **Status: planning. There is no app yet and nothing to download.** Phases 0 to 2 are approved. Phase 3, documents and repository, is ready for review. See the [phase tracker](docs/project/PHASE_TRACKER.md).
 
 ![The Dashboard as designed, with sample data](docs/design/mockup/pictures/03-dashboard-light.webp)
 
-This is a design picture. The app does not exist yet.
+*A design picture with sample data. More in the [screen design](docs/design/SCREENS.md).*
+
+## What it is planned to do
+
+| Tool | Purpose |
+|---|---|
+| Clean up | Find caches and temporary files that apps can make again |
+| Duplicates | Find files with identical contents. One copy always stays |
+| Storage | Show the largest folders and files as a map and a table |
+| Recycle Bin and Trash | See what waits there, put it back or delete it |
+| History | See each cleaning and put its files back |
+
+## What it will never do
+
+- Remove anything without a preview and your confirmation.
+- Touch system files, passwords, browser profiles or your documents as "junk".
+- Ask for administrator rights.
+- Send information about your files anywhere. See [PRIVACY.md](PRIVACY.md).
+- Clean the registry, "boost" memory or frighten you with scores.
+
+These rules are part of the [safety policy](docs/architecture/CLEANING_SAFETY_POLICY.md).
+
+## Learn more
+
+| | |
+|---|---|
+| All documents | [docs/README.md](docs/README.md) |
+| Plan | [Roadmap](docs/ROADMAP.md) |
+| Help | [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [support](SUPPORT.md) |
+| Report a safety problem | [SECURITY.md](SECURITY.md) |
 
 ## License
 
-PhClean is planned under the MIT License. The license file is added in Phase 3.
+[MIT](LICENSE), copyright 2026 Proghive. Libraries by others keep their own licenses, see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

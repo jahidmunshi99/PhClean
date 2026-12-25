@@ -10,4 +10,4 @@
 
 Build both with `node docs/design/mockup/src/build.mjs`. It needs Node.js and no packages.
 
-The icons in `src/icons.json` come from [Lucide](https://lucide.dev/license), ISC license, Copyright (c) 2026 Lucide Icons and Contributors.
+The icons in `src/icons.json` come from [Lucide](https://lucide.dev/license), ISC license. The full text is in [LUCIDE_LICENSE](src/LUCIDE_LICENSE).

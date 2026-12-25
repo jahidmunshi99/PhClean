@@ -1,6 +1,6 @@
 # PhClean Phase 2 report: interface design
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25
 
 **All 26 screens are designed in light and dark, with their empty, loading and error states.** Start with the [clickable mockup](../design/mockup/phclean-mockup.html) (download and open in a browser), then read the [specification](../design/UI_UX_SPECIFICATION.md).
 
@@ -18,7 +18,7 @@
 
 ## One change to the approved architecture
 
-The treemap uses one neutral color plus marigold for areas that can be cleaned. The architecture said "colored by file category". The reason is in the [specification](../design/UI_UX_SPECIFICATION.md#changes-to-the-approved-architecture). Approving Phase 2 approves this change, unless you say otherwise. The architecture document is corrected after that.
+The treemap uses one neutral color plus marigold for areas that can be cleaned. The architecture said "colored by file category". The reason is in the [specification](../design/UI_UX_SPECIFICATION.md#changes-to-the-approved-architecture). The owner approved it with Phase 2, and the architecture document was corrected.
 
 ## What was checked
 

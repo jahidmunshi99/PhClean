@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.ico binary
+*.icns binary
+docs/design/mockup/phclean-mockup.html linguist-generated
+docs/design/SCREENS.md linguist-generated

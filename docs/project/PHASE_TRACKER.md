@@ -4,9 +4,9 @@
 |---|---|---|
 | 0 Research | APPROVED, 2026-12-25 | [Report](../phase-0/PHASE_0_REPORT.md) |
 | 1 Architecture | APPROVED, 2026-12-25 | [Report](../phase-1/PHASE_1_REPORT.md) |
-| 2 Interface design | READY FOR REVIEW | [Report](../phase-2/PHASE_2_REPORT.md) |
-| Gate: architecture and design approved | Waits for the owner | |
-| 3 Documents and repository | NOT STARTED | |
+| 2 Interface design | APPROVED, 2026-12-25 | [Report](../phase-2/PHASE_2_REPORT.md) |
+| Gate: architecture and design approved | APPROVED, 2026-12-25 | Both reports above |
+| 3 Documents and repository | READY FOR REVIEW | [Report](../phase-3/PHASE_3_REPORT.md) |
 | 4 Proof of concept | NOT STARTED | |
 | 5 Engine | NOT STARTED | |
 | 6 Interface | NOT STARTED | |
@@ -14,6 +14,8 @@
 | 8 Testing | NOT STARTED | |
 | 9 Packaging | NOT STARTED | |
 | 10 Audit and release | NOT STARTED | |
+
+The [roadmap](../ROADMAP.md) says what each phase must deliver.
 
 ## Owner's decisions
 
@@ -33,5 +35,6 @@
 | Item | Needed by |
 |---|---|
 | Which computers are available for hand tests | Phase 4 |
-| Correct "colored by file category" in the storage design, if Phase 2 is approved | Phase 3 |
-| Change PhUninstaller's Cleanup plan to match D-2 | Phase 3 |
+| Change PhUninstaller's Cleanup plan to match D-2. It is another repository, so it waits for the owner's word | Phase 5 |
+| Check WebdriverIO's known weaknesses again ([SF-02](SECURITY_FINDINGS.md)) | Phase 6 |
+| Protect `main` on GitHub | Phase 4 |

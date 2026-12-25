@@ -1,0 +1,28 @@
+name: Cleaning rule
+description: Suggest a cache or log folder that PhClean could clean
+labels: [cleaning-rule]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App and system
+    validations:
+      required: true
+  - type: input
+    id: folder
+    attributes:
+      label: Exact folder
+      description: Write ~ for your home folder. Leave out your user name.
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: How do you know that the app can make these files again?
+      description: A link to the app's own documentation is best.
+    validations:
+      required: true
+  - type: textarea
+    id: effect
+    attributes:
+      label: What does the user notice after cleaning?

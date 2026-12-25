@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** READY FOR REVIEW, Phase 2 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 2
 
 The source of all values is [style.css](mockup/src/style.css). Phase 6 turns them into Tailwind theme values and React components.
 

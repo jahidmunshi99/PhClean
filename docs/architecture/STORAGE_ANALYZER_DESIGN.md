@@ -21,7 +21,7 @@ The analyzer explains where space went. It uses the same scan tree as every othe
 | View | Content |
 |---|---|
 | Volumes | Capacity, used, available, filesystem, type |
-| Treemap | Areas by size, colored by file category, with drill-down and a path bar |
+| Treemap | Areas by size, in neutral colors with one color for areas that can be cleaned (changed with Phase 2, 2026-12-25), with drill-down and a path bar |
 | Table | The same data as rows: name, size, share, items, date. Sortable |
 | Largest files | Top 1,000 above the chosen size, default 100 MB |
 | Largest folders | Top 200, with parents that only repeat a child left out |

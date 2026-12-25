@@ -1,6 +1,6 @@
 # PhClean risk register
 
-**Status:** IN PROGRESS, reviewed at the end of Phase 2 · **Date:** 2026-12-25
+**Status:** IN PROGRESS, reviewed at the end of Phase 3 · **Date:** 2026-12-25
 
 Likelihood and impact are judgements made before any code exists. Each risk is reviewed at the end of every phase. The evidence is in the [Phase 0 report](../phase-0/PHASE_0_REPORT.md).
 
@@ -40,8 +40,8 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 | R-18 | Microsoft Defender flags PhClean as unwanted software | Medium | High | High | No scores, no alarm wording, exact lists. Submit builds for review | Phase 8, 9 |
 | R-19 | Browser, system or app updates move cache folders | High | Medium | Medium | Rules are versioned data. An unknown layout means "skip" | Phase 5 |
 | R-20 | The scope is too large to finish well | High | High | High | Small 1.0, optional features later, approval at each phase | Phase 1 |
-| R-21 | PhClean and PhUninstaller build the same cleaning feature twice | High | Medium | Medium | Decided (D-2): PhClean owns cleaning. PhUninstaller's plan still has to be changed | Phase 3 |
-| R-22 | A dependency's license conflicts with MIT distribution | Low | Medium | Low | Automatic license check, license register | Phase 3 |
+| R-21 | PhClean and PhUninstaller build the same cleaning feature twice | High | Medium | Medium | Decided (D-2): PhClean owns cleaning. PhUninstaller's plan still has to be changed | Phase 5 |
+| R-22 | A dependency's license conflicts with MIT distribution | Low | Medium | Low | License register written, all planned libraries fit. The automatic check comes with the first package | Phase 4 |
 | R-23 | Tauri 3 arrives during development | Medium | Medium | Medium | Stay on Tauri 2. Keep the engine free of Tauri code | Phase 1 |
 
 ## Added in Phase 1
@@ -53,6 +53,7 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 | R-26 | The Windows call for opening without links is not clearly documented | Medium | High | High | Test on Windows 10 and 11, NTFS and ReFS. Fallback: open each level and check it | Phase 4 |
 | R-27 | The design was never tried by users, so people may misread "Check first" or the space ledger | Medium | Medium | Medium | Test with 3 to 5 people on the first real screens, before the rest is built | Phase 6 |
 | R-28 | The web views read the ledger, the map or long tables badly to screen readers, above all with Orca | Medium | Medium | Medium | Text or a table exists for each of them. Test early with the three screen readers | Phase 4, Phase 8 |
+| R-29 | A test tool with known weaknesses runs on a developer's computer or an automatic runner | Medium | Medium | Medium | Own folder and lock file, no secrets in test runs, replace it if it is not repaired | Phase 6 |
 
 ## Security findings
 

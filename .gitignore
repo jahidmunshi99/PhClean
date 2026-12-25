@@ -1,0 +1,28 @@
+# Build output
+/target/
+node_modules/
+/app/dist/
+/app/src-tauri/gen/
+
+# Test output
+/coverage/
+/playwright-report/
+/test-results/
+
+# Signing keys and secrets
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Scan results of a real computer. They list private names.
+*.local.json
+
+# Editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

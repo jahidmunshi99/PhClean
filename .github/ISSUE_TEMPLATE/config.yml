@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Safety or security problem
+    url: https://github.com/jahidmunshi99/PhClean/security
+    about: Report it privately with "Report a vulnerability". Please do not open an issue.

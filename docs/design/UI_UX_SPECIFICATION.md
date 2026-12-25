@@ -1,6 +1,6 @@
 # UI and UX specification
 
-**Status:** READY FOR REVIEW, Phase 2 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 2
 
 PhClean's interface has one job: **show what fills the disk, and let people remove only what they chose.** This page holds the rules for the whole app.
 
@@ -109,7 +109,7 @@ Each task was walked through in the clickable mockup by the designer. **No user 
 
 ## Changes to the approved architecture
 
-One detail differs and needs the owner's agreement:
+One detail differs. The owner approved it with Phase 2, and the architecture document was corrected:
 
 | Architecture | Design | Reason |
 |---|---|---|

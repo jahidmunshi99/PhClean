@@ -54,7 +54,7 @@ fs.writeFileSync(new URL('../phclean-mockup.html', here), page)
 const stateText = v => Array.isArray(v) ? `**${v[1]}.** ${v[2]}` + (v[3] ? ' Actions: ' + [...v[3].matchAll(/<(?:a|button)[^>]*>(.*?)<\/(?:a|button)>/g)].map(m => m[1].replace(/<[^>]+>/g, '')).join(', ') + '.' : '') : v
 const md = `# Screen-by-screen design
 
-**Status:** READY FOR REVIEW, Phase 2
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 2
 
 Every screen is shown with sample data in light and dark. The clickable version is [phclean-mockup.html](mockup/phclean-mockup.html): download it and open it in a browser. Its **State** list shows the empty, loading and error state of each screen, and **Window** shows the smaller sizes.
 

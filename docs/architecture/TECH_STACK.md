@@ -4,7 +4,7 @@
 
 **Tauri 2, a Rust engine, and a React interface in TypeScript.** The owner accepted this direction with the Phase 0 report. The comparison with Electron, Qt, Avalonia and Slint is in [section E of that report](../phase-0/PHASE_0_REPORT.md#e-technology-stack).
 
-Versions are the current stable releases on 2026-12-25. Phase 3 pins exact versions in lock files.
+Versions are the current stable releases on 2026-12-25. Exact versions are in [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md). Lock files follow with the first package in Phase 4.
 
 ## Engine
 
@@ -46,7 +46,7 @@ Versions are the current stable releases on 2026-12-25. Phase 3 pins exact versi
 | Rust tests | Built-in tests, `proptest` for generated cases, `tempfile` for isolated folders, `cargo-fuzz` for paths and rules |
 | Interface tests | Vitest, Playwright with axe-core for accessibility |
 | Whole-app tests | [WebdriverIO's Tauri service](https://v2.tauri.app/develop/tests/webdriver/), which covers all three systems without a paid key |
-| Quality | rustfmt, Clippy, ESLint |
+| Quality | rustfmt, Clippy, Oxlint with type-aware rules. ESLint was planned, but its TypeScript support does not work with TypeScript 7. PROPOSED in [decision 0011](../decisions/0011-oxlint-instead-of-eslint.md) |
 | Licenses and known weaknesses | `cargo-deny`, `cargo-audit`, `npm audit` |
 | Automatic checks | GitHub Actions, free for public repositories |
 | Packages | Tauri bundler: NSIS, DMG, AppImage, DEB, RPM |
@@ -58,7 +58,7 @@ All of these are free.
 A throwaway project with the engine dependencies above was resolved on 2026-12-25. It was not compiled into an app.
 
 - **All versions resolve together:** 472 packages across all systems, including indirect ones.
-- **Licenses:** almost all are MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 or CC0. Five indirect packages use MPL-2.0, which is allowed when unchanged. No package requires the GPL. The npm tree is checked in Phase 3.
+- **Licenses:** almost all are MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 or CC0. Five indirect packages use MPL-2.0, which is allowed when unchanged. No package requires the GPL. The npm tree was checked in Phase 3, see [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md).
 - **Known weaknesses:** `cargo audit` found none. It listed three unmaintained packages (`zvariant`, `zvariant_derive`, `zbus_names`). They came only through two optional Tauri plugins, `opener` and `single-instance`.
 
 ## Deliberately not used
@@ -74,6 +74,6 @@ A throwaway project with the engine dependencies above was resolved on 2026-12-2
 ## Rules for dependencies
 
 1. A new dependency needs a reason in the pull request: what it does, its license, its last release, and what it would cost to write ourselves.
-2. Allowed licenses: MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, CC0, 0BSD, and MPL-2.0 unchanged. Others need the owner's decision.
+2. Allowed licenses: MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, CC0, 0BSD, and MPL-2.0 unchanged. Others need the owner's decision. PROPOSED with Phase 3: tools that are never shipped may also use BlueOak-1.0.0, PSF-2.0 and CC-BY.
 3. `phclean-safety` uses only the standard library and `phclean-platform`.
 4. Lock files are committed. Updates arrive as reviewed pull requests.
