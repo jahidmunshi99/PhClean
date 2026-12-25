@@ -37,6 +37,7 @@ pub fn run(at: Option<&Path>, files: u64, title: &str) -> Result<bool, Any> {
         for _ in 0..runs {
             clear_cache();
             cold.push(scan(&root, workers, None)?.time.as_secs_f64());
+            eprintln!("empty cache: {:.2} s", cold[cold.len() - 1]);
         }
     }
     let mut last = None;
@@ -44,6 +45,7 @@ pub fn run(at: Option<&Path>, files: u64, title: &str) -> Result<bool, Any> {
         drop(last.take());
         let s = scan(&root, workers, None)?;
         warm.push(s.time.as_secs_f64());
+        eprintln!("warm cache: {:.2} s", warm[warm.len() - 1]);
         last = Some(s);
     }
     let s = last.unwrap();

@@ -6,24 +6,28 @@ cd "$(dirname "$0")/../files"
 poc=$PWD/target/release/phclean-poc-files
 out=$PWD/results.md
 failed=0
-run() { "$poc" "$@" >>"$out" || failed=1; }
+# Every run has a time limit, because a call can wait for a question that nobody sees.
+run() {
+  echo "$(date +%T) $*"
+  perl -e 'alarm shift; exec @ARGV' 600 "$poc" "$@" >>"$out" || { failed=1; echo "ended with $?: $*"; }
+}
 
 printf '# macOS %s, %s\n\n' "$(sw_vers -productVersion)" "$(uname -m)" >"$out"
 for fs in "APFS" "HFS+" "ExFAT"; do
-  name="phclean-$(echo "$fs" | tr -d +)"
+  name="pc-$(echo "$fs" | tr -d +)" # FAT names hold only 11 letters
   hdiutil create -quiet -size 1g -fs "$fs" -volname "$name" "/tmp/$name.dmg" && hdiutil attach -quiet "/tmp/$name.dmg"
 done
-run moves --title "APFS, main disk" --other /Volumes/phclean-APFS
+run moves --title "APFS, main disk" --other /Volumes/pc-APFS
 run race --title "APFS, main disk" --n 300000
-run moves --at /Volumes/phclean-APFS --title "APFS disk image"
-run moves --at /Volumes/phclean-HFS --title "HFS+ disk image"
-run moves --at /Volumes/phclean-ExFAT --title "ExFAT disk image"
+run moves --at /Volumes/pc-APFS --title "APFS disk image"
+run moves --at /Volumes/pc-HFS --title "HFS+ disk image"
+run moves --at /Volumes/pc-ExFAT --title "ExFAT disk image"
 run trash --real-trash yes --title "APFS, main disk"
-run trash --real-trash yes --at /Volumes/phclean-APFS --title "APFS disk image"
-run trash --real-trash yes --at /Volumes/phclean-ExFAT --title "ExFAT disk image"
+run trash --real-trash yes --at /Volumes/pc-APFS --title "APFS disk image"
+run trash --real-trash yes --at /Volumes/pc-ExFAT --title "ExFAT disk image"
 run cloud
 run crash
-run speed --title "APFS"
+run speed --title "APFS" --n 200000
 
 browsers() {
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --no-first-run --no-default-browser-check https://example.com/ >/dev/null 2>&1 &

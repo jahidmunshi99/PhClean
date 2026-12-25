@@ -34,6 +34,8 @@ run speed --title "$(findmnt -no FSTYPE -T /tmp)"
 
 browsers() {
   # With a window on a made-up screen, because browsers without a window use other folders.
+  # The image installs this helper without the rights that Edge asks for.
+  sudo chown root /opt/microsoft/msedge/msedge-sandbox; sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
   Xvfb :77 >/dev/null 2>&1 &
   export DISPLAY=:77
   sleep 1

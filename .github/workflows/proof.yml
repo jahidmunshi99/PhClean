@@ -39,19 +39,19 @@ jobs:
       - if: always()
         run: cat poc/files/results.md | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # Making 1 million files takes long on Windows, so it has its own computer.
-  speed-windows:
+  # Making 1 million files takes long on some systems, so it has its own computer.
+  speed:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, windows-11-arm]
+        os: [windows-2025, windows-11-arm, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: cargo run --release --locked -- speed --title "NTFS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: cargo run --release --locked -- speed --title "${{ matrix.os }}" | tee -a "$GITHUB_STEP_SUMMARY"
         working-directory: poc/files
 
   window:

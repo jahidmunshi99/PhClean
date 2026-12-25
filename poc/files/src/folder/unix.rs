@@ -73,15 +73,23 @@ impl Folder {
         if !other_volume {
             how |= ResolveFlags::NO_XDEV;
         }
-        match rustix::fs::openat2(&self.fd, plain(name)?, FOLDER, Mode::empty(), how) {
-            Ok(fd) => Ok(Folder { fd }),
-            Err(e) => Err(self.explain(name, e)),
+        let open = |flags| rustix::fs::openat2(&self.fd, plain(name)?, flags, Mode::empty(), how).map_err(|e| self.explain(name, e));
+        match open(FOLDER) {
+            // Some folders may be passed but not listed, for example the shared Trash folder of a volume.
+            Err(Refusal::Access) => Ok(Folder { fd: open(FOLDER | OFlags::PATH)? }),
+            other => Ok(Folder { fd: other? }),
         }
     }
 
     #[cfg(target_os = "macos")]
     fn enter(&self, name: &OsStr, other_volume: bool) -> Result<Folder> {
-        let fd = rustix::fs::openat(&self.fd, plain(name)?, FOLDER, Mode::empty()).map_err(|e| self.explain(name, e))?;
+        let open = |flags| rustix::fs::openat(&self.fd, plain(name)?, flags, Mode::empty()).map_err(|e| self.explain(name, e));
+        // Some folders may be passed but not listed, for example the shared Trash folder of a volume.
+        const SEARCH: OFlags = OFlags::from_bits_retain(0x4000_0000);
+        let fd = match open(FOLDER) {
+            Err(Refusal::Access) => open(FOLDER.difference(OFlags::RDONLY) | SEARCH)?,
+            other => other?,
+        };
         let folder = Folder { fd };
         if !other_volume && folder.volume()? != self.volume()? {
             return Err(Refusal::OtherVolume);
