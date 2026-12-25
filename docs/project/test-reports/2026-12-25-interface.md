@@ -34,10 +34,10 @@ Commit `53b9e2e`, [run 51804066541](https://github.com/jahidmunshi99/PhClean/act
 | Ubuntu 24.04 | WebKitGTK 2.52.6 | Passed | DEB, and AppImage with 80 MB |
 | Ubuntu 26.04 | WebKitGTK 2.52.6 | Passed | DEB, and AppImage with 84 MB |
 | macOS 15, Apple chip | WebKit 20621 | Passed | DMG, 4.3 MB |
-| macOS 26 | | **Not run yet**, waits for a free Mac at GitHub | |
-| macOS 27 | | **Not run yet**, waits for a free Mac at GitHub | |
+| macOS 26 | | **Not run yet**. GitHub had no free Mac and cancelled it; started again | |
+| macOS 27 | WebKit 22625 | Passed | DMG, 4.3 MB |
 
-The tests of the engine passed again on Windows and Linux. On the Macs they wait too. They passed there for the same engine before, except for small additions such as saving a report.
+The tests of the engine passed again on Windows, Linux, macOS 26 and macOS 27, and the system test passed on macOS 15. GitHub cancelled four engine jobs because no Mac was free: the tests on macOS 15, the system tests on macOS 26 and 27, and the speed test on macOS 26. They were started again once.
 
 ## Found and fixed
 
