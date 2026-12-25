@@ -1,6 +1,6 @@
 # PhClean technology stack
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
 **Tauri 2, a Rust engine, and a React interface in TypeScript.** The owner accepted this direction with the Phase 0 report. The comparison with Electron, Qt, Avalonia and Slint is in [section E of that report](../phase-0/PHASE_0_REPORT.md#e-technology-stack).
 

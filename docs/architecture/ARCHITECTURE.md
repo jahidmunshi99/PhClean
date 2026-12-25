@@ -1,6 +1,6 @@
 # PhClean architecture
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
 PhClean is a desktop app with a Rust engine and a web-based interface. **Only one package contains code that removes files, and it accepts only items that the user approved in a plan the engine itself created.** Everything else can look but not touch.
 

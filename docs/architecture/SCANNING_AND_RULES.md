@@ -1,6 +1,6 @@
 # Scanning and cleaning rules
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
 A scan reads metadata, never changes anything, and never follows a link. **A file becomes a cleaning candidate only when a named rule explains why.**
 

@@ -1,6 +1,6 @@
 # Platform adapters
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
 Each system has one adapter behind the same interface. **An adapter reports what the system says and decides nothing.** Reading lives in `phclean-platform`. Moving and deleting live in `phclean-clean`.
 

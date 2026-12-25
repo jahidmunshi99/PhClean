@@ -79,3 +79,62 @@ Every requirement has a design or a recorded reason for waiting. **No proof exis
 | NFR-10 | [TECH_STACK](../architecture/TECH_STACK.md) | License and cost review | PROPOSED |
 | NFR-11 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | Denied and failing folders | PROPOSED |
 | NFR-12 | [TECH_STACK](../architecture/TECH_STACK.md) | No text outside translation files | PROPOSED |
+
+## Requirements and screens
+
+Every functional requirement for 1.0 has a place in the [screen design](../design/SCREENS.md). Requirements that are not listed have no screen of their own.
+
+| ID | Screens |
+|---|---|
+| DSH-01 | 03 |
+| DSH-02 | 03, 07 |
+| DSH-03 | 03, 04, 05 |
+| DSH-04 | 03, 20 |
+| DSH-05 | 03 |
+| JNK-01 | 08 |
+| JNK-02 | 08 |
+| JNK-03 | 08 |
+| JNK-04 | 08 |
+| JNK-05 | 08, 22 |
+| CCH-01 | 09 |
+| CCH-02 | 07, 08, 09 |
+| CCH-03 | 09 |
+| CCH-04 | 04, 09 |
+| CCH-05 | 04, 09, 22 |
+| DUP-01 | 10 |
+| DUP-02 | 05, 06 |
+| DUP-03 | 11, 16 |
+| DUP-04 | 11 |
+| DUP-05 | 05, 10 |
+| DUP-06 | 10, 11 |
+| DUP-07 | 10, 11 |
+| DUP-08 | 10, 11 |
+| DUP-09 | 10, 11 |
+| DUP-10 | 10, 11, 21 |
+| STO-01 | 03, 12 |
+| STO-02 | 12, 13, 14 |
+| STO-03 | 13 |
+| STO-04 | 12, 13, 14 |
+| STO-05 | 12 |
+| STO-06 | 12, 13, 24 |
+| LRG-01 | 14 |
+| LRG-02 | 14, 21 |
+| LRG-03 | 14 |
+| TRS-01 | 15 |
+| TRS-02 | 15 |
+| TRS-03 | 15, 17b |
+| TRS-04 | 15, 20 |
+| HIS-01 | 19, 20 |
+| HIS-02 | 20 |
+| HIS-03 | 20, 22, 23 |
+| SET-01 | 21, 22 |
+| SET-02 | 22, 23 |
+| SET-03 | 16, 22 |
+| SAF-02 | 16, 17 |
+| SAF-08 | 16, 17, 26b |
+| SAF-09 | 16, 17b |
+| NFR-05 | 26 |
+| NFR-06 | 02, 23 |
+| NFR-07 | All, and [INTERACTIONS](../design/INTERACTIONS.md) |
+| NFR-11 | 26b |
+| NFR-12 | All, and [INTERACTIONS](../design/INTERACTIONS.md#wording) |

@@ -1,6 +1,6 @@
 # Security and privacy architecture
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
 The most likely danger is PhClean's own mistake, not an attacker. The design protects against both.
 

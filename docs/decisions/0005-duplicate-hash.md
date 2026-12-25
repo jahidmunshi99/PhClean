@@ -1,7 +1,7 @@
 # 0005: BLAKE3 and a byte comparison
 
 - **Date:** 2026-12-25
-- **Status:** PROPOSED
+- **Status:** APPROVED with Phase 1, 2026-12-25
 
 ## Context
 

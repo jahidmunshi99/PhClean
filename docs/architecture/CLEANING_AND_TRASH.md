@@ -1,6 +1,6 @@
 # Cleaning, Trash and recovery
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
 **Files are first moved into a private folder on the same volume, checked there, and only then sent to the Trash or deleted.** That middle step closes the gap in which a file could be swapped after the last check.
 

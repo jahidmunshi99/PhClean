@@ -1,7 +1,7 @@
 # 0004: Own Trash module
 
 - **Date:** 2026-12-25
-- **Status:** PROPOSED
+- **Status:** APPROVED with Phase 1, 2026-12-25
 
 ## Context
 

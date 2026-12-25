@@ -1,6 +1,6 @@
 # PhClean risk register
 
-**Status:** IN PROGRESS, reviewed at the end of Phase 1 · **Date:** 2026-12-25
+**Status:** IN PROGRESS, reviewed at the end of Phase 2 · **Date:** 2026-12-25
 
 Likelihood and impact are judgements made before any code exists. Each risk is reviewed at the end of every phase. The evidence is in the [Phase 0 report](../phase-0/PHASE_0_REPORT.md).
 
@@ -49,8 +49,10 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 | ID | Risk | Likelihood | Impact | Rating | Planned treatment | Proven in |
 |---|---|---|---|---|---|---|
 | R-24 | The app stops while files are in the staging folder | Medium | High | High | Plan saved first, recovery at start, cleaning off until resolved | Phase 4 |
-| R-25 | A bundle in the Trash confuses users who look for one file | Medium | Low | Low | Clear folder name, "put back" in History | Phase 2 |
+| R-25 | A bundle in the Trash confuses users who look for one file | Medium | Low | Low | Designed: the folder name appears in preview, confirmation, Recycle Bin page and History, which can put back single files | Test with users in Phase 6 |
 | R-26 | The Windows call for opening without links is not clearly documented | Medium | High | High | Test on Windows 10 and 11, NTFS and ReFS. Fallback: open each level and check it | Phase 4 |
+| R-27 | The design was never tried by users, so people may misread "Check first" or the space ledger | Medium | Medium | Medium | Test with 3 to 5 people on the first real screens, before the rest is built | Phase 6 |
+| R-28 | The web views read the ledger, the map or long tables badly to screen readers, above all with Orca | Medium | Medium | Medium | Text or a table exists for each of them. Test early with the three screen readers | Phase 4, Phase 8 |
 
 ## Security findings
 

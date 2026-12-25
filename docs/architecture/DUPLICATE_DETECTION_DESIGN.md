@@ -1,6 +1,6 @@
 # Duplicate detection design
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
 Two files are duplicates only when every byte is the same. **PhClean proves this twice: with a full hash during the scan, and byte by byte immediately before a copy is removed.**
 

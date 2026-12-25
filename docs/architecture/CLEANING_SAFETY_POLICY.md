@@ -1,6 +1,6 @@
 # Cleaning safety policy
 
-**Status:** PROPOSED, ready for review · **Phase:** 1 · **Policy version:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Policy version:** 1 · **Date:** 2026-12-25
 
 **The default answer is refuse.** An item can be removed only if a tool is allowed to touch that kind of place and no protection applies. This file is the single written source. `phclean-safety` implements it, and tests compare the two.
 

@@ -3,9 +3,9 @@
 | Phase | Status | Evidence |
 |---|---|---|
 | 0 Research | APPROVED, 2026-12-25 | [Report](../phase-0/PHASE_0_REPORT.md) |
-| 1 Architecture | READY FOR REVIEW | [Report](../phase-1/PHASE_1_REPORT.md) |
-| 2 Interface design | NOT STARTED | |
-| Gate: architecture and design approved | NOT STARTED | |
+| 1 Architecture | APPROVED, 2026-12-25 | [Report](../phase-1/PHASE_1_REPORT.md) |
+| 2 Interface design | READY FOR REVIEW | [Report](../phase-2/PHASE_2_REPORT.md) |
+| Gate: architecture and design approved | Waits for the owner | |
 | 3 Documents and repository | NOT STARTED | |
 | 4 Proof of concept | NOT STARTED | |
 | 5 Engine | NOT STARTED | |
@@ -33,4 +33,5 @@
 | Item | Needed by |
 |---|---|
 | Which computers are available for hand tests | Phase 4 |
+| Correct "colored by file category" in the storage design, if Phase 2 is approved | Phase 3 |
 | Change PhUninstaller's Cleanup plan to match D-2 | Phase 3 |

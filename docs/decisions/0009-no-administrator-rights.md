@@ -1,7 +1,7 @@
 # 0009: No administrator rights in 1.0
 
 - **Date:** 2026-12-25
-- **Status:** PROPOSED
+- **Status:** APPROVED with Phase 1, 2026-12-25
 
 ## Context
 

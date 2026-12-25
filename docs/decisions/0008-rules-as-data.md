@@ -1,7 +1,7 @@
 # 0008: Cleaning rules are data in the repository
 
 - **Date:** 2026-12-25
-- **Status:** PROPOSED
+- **Status:** APPROVED with Phase 1, 2026-12-25
 
 ## Context
 

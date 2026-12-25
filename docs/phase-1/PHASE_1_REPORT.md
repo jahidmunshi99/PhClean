@@ -1,6 +1,6 @@
 # PhClean Phase 1 report: architecture
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25
 
 **The architecture is complete on paper and covers every requirement planned for 1.0.** Twelve assumptions about the operating systems remain. They are listed as checks for Phase 4, each with a fallback. Start reading with [ARCHITECTURE.md](../architecture/ARCHITECTURE.md).
 
