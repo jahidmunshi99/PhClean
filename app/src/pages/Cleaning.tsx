@@ -66,7 +66,7 @@ export function Result({ id }: { id: string }) {
   if (!run) return <Page head={<Head title={t('job.clean')} />}><Loading title={t('result.measuring')} text={t('result.measuring.text')} /></Page>
 
   const finish = <Button look="primary" onClick={() => go({ page: 'dashboard' })}>{t('result.finish')}</Button>
-  const again = <Button look="primary" onClick={() => go({ page: 'quick' })}>{t('result.again')}</Button>
+  const again = <Button look="primary" onClick={() => go({ page: app.tool === 'rules' ? 'quick' : 'deep' })}>{t('result.again')}</Button>
   if (run.cleaned === 0) {
     return (
       <Page head={<Head title={t(refused ? 'result.returned' : 'result.none')} />}>

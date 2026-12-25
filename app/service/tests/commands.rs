@@ -203,6 +203,8 @@ fn copies_are_listed_and_one_always_stays() {
     assert_eq!(plan["files"], 2);
     ask(&app, "execute_plan", json!({ "plan": plan["id"] }));
     assert_eq!(wait(&app)["state"], "done");
+    let after = ask(&app, "get_duplicates", json!({ "scan": scan, "sort": "size", "offset": 0, "limit": 10 }));
+    assert_eq!(after["total"], 2, "the group is gone from the list");
 }
 
 #[test]

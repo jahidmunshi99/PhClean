@@ -6,9 +6,14 @@ export type PageName =
   | 'junk' | 'caches' | 'files'
   | 'preview' | 'plan-files' | 'cleaning' | 'result'
   | 'history' | 'run-files'
+  | 'deep' | 'duplicates' | 'copies'
+  | 'storage' | 'map' | 'large'
+  | 'trash'
+  | 'settings' | 'exclusions' | 'privacy' | 'access' | 'about'
+  | 'welcome' | 'setup' | 'recovery'
 
 /** A page with the one thing it shows, such as a row of the scan or a past cleaning. */
-export type Place = { page: PageName; row?: number; run?: string }
+export type Place = { page: PageName; row?: number; run?: string; kind?: string }
 
 export type State = {
   place: Place
@@ -19,6 +24,13 @@ export type State = {
   /** Ticked rows, and single files that were left out of them, with their size. */
   picked: ReadonlySet<number>
   without: ReadonlyMap<number, ReadonlyMap<number, number>>
+  /** Copies to remove, with their size, and the copy to keep in groups where the user chose another one. */
+  copies: ReadonlyMap<number, number>
+  keep: ReadonlyMap<number, number>
+  large: ReadonlyMap<number, number>
+  settings: T.Settings['values']
+  /** The tool that the preview is about. */
+  tool: T.Tool
   plan: T.Plan | null
   planUntil: number
   /** The Trash did not take the files. The user may now set them aside instead. */
@@ -36,6 +48,11 @@ let state: State = {
   found: null,
   picked: new Set(),
   without: new Map(),
+  copies: new Map(),
+  keep: new Map(),
+  large: new Map(),
+  settings: {},
+  tool: 'rules',
   plan: null,
   planUntil: 0,
   trashRefused: false,

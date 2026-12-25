@@ -12,7 +12,7 @@
   "app": {
     "windows": [{ "label": "main", "create": false, "title": "PhClean", "width": 1200, "height": 800, "minWidth": 800, "minHeight": 560 }],
     "security": {
-      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src ipc: http://ipc.localhost",
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src ipc: http://ipc.localhost",
       "capabilities": ["main"]
     }
   },

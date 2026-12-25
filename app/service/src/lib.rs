@@ -31,6 +31,8 @@ pub(crate) struct Shared {
     session: Mutex<Session>,
     job: Slot,
     plan: Mutex<Option<Arc<PlanView>>>,
+    /// The scan and the items of the plan, if they come from a deep scan.
+    planned: Mutex<Option<(u64, Vec<u32>)>>,
     desktop: Box<dyn Desktop>,
 }
 
@@ -103,6 +105,7 @@ commands! {
     get_stored(),
     forget_scan(),
     clear_history(),
+    trash_leftovers(),
     save_report(types::SaveReport),
 }
 
@@ -120,7 +123,7 @@ impl App {
         let rules = built_in().map_err(|e| Failure { code: "INTERNAL".into(), detail: e.to_string() })?;
         // A failure here only means that old records stay a little longer.
         let _ = engine.tidy_history();
-        let shared = Shared { engine, rules, session: Mutex::default(), job: Slot::default(), plan: Mutex::default(), desktop };
+        let shared = Shared { engine, rules, session: Mutex::default(), job: Slot::default(), plan: Mutex::default(), planned: Mutex::default(), desktop };
         Ok(App { shared: Arc::new(shared), practice })
     }
 }

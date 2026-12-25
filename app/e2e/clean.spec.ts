@@ -1,10 +1,9 @@
 import type { Page } from '@playwright/test'
 import { check, expect, test } from './computer'
-
-const title = (page: Page) => page.getByRole('heading', { level: 1 })
+import { open, tabTo, title } from './way'
 
 async function scan(page: Page) {
-  if (page.url() === 'about:blank') await page.goto('/')
+  if (page.url() === 'about:blank') await open(page)
   else await page.getByRole('link', { name: 'Dashboard' }).click()
   await page.getByRole('button', { name: 'Quick scan' }).click()
   await page.getByLabel('Developer tool caches').check()
@@ -14,8 +13,7 @@ async function scan(page: Page) {
 
 test('from the first look to the cleaning and back, every page passes the accessibility checks', async ({ page, computer }) => {
   test.setTimeout(180_000)
-  await page.goto('/')
-  await expect(title(page)).toContainText('free')
+  await open(page)
   await expect(page.getByText('All files here are made up')).toBeVisible()
   await check(page, 'dashboard-first')
 
@@ -84,33 +82,28 @@ test('the whole way works with the keyboard only', async ({ page, computer }) =>
   const press = async (...keys: string[]) => {
     for (const k of keys) await page.keyboard.press(k)
   }
-  const tabTo = async (name: RegExp) => {
-    for (let n = 0; n < 60; n++) {
-      await press('Tab')
-      const at = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? (document.activeElement as HTMLElement | null)?.innerText ?? '')
-      if (name.test(at)) return
-    }
-    throw new Error(`Tab does not reach ${name}`)
-  }
   await page.goto('/')
   await expect(title(page)).toBeFocused()
-  await tabTo(/^Quick scan/)
+  await tabTo(page, /^Skip setup/)
+  await press('Enter')
+  await expect(title(page)).toContainText('free')
+  await tabTo(page, /^Quick scan/)
   await press('Enter')
   await expect(title(page)).toBeFocused()
   await press('Enter')
   await expect(title(page), 'Enter on a title does nothing').toHaveText('Quick scan')
-  await tabTo(/^Start quick scan/)
+  await tabTo(page, /^Start quick scan/)
   await press('Enter')
   await expect(title(page)).toContainText('can be freed after you check it')
   await press('Control+2')
   await expect(title(page)).toHaveText('Clean up')
-  await tabTo(/^Temporary files/)
+  await tabTo(page, /^Temporary files/)
   await press('Space')
   await press('F6')
-  await tabTo(/^Preview cleaning/)
+  await tabTo(page, /^Preview cleaning/)
   await press('Enter')
   await expect(page.getByText('Valid until')).toBeVisible()
-  await tabTo(/^Continue/)
+  await tabTo(page, /^Continue/)
   await press('Enter')
   const ask = page.getByRole('alertdialog')
   await expect(ask.getByRole('heading')).toBeFocused()

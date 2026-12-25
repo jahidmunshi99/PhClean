@@ -15,12 +15,15 @@ type Props = {
   /** Asks the engine for one part of the list. Must stay the same function while the list is the same. */
   load: (search: string, offset: number, limit: number) => Promise<Page>
   third: { title: string; cell: (line: FileLine) => ReactNode }
-  tick?: { on: (line: FileLine) => boolean; set: (line: FileLine, on: boolean) => void; can: boolean }
+  tick?: { on: (line: FileLine) => boolean; set: (line: FileLine, on: boolean) => void; can: (line: FileLine) => boolean; name?: (line: FileLine) => string }
+  /** Buttons at the end of each line. */
+  act?: (line: FileLine) => ReactNode
+  tools?: ReactNode
   searchable?: boolean
 }
 
 /** A list of files of any length. Only the visible lines exist, and only the visible parts are asked for. */
-export function FileList({ name, load, third, tick, searchable = true }: Props) {
+export function FileList({ name, load, third, tick, act, tools, searchable = true }: Props) {
   const [search, setSearch] = useState('')
   const [asked, setAsked] = useState('')
   const [total, setTotal] = useState<number | null>(null)
@@ -68,42 +71,45 @@ export function FileList({ name, load, third, tick, searchable = true }: Props) 
     for (let part = from; part <= to; part++) get(part)
   }, [from, to, total, get])
 
+  const look = `line${tick ? ' tick' : ''}${act ? ' act' : ''}`
   if (problem) {
     const text = problemText(problem)
     return <Note kind="err"><b>{text.title}.</b> {text.text}</Note>
   }
   return (
     <div className="filelist">
-      {searchable && (
-        <label className="tools field">
+      {(searchable || tools) && <div className="tools">
+        {tools}
+        {searchable && <label className="field">
           <Search className="i" aria-hidden="true" />
           <span className="vh">{t('files.search')}</span>
           <input type="search" data-search placeholder={t('files.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
-        </label>
-      )}
+        </label>}
+      </div>}
       <p className="vh" role="status">{total === null ? '' : t('files', { count: total })}</p>
       {total === null && <Loading title={t('files.loading')} />}
       {total === 0 && <Empty icon={Search} title={t('files.none')} text={t('files.none.text')} />}
       {total !== null && total > 0 && (
         <div className="lines" ref={box} role="table" aria-label={name} aria-rowcount={total + 1} tabIndex={0}>
           <div role="rowgroup" className="line top-line">
-            <div role="row" aria-rowindex={1} className={tick ? 'line tick' : 'line'}>
+            <div role="row" aria-rowindex={1} className={look}>
               {tick && <span role="columnheader"><span className="vh">{t('files.take', { name: '' })}</span></span>}
               <span role="columnheader">{t('files.name')}</span>
               <span role="columnheader" className="opt">{third.title}</span>
               <span role="columnheader" className="num opt">{t('files.used')}</span>
               <span role="columnheader" className="num">{t('files.size')}</span>
+              {act && <span role="columnheader"><span className="vh">{t('dashboard.action')}</span></span>}
             </div>
           </div>
           <div role="rowgroup" style={{ height: list.getTotalSize(), position: 'relative' }}>
             {seen.map((v) => {
               const line = lines.get(v.index)
               return (
-                <div key={v.key} role="row" aria-rowindex={v.index + 2} className={tick ? 'line tick at' : 'line at'} style={{ transform: `translateY(${v.start}px)` }}>
+                <div key={v.key} role="row" aria-rowindex={v.index + 2} className={`${look} at`} style={{ transform: `translateY(${v.start}px)` }}>
                   {tick && (
                     <span role="cell">
                       {line && (
-                        <input type="checkbox" aria-label={t('files.take', { name: honest(line.name) })} checked={tick.on(line)} disabled={!tick.can} onChange={(e) => tick.set(line, e.target.checked)} />
+                        <input type="checkbox" aria-label={tick.name?.(line) ?? t('files.take', { name: honest(line.name) })} checked={tick.on(line)} disabled={!tick.can(line)} onChange={(e) => tick.set(line, e.target.checked)} />
                       )}
                     </span>
                   )}
@@ -114,6 +120,7 @@ export function FileList({ name, load, third, tick, searchable = true }: Props) 
                   <span role="cell" className="opt">{line && third.cell(line)}</span>
                   <span role="cell" className="num opt sub">{line && day(line.modified)}</span>
                   <span role="cell" className="num"><b>{line && size(line.bytes)}</b></span>
+                  {act && <span role="cell" className="acts">{line && act(line)}</span>}
                 </div>
               )
             })}

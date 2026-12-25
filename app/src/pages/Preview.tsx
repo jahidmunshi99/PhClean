@@ -13,9 +13,11 @@ import { t } from '../text'
 import { homeDrive } from './Dashboard'
 import { stopReason } from './Clean'
 
+const from = { rules: 'junk', duplicates: 'duplicates', large_files: 'large' } as const
+
 function leave() {
   set({ plan: null })
-  back({ page: 'junk' })
+  back({ page: from[get().tool] })
 }
 const change = <Button onClick={leave}>{t('preview.change')}</Button>
 const head = <Head title={t('preview')} />
@@ -50,7 +52,7 @@ export function Preview() {
   }, [plan, planUntil])
 
   if (problem?.code === 'PLAN_EMPTY' || plan?.files === 0) {
-    return <Page head={head}><Empty icon={FileCheck} title={t('preview.empty')} text={t('preview.empty.text')}><Button look="primary" onClick={() => go({ page: 'quick' })}>{t('scanning.again')}</Button>{change}</Empty></Page>
+    return <Page head={head}><Empty icon={FileCheck} title={t('preview.empty')} text={t('preview.empty.text')}><Button look="primary" onClick={() => go({ page: app.tool === 'rules' ? 'quick' : 'deep' })}>{t('scanning.again')}</Button>{change}</Empty></Page>
   }
   if (old || problem?.code === 'PLAN_NOT_VALID') {
     return <Page head={head}><Empty icon={Clock} title={t('preview.old')} text={t('preview.old.text')}><Button look="primary" onClick={check}>{t('preview.check-again')}</Button>{change}</Empty></Page>
@@ -63,8 +65,9 @@ export function Preview() {
 
   const amount = size(plan.bytes)
   const stop = stopReason(app)
-  const lines = plan.lines.filter((l) => l.files > 0)
+  const lines = plan.lines.filter((l) => l.files > 0).map((l) => ({ ...l, name: l.name || t(`tool.${app.tool}`) }))
   const words = aside ? 'confirm.aside' : 'confirm.trash'
+  const text = !aside && app.tool !== 'rules' ? 'confirm.single.text' : `${words}.text` as const
   return (
     <Page
       head={
@@ -96,7 +99,7 @@ export function Preview() {
             <legend><h2>{t('preview.how')}</h2></legend>
             <label className="choice">
               <input type="radio" name="how" checked={!aside} onChange={() => setAside(false)} aria-describedby="how-trash" />
-              <b>{t('preview.trash')}</b><span id="how-trash">{t('preview.trash.text')}</span>
+              <b>{t('preview.trash')}</b><span id="how-trash">{t(app.tool === 'rules' ? 'preview.trash.text' : 'preview.trash.single')}</span>
             </label>
             {trashRefused && (
               <label className="choice">
@@ -106,7 +109,7 @@ export function Preview() {
             )}
             <label className="choice off">
               <input type="radio" name="how" disabled aria-describedby="how-delete" />
-              <b>{t('preview.delete')}</b><span id="how-delete">{t('preview.delete.off')}</span>
+              <b>{t('preview.delete')}</b><span id="how-delete">{t(app.tool === 'rules' ? 'preview.delete.off' : 'preview.delete.picked')}</span>
             </label>
           </fieldset>
           <h2 className="gap">{t('preview.left')}</h2>
@@ -126,7 +129,7 @@ export function Preview() {
           onNo={() => setAsking(false)}
           onYes={() => runPlan(plan, aside).catch((e: unknown) => { setAsking(false); setProblem(failure(e)) })}
         >
-          <p>{t(`${words}.text`, { count: plan.files, kinds: t('kinds', { count: lines.length }) })}</p>
+          <p>{t(text, { count: plan.files, kinds: t('kinds', { count: lines.length }) })}</p>
           <p className="sub">{t(`${words}.back`)}</p>
         </Ask>
       )}
@@ -135,7 +138,7 @@ export function Preview() {
 }
 
 export function PlanFiles() {
-  const { plan } = useApp()
+  const { plan, tool } = useApp()
   const id = plan?.id ?? 0
   const load = useCallback((search: string, offset: number, limit: number) => call('get_plan', { plan: id, search, offset, limit }), [id])
   return (
@@ -143,7 +146,7 @@ export function PlanFiles() {
       head={<Head title={t('preview.files')} text={plan ? t('files.text.look', { files: t('files', { count: plan.files }), size: size(plan.bytes) }) : ''} />}
       bar={<><p className="say sub">{t('preview.text')}</p><Button onClick={() => back({ page: 'preview' })}>{t('back')}</Button></>}
     >
-      <FileList name={t('preview.files')} load={load} third={{ title: t('files.kind'), cell: (l) => (l.why ? t('preview.stays', { why: whyText(l.why) }) : l.category) }} />
+      <FileList name={t('preview.files')} load={load} third={{ title: t('files.kind'), cell: (l) => (l.why ? t('preview.stays', { why: whyText(l.why) }) : l.category || t(`tool.${tool}`)) }} />
     </Page>
   )
 }

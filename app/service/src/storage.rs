@@ -14,6 +14,7 @@ use phclean_core::tree::{Id, Tree, display, display_path};
 use phclean_platform::{Kind as Node, Problem};
 use phclean_safety::{Method as How, Tool as Picked};
 use std::cmp::Reverse;
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -45,17 +46,23 @@ fn keep_name(k: Keep) -> &'static str {
     }
 }
 
-fn copies(id: usize, g: &dup::Group) -> Copies {
-    let name = g.copies.first().and_then(|c| c.path.file_name()).map(display).unwrap_or_default();
-    Copies {
+/// Nothing if a cleaning left only one copy.
+fn copies(id: usize, g: &dup::Group, gone: &HashSet<Id>) -> Option<Copies> {
+    let there: Vec<&dup::Copy> = g.copies.iter().filter(|c| !gone.contains(&c.id)).collect();
+    if there.len() < 2 {
+        return None;
+    }
+    let removable: Vec<Id> = there.iter().skip(1).filter(|c| c.refused.is_none() && c.names <= 1).map(|c| c.id).collect();
+    let name = there.first().and_then(|c| c.path.file_name()).map(display).unwrap_or_default();
+    Some(Copies {
         id: id as u32,
         kind: kind_of(&name).into(),
         name,
-        copies: g.copies.len() as u32,
+        copies: there.len() as u32,
         size: g.size,
-        bytes: g.up_to(),
-        removable: g.copies.iter().skip(1).filter(|c| c.refused.is_none() && c.names <= 1).map(|c| c.id).collect(),
-    }
+        bytes: g.size * removable.len() as u64,
+        removable,
+    })
 }
 
 /// The interface could send any number.
@@ -90,7 +97,8 @@ impl App {
     pub fn get_duplicates(&self, args: GetDuplicates) -> Reply<Duplicates> {
         let deep = self.shared.deep_of(args.scan)?;
         let found = deep.duplicates.as_ref().ok_or(Failure::new("NOT_SEARCHED"))?;
-        let mut all: Vec<Copies> = found.groups.iter().enumerate().map(|(id, g)| copies(id, g)).filter(|c| args.kind.is_empty() || c.kind == args.kind).collect();
+        let gone = lock(&deep.gone);
+        let mut all: Vec<Copies> = found.groups.iter().enumerate().filter_map(|(id, g)| copies(id, g, &gone)).filter(|c| args.kind.is_empty() || c.kind == args.kind).collect();
         match args.sort.as_str() {
             "name" => all.sort_by_cached_key(|c| c.name.to_lowercase()),
             "copies" => all.sort_by_key(|c| (Reverse(c.copies), Reverse(c.bytes))),
@@ -110,11 +118,12 @@ impl App {
         let deep = self.shared.deep_of(args.scan)?;
         let found = deep.duplicates.as_ref().ok_or(Failure::new("NOT_SEARCHED"))?;
         let g = found.groups.get(args.group as usize).ok_or(Failure::new("UNKNOWN_ITEM"))?;
+        let gone = lock(&deep.gone);
         let copy = |c: &dup::Copy| Copy {
             file: FileLine { why: c.refused.as_ref().map(why), ..line(c.id, &c.path, g.size, deep.scan.tree.modified(c.id)) },
             names: c.names,
         };
-        Ok(CopyGroup { id: args.group, size: g.size, why: keep_name(g.why).into(), copies: g.copies.iter().map(copy).collect() })
+        Ok(CopyGroup { id: args.group, size: g.size, why: keep_name(g.why).into(), copies: g.copies.iter().filter(|c| !gone.contains(&c.id)).map(copy).collect() })
     }
 
     pub fn get_storage(&self, args: GetScan) -> Reply<Storage> {
@@ -182,7 +191,8 @@ impl App {
     pub fn get_largest(&self, args: GetLargest) -> Reply<Page> {
         let deep = self.shared.deep_of(args.scan)?;
         let tree = &deep.scan.tree;
-        let ids = Analysis::new(tree).largest_files(args.min_size, usize::MAX);
+        let mut ids = Analysis::new(tree).largest_files(args.min_size, usize::MAX);
+        ids.retain(|i| !lock(&deep.gone).contains(i));
         let mut all: Vec<FileLine> = ids.into_iter().map(|id| line(id, &tree.path(id), tree.on_disk(id), tree.modified(id))).collect();
         let search = args.search.to_lowercase();
         all.retain(|l| fits(l, &search) && (args.kind.is_empty() || kind_of(&l.name) == args.kind));

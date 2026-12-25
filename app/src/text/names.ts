@@ -8,3 +8,7 @@ export function driveName({ name }: Drive): string {
   if (letter) return t('drive.letter', { letter: letter.toUpperCase() })
   return name === '/' ? t('drive.system') : honest(name)
 }
+
+const kinds = ['image', 'video', 'audio', 'document', 'archive', 'app', 'code', 'other'] as const
+
+export const kindOptions = (): [string, string][] => [['', t('kind.all')], ...kinds.map((k): [string, string] => [k, t(`kind.${k}`)])]

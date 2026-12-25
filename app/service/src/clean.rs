@@ -82,6 +82,7 @@ impl App {
             can_delete,
             minutes: 15,
         };
+        *lock(&s.planned) = (args.tool != Tool::Rules).then_some((args.scan, args.items));
         *lock(&s.plan) = Some(Arc::new(view));
         Ok(plan)
     }
@@ -112,14 +113,25 @@ impl App {
         }
         let if_refused = if args.set_aside { IfRefused::Quarantine } else { IfRefused::PutBack };
         let total = view.allowed().count() as u64;
+        let planned = lock(&self.shared.planned).clone();
+        let rules = planned.is_none();
         let job = self.shared.start(Kind::Clean, Some(total), move |s, job| {
             job.stage("files");
             let result = s.engine.execute(args.plan, None, if_refused, &job.control)?;
+            // The lists of the deep scan stay useful without the files that left.
+            if let Some((scan, items)) = planned
+                && let Ok(deep) = s.deep_of(scan)
+            {
+                let left = items.into_iter().filter(|&i| deep.scan.tree.path(i).symlink_metadata().is_err());
+                lock(&deep.gone).extend(left);
+            }
             Ok(Outcome::Run(result.record.id))
         })?;
         *lock(&self.shared.plan) = None;
         // The files of these results are no longer where the scan saw them.
-        lock(&self.shared.session).quick = None;
+        if rules {
+            lock(&self.shared.session).quick = None;
+        }
         Ok(job)
     }
 

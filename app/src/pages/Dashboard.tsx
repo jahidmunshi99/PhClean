@@ -1,5 +1,8 @@
 import { HardDrive } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { go } from '../actions'
+import { call } from '../engine/call'
+import type { TrashList } from '../engine/types'
 import { duration, number, size, when } from '../format'
 import { Button, Empty, Head, Loading, Page, Table } from '../parts/basics'
 import { Ledger } from '../parts/Ledger'
@@ -12,17 +15,25 @@ export const homeDrive = (app: State) => app.overview?.drives.find((d) => d.home
 export function Dashboard() {
   const app = useApp()
   const { overview, found } = app
+  const [trash, setTrash] = useState<TrashList | null>(null)
+  useEffect(() => {
+    // Without an answer the line stays away. The page of the Trash explains the problem.
+    call('get_trash').then(setTrash, () => {})
+  }, [])
   const drive = homeDrive(app)
   if (!overview || !drive) {
     return <Page head={<Head title={t('nav.dashboard')} />}><Loading title={t('dashboard.loading')} text={t('dashboard.loading.text')} /></Page>
   }
   const others = overview.drives.filter((d) => d !== drive)
   const { last, last_cleaning: cleaning } = overview
-  const scan = <Button look="primary" id="quick" onClick={() => go({ page: 'quick' })}>{t('job.quick')}</Button>
+  const scan = <><Button id="deep" onClick={() => go({ page: 'deep' })}>{t('job.deep')}</Button><Button look="primary" id="quick" onClick={() => go({ page: 'quick' })}>{t('job.quick')}</Button></>
   const open = [...new Set(found?.rows.flatMap((r) => r.locked?.name ?? []))]
   const rows = [
-    { page: 'junk', bytes: last?.junk, name: t('dashboard.junk'), text: t('dashboard.junk.text') },
-    { page: 'caches', bytes: last?.caches, name: t('dashboard.caches'), text: t('dashboard.caches.text') },
+    { page: 'junk', bytes: last?.junk ?? 0, name: t('dashboard.junk'), text: t('dashboard.junk.text'), open: found !== null },
+    { page: 'caches', bytes: last?.caches ?? 0, name: t('dashboard.caches'), text: t('dashboard.caches.text'), open: found !== null },
+    ...(last?.duplicates ? [{ page: 'duplicates' as const, bytes: last.duplicates, name: t('dashboard.copies'), text: t('dashboard.copies.text'), open: overview.deep !== null }] : []),
+    ...(overview.deep !== null ? [{ page: 'large' as const, bytes: null, name: t('dashboard.large'), text: t('dashboard.large.text'), open: true }] : []),
+    ...(trash?.lines.length ? [{ page: 'trash' as const, bytes: trash.bytes, name: t('trash'), text: t('dashboard.trash.text', { count: trash.lines.length }), open: true }] : []),
   ] as const
   return (
     <Page
@@ -44,8 +55,8 @@ export function Dashboard() {
                 {rows.map((r) => (
                   <tr key={r.page}>
                     <th scope="row">{r.name}<span className="path">{r.text}</span></th>
-                    <td className="num">{size(r.bytes ?? 0)}</td>
-                    <td className="num">{found && <Button look="quiet" id={r.page} name={`${t('dashboard.open')} ${r.name}`} onClick={() => go({ page: r.page })}>{t('dashboard.open')}</Button>}</td>
+                    <td className="num">{r.bytes === null ? '' : size(r.bytes)}</td>
+                    <td className="num">{r.open && <Button look="quiet" id={r.page} name={`${t('dashboard.open')} ${r.name}`} onClick={() => go({ page: r.page })}>{t('dashboard.open')}</Button>}</td>
                   </tr>
                 ))}
               </Table>

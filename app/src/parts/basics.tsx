@@ -132,3 +132,18 @@ export const Table = ({ name, columns, children }: { name: string; columns: Colu
     </table>
   </div>
 )
+
+export const ProblemNote = ({ problem }: { problem: Failure }) => {
+  const p = problemText(problem)
+  return <Note kind="err"><b>{p.title}.</b> {p.text}</Note>
+}
+
+type SelectProps = { label: string; value: string; onChange: (value: string) => void; options: (readonly [string, string])[]; hidden?: boolean; about?: string }
+export const Select = ({ label, value, onChange, options, hidden, about }: SelectProps) => (
+  <label className="field">
+    <span className={hidden ? 'vh' : undefined}>{label}</span>
+    <select value={value} aria-describedby={about} onChange={(e) => onChange(e.target.value)}>
+      {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+    </select>
+  </label>
+)

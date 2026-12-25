@@ -43,6 +43,7 @@
     "allow-get-stored",
     "allow-forget-scan",
     "allow-clear-history",
+    "allow-trash-leftovers",
     "allow-save-report",
     "allow-close-app"
   ]

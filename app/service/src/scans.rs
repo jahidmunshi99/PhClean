@@ -11,7 +11,8 @@ use phclean_core::scan::{Exclusions, Scan, scan};
 use phclean_core::tree::{Id, display_path};
 use phclean_platform::{volume_of, volumes};
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The results of this session. They are only in memory.
@@ -36,6 +37,8 @@ pub struct Deep {
     pub finished_at: i64,
     pub scan: Scan,
     pub duplicates: Option<Duplicates>,
+    /// Items that a cleaning took away after the scan.
+    pub gone: Mutex<HashSet<Id>>,
 }
 
 pub fn now() -> i64 {
@@ -155,7 +158,7 @@ impl Shared {
         let old = self.engine.db().last_summary().ok().flatten().unwrap_or_default();
         let duplicate_bytes = found.as_ref().map_or(old.duplicate_bytes, |d| d.groups.iter().map(|g| g.up_to()).sum());
         self.save(ScanSummary { kind: "deep".into(), finished_at: now(), duplicate_bytes, unknown_folders: scan.tree.unreadable().len() as u64, ..old })?;
-        lock(&self.session).deep = Some(Arc::new(Deep { finished_at: now(), scan, duplicates: found }));
+        lock(&self.session).deep = Some(Arc::new(Deep { finished_at: now(), scan, duplicates: found, gone: Mutex::default() }));
         Ok(Outcome::Scan(Some(id)))
     }
 

@@ -82,7 +82,7 @@ const partIcons = { waiting: Circle, running: LoaderCircle, done: CircleCheck }
 export function Scanning() {
   const app = useApp()
   const { job } = app
-  const again = <Button look="primary" onClick={() => go({ page: 'quick' })}>{t('scanning.again')}</Button>
+  const again = <Button look="primary" onClick={() => go({ page: job?.kind === 'deep' ? 'deep' : 'quick' })}>{t('scanning.again')}</Button>
   if (!job || job.kind === 'clean' || (!isBusy(job) && job.state !== 'failed')) {
     return <Page head={<Head title={t('scanning')} />}><Empty icon={Circle} title={t('scanning.none')}>{again}</Empty></Page>
   }
@@ -93,7 +93,8 @@ export function Scanning() {
   const done = job.parts.filter((p) => p.state === 'done').length
   const now = job.parts.find((p) => p.state === 'running')
   const paused = job.state === 'paused'
-  const step = paused ? t('scanning.paused') : now ? t('scanning.at', { name: now.name }) : done ? t('scanning.adding') : t('scanning.preparing')
+  const comparing = job.stage === 'duplicates'
+  const step = paused ? t('scanning.paused') : comparing ? t('scanning.comparing') : now ? t('scanning.at', { name: now.name }) : done ? t('scanning.adding') : t('scanning.preparing')
   return (
     <Page
       head={
@@ -117,7 +118,7 @@ export function Scanning() {
             <h2>{step}</h2>
             <span className="sub">{t('scanning.parts', { done, all: job.parts.length })}</span>
           </div>
-          <Progress label={t('job.quick')} value={done} max={job.parts.length} />
+          <Progress label={t(`job.${job.kind}`)} value={done} max={job.parts.length} />
           <Table name={t('scanning.part')} columns={[{ text: t('scanning.part') }, { text: t('scanning.status') }]}>
             {job.parts.map((p) => (
               <tr key={p.name}><th scope="row">{p.name}</th><td><span className={p.state === 'done' ? 'mark safe' : 'mark lock'}><Icon as={partIcons[p.state]} />{t(`scanning.part.${p.state}`)}</span></td></tr>

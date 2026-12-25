@@ -156,6 +156,11 @@ impl App {
         Ok(Stored { scan, history, cleanings: runs.len() as u32, can_return })
     }
 
+    /// Moves files that an earlier cleaning had set aside, but without a record, to the Trash. Returns how many folders are left.
+    pub fn trash_leftovers(&self) -> Reply<u32> {
+        Ok(self.shared.engine.trash_leftovers()? as u32)
+    }
+
     /// Forgets all results of this session.
     pub fn forget_scan(&self) -> Reply<()> {
         if self.shared.job.is_busy() {

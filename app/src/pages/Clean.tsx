@@ -1,6 +1,6 @@
 import { ChevronRight, CircleCheck } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
-import { back, chosen, go, leaveOut, pick } from '../actions'
+import { back, chosen, go, leaveOut, pick, preview } from '../actions'
 import { call } from '../engine/call'
 import type { Row } from '../engine/types'
 import { number, size } from '../format'
@@ -29,6 +29,7 @@ export function selected(app: State) {
 /** Why cleaning is not possible now, or nothing. */
 export function stopReason(app: State): string | null {
   if (app.overview?.administrator) return t('clean.administrator')
+  if (app.overview?.leftovers) return t('clean.leftovers')
   if (app.overview?.recovery) return t('clean.recovery')
   if (isBusy(app.job)) return t('clean.busy')
   return null
@@ -46,7 +47,7 @@ export function CleanBar() {
         <p className="sub small">{stop ?? t('clean.selected.text', { files: t('files', { count: files }) })}</p>
       </div>
       <Say text={total} />
-      <Button look="primary" id="preview" disabled={files === 0 || stop !== null} onClick={() => go({ page: 'preview' })}>{t('clean.preview')}</Button>
+      <Button look="primary" id="preview" disabled={files === 0 || stop !== null} onClick={() => preview('rules')}>{t('clean.preview')}</Button>
     </>
   )
 }
@@ -177,7 +178,7 @@ export function Files({ id }: { id: number }) {
         load={load}
         searchable={false}
         third={{ title: t('files.kind'), cell: () => <Mark kind={kindOf(row)} /> }}
-        tick={{ on: (l) => on && !out?.has(l.id), can: on, set: (l, yes) => leaveOut(id, l, !yes) }}
+        tick={{ on: (l) => on && !out?.has(l.id), can: () => on, set: (l, yes) => leaveOut(id, l, !yes) }}
       />
     </Page>
   )

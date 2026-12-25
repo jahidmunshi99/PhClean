@@ -48,8 +48,26 @@ export async function refresh() {
   set({ overview })
 }
 
+/** Applies the look that the user chose. */
+export function applySettings(settings: T.Settings) {
+  const look = settings.values.theme
+  if (look === 'light' || look === 'dark') document.documentElement.dataset.look = look
+  else delete document.documentElement.dataset.look
+  document.documentElement.dataset.rows = settings.values.rows ?? 'normal'
+  set({ settings: settings.values })
+}
+
+export async function choose(key: string, value: string) {
+  applySettings(await call('set_setting', { key, value }))
+}
+
 export async function start() {
+  const settings = await call('get_settings')
+  applySettings(settings)
   await refresh()
+  const first = settings.values.welcome !== 'done'
+  if (first) set({ place: { page: 'welcome' } })
+  else if (get().overview?.recovery) set({ place: { page: 'recovery' } })
   const job = await call('get_job')
   if (isBusy(job)) void follow(job)
   await loadFound()
@@ -85,16 +103,30 @@ async function finished(job: T.Job) {
     await refresh()
     if (page === 'scanning' && job.state !== 'failed') return set({ place: { page: job.state === 'done' ? 'found' : 'dashboard' } })
   }
+  if (job.kind === 'deep') {
+    if (job.state === 'done') set({ copies: new Map(), keep: new Map(), large: new Map() })
+    await refresh()
+    if (page === 'scanning' && job.state !== 'failed') {
+      const next = lastDeep?.duplicates ? 'duplicates' : 'storage'
+      return set({ place: { page: job.state === 'done' ? next : 'dashboard' } })
+    }
+  }
   if (job.kind === 'clean') {
     await refresh()
-    if (job.run) set({ found: null, trashRefused: false, picked: new Set(), without: new Map(), plan: null })
+    const { tool } = get()
+    if (job.run && tool === 'duplicates') set({ copies: new Map(), keep: new Map(), plan: null, trashRefused: false })
+    else if (job.run && tool === 'large_files') set({ large: new Map(), plan: null, trashRefused: false })
+    else if (job.run) set({ found: null, trashRefused: false, picked: new Set(), without: new Map(), plan: null })
     if (page === 'cleaning' && job.run) return set({ place: { page: 'result', run: job.run } })
   }
   if (page !== 'scanning' && page !== 'cleaning' && job.state !== 'stopped') set({ ended: job })
 }
 
+export let lastDeep: T.StartScan | null = null
+
 export async function startScan(args: T.StartScan) {
   const job = await call('start_scan', args)
+  if (args.kind === 'deep') lastDeep = args
   go({ page: 'scanning' })
   void follow(job).catch((e: unknown) => set({ problem: failure(e) }))
 }
@@ -141,11 +173,21 @@ export function chosen(row: T.Row) {
 
 /** The engine checks every file once more. Throws if no preview can be made. */
 export async function makePlan(method: T.Method) {
-  const { found, picked, without } = get()
+  const { found, picked, without, tool, overview, copies, large } = get()
+  if (tool !== 'rules') {
+    const items = [...(tool === 'duplicates' ? copies : large).keys()]
+    const plan = await call('create_plan', { scan: overview?.deep ?? 0, tool, rows: [], without: [], items, method })
+    return set({ plan, planUntil: Date.now() + plan.minutes * 60_000 })
+  }
   if (!found) throw { code: 'OLD_SCAN', detail: '' }
   const out = [...picked].flatMap((row) => [...(without.get(row)?.keys() ?? [])])
   const plan = await call('create_plan', { scan: found.scan, tool: 'rules', rows: [...picked], without: out, items: [], method })
   set({ plan, planUntil: Date.now() + plan.minutes * 60_000 })
+}
+
+export function preview(tool: T.Tool) {
+  set({ tool, plan: null })
+  go({ page: 'preview' })
 }
 
 export async function runPlan(plan: T.Plan, setAside: boolean) {

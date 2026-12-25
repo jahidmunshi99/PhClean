@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'"
+const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:"
 
 export default defineConfig({
   plugins: [react()],
