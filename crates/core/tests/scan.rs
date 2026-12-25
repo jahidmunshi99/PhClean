@@ -145,7 +145,7 @@ fn pause_and_cancel() {
 #[test]
 fn sizes_add_up() {
     let area = Area::new(None).unwrap();
-    let first = area.file("a/one", &vec![1; 200_000]).unwrap();
+    let first = area.file("a/one", &vec![1; 300_000]).unwrap();
     std::fs::hard_link(&first, area.path("a/two").unwrap()).unwrap();
     let deep = area.file("b/c/d/deep", &vec![1; 100_000]).unwrap();
     // Some file systems decide only later how much space a new file takes.
@@ -161,10 +161,10 @@ fn sizes_add_up() {
     let at = |p: &str| id(tree, &area.path(p).unwrap());
     // Hard links count once, at the first path.
     assert!(!tree.is_another_name(at("a/one")) && tree.is_another_name(at("a/two")));
-    assert_eq!(analysis.total(at("a")).size, 200_000);
+    assert_eq!(analysis.total(at("a")).size, 300_000);
     assert_eq!(analysis.total(at("a")).files, 1);
     let marker = tree.size(at(".phclean-made-up-files"));
-    assert_eq!(analysis.total(0).size, 300_500 + marker);
+    assert_eq!(analysis.total(0).size, 400_500 + marker);
     let small = analysis.folder(at("small"), 20);
     assert_eq!((small.areas.len(), small.other_items, small.other.size), (20, 30, 300));
     assert_eq!(analysis.folder(0, MOST_AREAS).areas[0].id, at("a"));

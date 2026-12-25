@@ -23,7 +23,15 @@ impl World {
 
     /// `base` is a folder on another volume, or none for the temporary folder.
     pub fn at(base: Option<&Path>) -> World {
-        let area = Area::new(base).expect("test area");
+        World::of(Area::new(base).expect("test area"))
+    }
+
+    /// The same made-up computer again, for a program that a test has started. Nothing is removed at the end.
+    pub fn again(root: &Path) -> World {
+        World::of(Area::existing(root).expect("test area"))
+    }
+
+    fn of(area: Area) -> World {
         let root = area.dir("computer").unwrap();
         let people = root.join(if cfg!(target_os = "linux") { "home" } else { "Users" });
         let home = people.join("me");

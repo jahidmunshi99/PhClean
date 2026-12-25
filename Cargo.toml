@@ -15,7 +15,6 @@ repository = "https://github.com/jahidmunshi99/PhClean"
 phclean-platform = { path = "crates/platform", version = "0.1.0" }
 phclean-safety = { path = "crates/safety", version = "0.1.0" }
 phclean-core = { path = "crates/core", version = "0.1.0" }
-phclean-clean = { path = "crates/clean", version = "0.1.0" }
 phclean-testkit = { path = "crates/testkit", version = "0.1.0" }
 blake3 = "=1.8.9"
 objc2 = "=0.6.5"
@@ -27,7 +26,6 @@ sysinfo = { version = "=0.40.5", default-features = false, features = ["system",
 thiserror = "=2.0.24"
 toml = "=1.2.3"
 windows = "=0.101.0"
-windows-core = "=0.101.0"
 proptest = { version = "1", default-features = false, features = ["std"] }
 
 [workspace.lints.rust]
