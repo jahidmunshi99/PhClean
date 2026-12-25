@@ -104,9 +104,13 @@ impl Bin for SystemBin {
                 Err(Problem::Exists) => continue,
                 other => other?,
             }
+            info.sync(false)?;
             crate::fence::step();
             match from.move_to(name, planned, &files, &own) {
-                Ok(()) => return Ok(root.join("files").join(own)),
+                Ok(()) => {
+                    files.sync(false)?;
+                    return Ok(root.join("files").join(own));
+                }
                 Err(e) => {
                     self.forget(&root.join("files").join(&own))?;
                     match e {

@@ -94,6 +94,9 @@ fn contents(world: &World) -> BTreeMap<PathBuf, Vec<u8>> {
         let name = p.file_name().unwrap().to_string_lossy();
         !name.starts_with("$I") && !name.starts_with("phclean") && name != ".phclean-made-up-files"
     });
+    // After a power cut, one file can have both names. It counts once, with the name of the user.
+    let mut seen = std::collections::HashSet::new();
+    all.retain(|p, _| seen.insert(phclean_testkit::snapshot(p).identity.number));
     all
 }
 

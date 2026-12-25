@@ -266,12 +266,11 @@ impl<'e> Job<'e> {
     }
 
     fn save_moves(&mut self, bundles: &BTreeMap<u32, Result<Dir<'static>, Problem>>) -> Result<(), EngineError> {
-        for allowed in self.left.drain(..) {
-            Dir::of(&allowed)?.sync(false)?;
-        }
+        // The new places first: after a power cut, a file may be in both folders, but never in none.
         for bundle in bundles.values().flatten() {
             bundle.sync(true)?;
         }
+        step();
         self.save()
     }
 
@@ -366,7 +365,11 @@ impl<'e> Job<'e> {
             .filter(|&i| self.items[i].state == ItemState::Staged && self.items[i].bundle.as_ref().is_some_and(|x| x.0 == b.number))
             .collect();
         let (Some(parent), Some(name)) = (b.staged_at.parent(), b.staged_at.file_name()) else { return Ok(false) };
-        let staging = Dir::open(parent)?;
+        let staging = match Dir::open(parent) {
+            // The power went before the staging folder reached the disk.
+            Err(Problem::NotFound) if mine.is_empty() => return Ok(false),
+            other => other?,
+        };
         if mine.is_empty() {
             // Not there, or not empty because of a file that is reported on its own.
             let _ = staging.delete_empty_folder(name);

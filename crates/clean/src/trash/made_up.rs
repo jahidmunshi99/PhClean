@@ -34,9 +34,10 @@ impl Bin for MadeUpBin {
                 _ => continue,
             }
             bin.write_new(format!("$I{}", &own[2..]).as_ref(), from.path().join(name).as_os_str().as_encoded_bytes())?;
+            bin.sync(false)?;
             crate::fence::step();
             return match from.move_to(name, planned, &bin, own.as_ref()) {
-                Ok(()) => Ok(self.folder.join(own)),
+                Ok(()) => bin.sync(false).map(|()| self.folder.join(own)),
                 Err(e) => {
                     self.forget(&self.folder.join(own))?;
                     Err(e)

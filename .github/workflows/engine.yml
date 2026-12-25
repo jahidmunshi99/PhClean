@@ -3,9 +3,9 @@ name: Engine
 on:
   push:
     branches: [main, "feat/**"]
-    paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", ".github/workflows/engine.yml"]
+    paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]
   pull_request:
-    paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", ".github/workflows/engine.yml"]
+    paths: ["crates/**", "rules/**", "Cargo.toml", "Cargo.lock", "clippy.toml", "tools/test/**", ".github/workflows/engine.yml"]
 
 permissions:
   contents: read
@@ -38,3 +38,43 @@ jobs:
         if: matrix.os == 'ubuntu-24.04'
       - run: cargo clippy --workspace --all-targets --locked
       - run: cargo test --workspace --locked --no-fail-fast
+
+  # The real Trash, small test volumes, 100,000 file swaps and power cuts. Everything here works only with made-up files.
+  system:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, windows-2025, windows-11-arm, macos-15, macos-26, xcode-27]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PHCLEAN_RACES: 100000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo test --release --locked -p phclean-clean --no-fail-fast -- --nocapture
+      - if: runner.os == 'Linux' && !cancelled()
+        run: sudo apt-get install -y -q btrfs-progs xfsprogs exfatprogs dosfstools >/dev/null && tools/test/volumes-linux.sh
+      - if: runner.os == 'Linux' && !cancelled()
+        run: |
+          kill=$(cargo test --profile checked --locked -p phclean-clean --test kill --no-run --message-format=json | jq -r 'select(.executable != null and .target.name == "kill") | .executable')
+          sudo tools/test/power-cut.sh "$kill" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: runner.os == 'macOS' && !cancelled()
+        run: tools/test/volumes-macos.sh
+      - if: runner.os == 'Windows' && !cancelled()
+        run: tools/test/volumes-windows.ps1
+        shell: pwsh
+
+  speed:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, windows-11-arm, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo run --release --locked -p phclean-core --example speed -- 1000000 | tee -a "$GITHUB_STEP_SUMMARY"

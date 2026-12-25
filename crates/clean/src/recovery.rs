@@ -6,7 +6,7 @@ use crate::engine::{Engine, EngineError};
 use crate::fence::step;
 use crate::plan::IfRefused;
 use crate::run::{Job, RunResult};
-use crate::trash::Trashed;
+use crate::trash::{Trashed, holder};
 use phclean_platform::Folder;
 use phclean_safety::Method;
 use std::path::{Path, PathBuf};
@@ -92,6 +92,7 @@ impl Engine {
             }
             match find(&job.items[i], &bundles, &trash) {
                 Spot::AtPlace => {
+                    self.remove_second_name(&job.items[i], &bundles, &trash)?;
                     let state = if job.items[i].state == ItemState::Staged { ItemState::Returned } else { ItemState::Skipped };
                     job.set(i, state, Some("INTERRUPTED"));
                 }
@@ -127,6 +128,30 @@ impl Engine {
         let record = self.db().finish(&job.id, RunState::Recovered, None)?;
         step();
         Ok(RunResult { record, items: job.items, trash_refused: refused })
+    }
+}
+
+impl Engine {
+    /// A power cut in the middle of a move can leave one file under both names, on btrfs for example. The user's name stays.
+    fn remove_second_name(&self, item: &Item, bundles: &[Bundle], trash: &[Trashed]) -> Result<(), EngineError> {
+        let second = match &item.bundle {
+            Some((number, name)) => bundles.iter().find(|b| b.number == *number).map(|b| b.trashed_at.as_ref().unwrap_or(&b.staged_at).join(name)),
+            None => trash.iter().find(|t| t.from.as_ref() == Some(&item.original) && is_at(item, &t.place) == Some(true)).map(|t| t.place.clone()),
+        };
+        let Some(second) = second else { return Ok(()) };
+        let (Ok((ours, name)), Some(users)) = (holder(&second), item.original.parent()) else { return Ok(()) };
+        let first = Folder::open(users)?.look(item.original.file_name().unwrap_or_default())?;
+        // Only if both names certainly lead to the same file. On FAT volumes nobody can tell.
+        if let Ok(now) = ours.look(name)
+            && now.snapshot == first.snapshot
+            && has_lasting_numbers(&ours)
+        {
+            ours.delete_file(name, &now.snapshot)?;
+            if item.bundle.is_none() {
+                self.bin.forget(&second)?;
+            }
+        }
+        Ok(())
     }
 }
 

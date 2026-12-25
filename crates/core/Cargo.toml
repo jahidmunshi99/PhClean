@@ -21,5 +21,8 @@ toml.workspace = true
 phclean-testkit.workspace = true
 proptest.workspace = true
 
+[target.'cfg(windows)'.dev-dependencies]
+windows = { workspace = true, features = ["Win32_System_ProcessStatus", "Win32_System_Threading"] }
+
 [lints]
 workspace = true

@@ -75,11 +75,13 @@ impl<'a> Dir<'a> {
         &self.path
     }
 
-    /// Creates a folder and opens it. Fails if the name is taken.
+    /// Creates a folder and opens it. Fails if the name is taken. The new folder is on the disk before anything moves into it.
     pub fn create(&self, name: &OsStr) -> Result<Dir<'static>> {
         let path = self.path.join(name);
         fence::check(&path)?;
-        Ok(Dir { folder: Held::Own(system::create(self, name)?), path })
+        let folder = system::create(self, name)?;
+        self.sync(false)?;
+        Ok(Dir { folder: Held::Own(folder), path })
     }
 
     pub fn dir(&self, name: &OsStr) -> Result<Dir<'static>> {
