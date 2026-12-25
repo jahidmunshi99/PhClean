@@ -344,3 +344,36 @@ proptest! {
         prop_assert_eq!(got, expected);
     }
 }
+
+/// SAF-06, with a volume that every Linux has: `/dev/shm` inside `/dev`. Only looked at.
+#[cfg(target_os = "linux")]
+#[test]
+fn stays_on_its_volume() {
+    use std::os::unix::fs::MetadataExt;
+    let dev = |p: &str| std::fs::metadata(p).unwrap().dev();
+    if dev("/dev") == dev("/dev/shm") {
+        println!("not run: /dev/shm is not a volume here");
+        return;
+    }
+    let file = Area::new(Some(Path::new("/dev/shm"))).unwrap();
+    let scan = look(Path::new("/dev"));
+    assert!(scan.tree.len() > 5);
+    assert!(paths(&scan.tree).iter().all(|p| p.parent() != Some(Path::new("/dev/shm"))), "{}", file.root().display());
+}
+
+/// DUP-05: a file that says its content is elsewhere is listed and never opened. The attribute "offline" stands for a cloud service.
+#[cfg(windows)]
+#[test]
+fn cloud_files_are_not_read() {
+    let world = World::new();
+    let [a, b] = ["a", "b"].map(|n| world.old_file(world.home("Pictures").join(n), b"the same", 5));
+    let done = std::process::Command::new("attrib").arg("+O").arg(&a).status().unwrap();
+    assert!(done.success());
+    let scan = look(&world.home("Pictures"));
+    assert!(scan.tree.is_cloud_only(id(&scan.tree, &a)) && !scan.tree.is_cloud_only(id(&scan.tree, &b)));
+    let policy = Policy::new(&world.places, false).with_running(&[]);
+    let options = Options { min_size: 1, readers: 1, always_keep: vec![], passing: vec![] };
+    let found = duplicates::find(&scan.tree, &policy, &options, &Control::default());
+    assert_eq!((found.groups.len(), found.skipped.cloud_only), (0, 1));
+    assert_eq!(policy.judge(&a, &snapshot(&a), &phclean_safety::Tool::Picked, phclean_safety::Method::Trash).err(), Some(Reason::CloudOnly));
+}

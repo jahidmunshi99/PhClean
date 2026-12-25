@@ -240,3 +240,40 @@ fn exclusions_apply_to_rules() {
     let quick = quick_scan(&[temp], &world.places, &policy, &except, &Control::default());
     assert_eq!(quick.found.iter().map(|f| f.items.len()).sum::<usize>(), 1);
 }
+
+/// SAF-01: every kind of look leaves each file, its content and its times as they were.
+#[test]
+fn looking_changes_nothing() {
+    use phclean_core::duplicates::{Options, find};
+    use phclean_core::scan::scan;
+    let world = World::new();
+    for n in ["Pictures/a", "Pictures/b", "Downloads/c"] {
+        world.old_file(world.home(n), b"the same", 40);
+    }
+    world.old_file(world.cache().join("pip/http/x"), b"cache", 40);
+    fn all(folder: &std::path::Path, found: &mut Vec<(PathBuf, Vec<u8>, std::time::SystemTime, bool)>) {
+        for e in std::fs::read_dir(folder).unwrap() {
+            let e = e.unwrap();
+            let m = e.metadata().unwrap();
+            found.push((e.path(), if m.is_file() { std::fs::read(e.path()).unwrap() } else { vec![] }, m.modified().unwrap(), m.permissions().readonly()));
+            if m.is_dir() {
+                all(&e.path(), found);
+            }
+        }
+        found.sort();
+    }
+    let look = || {
+        let mut found = Vec::new();
+        all(&world.places.root, &mut found);
+        found
+    };
+    let before = look();
+    let policy = Policy::new(&world.places, false).with_running(&[]);
+    let rules = built_in().unwrap();
+    let quick = quick_scan(&rules.iter().collect::<Vec<_>>(), &world.places, &policy, &Exclusions::default(), &Control::default());
+    assert!(quick.scan.tree.len() > 1);
+    let deep = scan(std::slice::from_ref(&world.places.home), &Exclusions::default(), &Control::default());
+    let options = Options { min_size: 1, readers: 2, always_keep: vec![], passing: vec![] };
+    assert_eq!(find(&deep.tree, &policy, &options, &Control::default()).groups.len(), 1);
+    assert_eq!(look(), before);
+}
