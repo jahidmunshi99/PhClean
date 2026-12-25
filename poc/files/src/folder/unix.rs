@@ -153,7 +153,8 @@ impl Folder {
     pub fn entries(&self, each: &mut dyn FnMut(crate::tree::Entry) -> bool) -> Result<()> {
         use std::os::unix::ffi::OsStrExt;
         let mut buffer = Vec::with_capacity(64 * 1024);
-        let mut list = rustix::fs::RawDir::new(&self.fd, buffer.spare_capacity_mut());
+        let fd = self.fresh()?;
+        let mut list = rustix::fs::RawDir::new(&fd, buffer.spare_capacity_mut());
         while let Some(entry) = list.next() {
             let entry = entry.map_err(refusal)?;
             let name = OsStr::from_bytes(entry.file_name().to_bytes());
@@ -230,9 +231,10 @@ impl Folder {
             file: ALLOCATED | LENGTH,
             fork: 0,
         };
+        let fd = self.fresh()?;
         let mut buffer = vec![0u8; 128 * 1024];
         loop {
-            let n = unsafe { getattrlistbulk(self.fd.as_raw_fd(), &mut want, buffer.as_mut_ptr().cast(), buffer.len(), 0) };
+            let n = unsafe { getattrlistbulk(fd.as_raw_fd(), &mut want, buffer.as_mut_ptr().cast(), buffer.len(), 0) };
             if n < 0 {
                 return Err(std::io::Error::last_os_error().raw_os_error().map_or(Refusal::System(0), |c| refusal(Errno::from_raw_os_error(c))));
             }
@@ -289,5 +291,13 @@ impl Folder {
                 }
             }
         }
+    }
+}
+
+impl Folder {
+    /// Opens the same folder again for reading its list.
+    /// Btrfs lists only what was there when a handle was opened, and a handle remembers how far it has read.
+    fn fresh(&self) -> Result<OwnedFd> {
+        rustix::fs::openat(&self.fd, ".", OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC, Mode::empty()).map_err(refusal)
     }
 }

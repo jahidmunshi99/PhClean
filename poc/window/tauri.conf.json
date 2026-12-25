@@ -19,6 +19,6 @@
     "license": "MIT",
     "category": "Utility",
     "windows": { "nsis": { "installMode": "currentUser" } },
-    "macOS": { "minimumSystemVersion": "15.0" }
+    "macOS": { "minimumSystemVersion": "15.0", "signingIdentity": "-" }
   }
 }

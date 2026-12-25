@@ -61,8 +61,14 @@ Darwin)
   app=~/Applications/"PhClean Test Window.app"
   note "Signature: $(codesign -dv "$app" 2>&1 | grep -i signature || echo none)"
   note "Would Gatekeeper accept a download of it: $(spctl -a -t exec "$app" 2>&1 | sed 's/.*: //' | head -1)"
+  note "The signature fits the app: $(codesign --verify --deep --strict "$app" 2>&1 && echo yes)"
   echo >>"$out"
-  start "DMG, copied to Applications" "$app/Contents/MacOS/phclean-poc-window"
+  # "open" starts it the way a double click does.
+  start "DMG, copied to Applications" open -n -W --stdout "$PWD/app.log" --stderr "$PWD/app.log" --env "PHCLEAN_POC_RESULT=$PHCLEAN_POC_RESULT" "$app"
+  if [ $failed = 1 ]; then
+    { echo '```text'; pgrep -fl phclean-poc-window; tail -20 app.log; ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5
+      log show --last 3m --style compact --predicate 'process == "phclean-poc-window"' 2>/dev/null | grep -iv "debug" | tail -30; echo '```'; } >>"$out"
+  fi
   ;;
 *)
   printf '# Windows %s, %s\n\n' "$(cmd //c ver | tr -d '\r\n')" "$PROCESSOR_ARCHITECTURE" >>"$out"

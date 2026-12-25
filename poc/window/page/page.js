@@ -27,8 +27,9 @@ function draw(zoom) {
 
 const middle = list => list.toSorted((a, b) => a - b)[list.length >> 1]
 const draws = [], gaps = []
-let last
+let last, stalled = setTimeout(measureWithoutPictures, 5000)
 function frame(now) {
+  clearTimeout(stalled)
   if (last) gaps.push(now - last)
   last = now
   const start = performance.now()
@@ -36,6 +37,17 @@ function frame(now) {
   draws.push(performance.now() - start)
   if (draws.length < 120) requestAnimationFrame(frame)
   else finish()
+}
+
+// The system asks for no pictures while the window is hidden, for example behind another one.
+function measureWithoutPictures() {
+  cancelAnimationFrame(waiting)
+  while (draws.length < 120) {
+    const start = performance.now()
+    draw(1 + draws.length / 120)
+    draws.push(performance.now() - start)
+  }
+  finish()
 }
 
 async function finish() {
@@ -46,10 +58,10 @@ async function finish() {
   await fetch('https://example.com/').catch(() => {})
   await new Promise(done => setTimeout(done, 200))
   const m = {
-    layout_ms, blocked, frames: gaps.length, engine: navigator.userAgent,
+    layout_ms, blocked, frames: gaps.length, engine: `${navigator.userAgent} (page ${document.visibilityState})`,
     draw_ms: middle(draws), slowest_draw_ms: Math.max(...draws),
-    frame_ms: middle(gaps), slowest_frame_ms: Math.max(...gaps),
+    frame_ms: middle(gaps) ?? 0, slowest_frame_ms: Math.max(0, ...gaps),
   }
   document.getElementById('result').textContent = await window.__TAURI__.core.invoke('report', { m })
 }
-requestAnimationFrame(frame)
+const waiting = requestAnimationFrame(frame)
