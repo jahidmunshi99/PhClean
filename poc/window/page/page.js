@@ -1,0 +1,51 @@
+const canvas = document.getElementById('map'), ink = canvas.getContext('2d')
+const ratio = window.devicePixelRatio
+canvas.width = 1160 * ratio
+canvas.height = 560 * ratio
+
+// 2,000 made-up sizes, always the same: few large ones and many small ones.
+const areas = Array.from({ length: 2000 }, (_, i) => ({ name: `Folder ${i}`, size: 1e9 / (i + 1) ** 0.8 }))
+let time = performance.now()
+const root = d3.treemap().size([1160, 560]).paddingInner(1)(d3.hierarchy({ children: areas }).sum(d => d.size))
+const layout_ms = performance.now() - time
+
+function draw(zoom) {
+  ink.setTransform(ratio * zoom, 0, 0, ratio * zoom, 0, 0)
+  ink.clearRect(0, 0, 1160, 560)
+  ink.font = '12px system-ui'
+  for (const [i, a] of root.leaves().entries()) {
+    const w = a.x1 - a.x0, h = a.y1 - a.y0
+    ink.fillStyle = i % 9 ? '#d9d9d6' : '#f2b01e'
+    ink.fillRect(a.x0, a.y0, w, h)
+    if (w > 60 && h > 18) {
+      ink.fillStyle = '#1c1c1c'
+      ink.fillText(a.data.name, a.x0 + 4, a.y0 + 14)
+    }
+  }
+  ink.getImageData(0, 0, 1, 1) // waits until the picture is really drawn
+}
+
+const middle = list => list.toSorted((a, b) => a - b)[list.length >> 1]
+const draws = [], gaps = []
+let last
+function frame(now) {
+  if (last) gaps.push(now - last)
+  last = now
+  const start = performance.now()
+  draw(1 + draws.length / 120)
+  draws.push(performance.now() - start)
+  if (draws.length < 120) requestAnimationFrame(frame)
+  else finish()
+}
+
+async function finish() {
+  draw(1)
+  const blocked = await fetch('https://example.com/').then(() => false, () => true)
+  const m = {
+    layout_ms, blocked, frames: gaps.length, engine: navigator.userAgent,
+    draw_ms: middle(draws), slowest_draw_ms: Math.max(...draws),
+    frame_ms: middle(gaps), slowest_frame_ms: Math.max(...gaps),
+  }
+  document.getElementById('result').textContent = await window.__TAURI__.core.invoke('report', { m })
+}
+requestAnimationFrame(frame)

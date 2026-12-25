@@ -1,5 +1,5 @@
 # Build output
-/target/
+target/
 node_modules/
 /app/dist/
 /app/src-tauri/gen/
@@ -26,3 +26,8 @@ node_modules/
 Thumbs.db
 .idea/
 .vscode/
+
+# Phase 4 test window: copied from node_modules by the build
+poc/window/page/d3-hierarchy.min.js
+poc/window/gen/
+poc/**/results.md
