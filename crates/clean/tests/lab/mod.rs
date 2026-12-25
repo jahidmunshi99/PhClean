@@ -99,7 +99,7 @@ pub fn all(result: &RunResult) -> BTreeSet<u32> {
     result.items.iter().map(|i| i.position).collect()
 }
 
-/// Every regular file below a folder with its content.
+/// Every regular file below a folder with its content. PhClean's own open files count as empty, because Windows locks them.
 pub fn files(folder: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     let mut found = BTreeMap::new();
     let Ok(list) = std::fs::read_dir(folder) else { return found };
@@ -108,7 +108,8 @@ pub fn files(folder: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
         if e.file_type().unwrap().is_dir() {
             found.extend(files(&e.path()));
         } else {
-            found.insert(e.path(), std::fs::read(e.path()).unwrap());
+            let own = e.file_name().to_string_lossy().starts_with("phclean");
+            found.insert(e.path(), if own { Vec::new() } else { std::fs::read(e.path()).unwrap() });
         }
     }
     found

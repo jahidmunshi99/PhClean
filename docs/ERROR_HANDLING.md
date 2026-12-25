@@ -1,6 +1,6 @@
 # Error handling
 
-**Status:** plan, follows the approved [architecture](architecture/ARCHITECTURE.md#errors). Not implemented.
+**Status:** the engine uses these codes since Phase 5. The messages follow with the interface in Phase 6.
 
 **Three rules:** no failure is hidden, one bad file never stops the whole job, and when PhClean is not sure it leaves the file alone.
 
@@ -10,7 +10,7 @@ Every failure in the engine becomes one typed value:
 
 | Field | Content | Who sees it |
 |---|---|---|
-| Code | One of the 14 codes below | Reports, "Details" |
+| Code | One of the codes below | Reports, "Details" |
 | Message key | Text from the translation file | User |
 | Item | ID of the file, if there is one | Interface, which shows its name |
 | System code | Number from the operating system | Log |
@@ -34,6 +34,9 @@ Code that meets an error it does not know uses `INTERNAL` and stops the job. It 
 | Trash refuses | `TRASH_UNAVAILABLE` | Whole bundle, everything is put back | With fewer files |
 | Damaged data, failed hash | `IO` | Item | Once, automatically, for reading only |
 | Invalid path | `INVALID_PATH` | Item | No |
+| The place is taken when a file goes back | `EXISTS` | Item | In another folder |
+| Volume without a safe move, or another volume | `NO_SAFE_MOVE`, `OTHER_VOLUME` | Item | No |
+| Another program swapped a file during its move | `SWAPPED`: it is back at its place. `SWAPPED_KEPT`: it is safe in PhClean's folder | Job stops | After a new scan |
 | Interrupted cleaning, crash | `INTERRUPTED` | Recovery at the next start | |
 | Fault in PhClean | `INTERNAL` | Job | No |
 

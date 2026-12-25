@@ -16,12 +16,11 @@ All tools are free. Exact versions are pinned with the first package.
 
 ## Planned commands
 
-They do not work yet:
+The [commands for the engine](REPOSITORY.md#commands-for-the-engine) work since Phase 5. These come with the interface:
 
 ```text
 npm ci                  install libraries from the lock file
 npm run tauri dev       start the app for development
-cargo test --workspace  engine tests
 npm test                interface tests
 npm run tauri build     packages for this system
 ```

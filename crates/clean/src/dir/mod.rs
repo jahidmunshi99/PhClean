@@ -248,13 +248,18 @@ mod tests {
         let gate = AtomicUsize::new(0);
         let meet = |number: usize| {
             gate.fetch_add(1, SeqCst);
-            let mut turns = 0;
+            let (mut turns, started) = (0u64, std::time::Instant::now());
             while gate.load(SeqCst) < number * 2 {
                 turns += 1;
-                if turns > 20_000 { std::thread::yield_now() } else { std::hint::spin_loop() }
+                if turns > 20_000 {
+                    std::thread::yield_now()
+                } else {
+                    std::hint::spin_loop()
+                }
+                assert!(turns % 100_000 != 0 || started.elapsed().as_secs() < 60, "the other thread has failed");
             }
         };
-        let (mut right, mut swapped, mut refused) = (0, 0, 0);
+        let (mut right, mut swapped, mut refused, mut taken) = (0, 0, 0, 0);
         std::thread::scope(|s| {
             s.spawn(|| {
                 for n in 0..rounds {
@@ -281,6 +286,11 @@ mod tests {
                 found.sort();
                 assert_eq!(found, [b"planned".to_vec(), b"precious".to_vec()], "{result:?}");
                 match result {
+                    // On Windows, the other program can have opened the file before, and then it moves it out of the new folder again.
+                    Ok(()) if cfg!(windows) && !arrived.exists() => {
+                        assert_eq!(fs::read(&old).unwrap(), b"planned");
+                        taken += 1;
+                    }
                     Ok(()) => {
                         assert_eq!(fs::read(&arrived).unwrap(), b"planned");
                         right += 1;
@@ -293,6 +303,6 @@ mod tests {
                 }
             }
         });
-        println!("{rounds} rounds: {right} moved, {swapped} swapped and noticed, {refused} refused before the move");
+        println!("{rounds} rounds: {right} moved, {swapped} swapped and noticed, {refused} refused before the move, {taken} moved on by the other");
     }
 }

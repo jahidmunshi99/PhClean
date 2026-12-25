@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md). Details added in Phase 5 are proposed in [decision 0013](../decisions/0013-details-from-the-engine.md).
 
 **Files are first moved into a private folder on the same volume, checked there, and only then sent to the Trash or deleted.** That middle step closes the gap in which a file could be swapped after the last check.
 
@@ -74,7 +74,7 @@ The staging folder is also the quarantine. Files stay there only if the Trash is
 
 ## Journal and recovery
 
-The full list of planned items is saved before the first file moves. Results are saved in batches, at least every second. **Before each batch is saved, the changed folders are written to disk**, so the journal never knows more than the disk. A saved plan survives a crash or power failure because the database [syncs each commit](https://www2.sqlite.org/wal.html) in the chosen mode.
+The full list of planned items is saved before the first file moves. Results are saved in batches, at least every second. **Before each batch is saved, the changed folders are written to disk**, so the journal never knows more than the disk. New places come before old ones, so a file may be in two places after a power cut, but never in none. A saved plan survives a crash or power failure because the database [syncs each commit](https://www2.sqlite.org/wal.html) in the chosen mode.
 
 At start, PhClean looks for an unfinished run and checks each item on disk. The number of the device is not compared, because it can change at a restart. File number, size and time decide. On FAT32 and exFAT only name, size and time do, because the file number changes with a move.
 
@@ -85,6 +85,8 @@ At start, PhClean looks for an unfinished run and checks each item on disk. The 
 | In the Trash | Finished | Mark "cleaned" |
 | Nowhere, method was permanent | Deleted | Mark "cleaned" |
 | Nowhere, method was Trash | Unknown | Mark "unknown", tell the user |
+| Under both names, the same file | The power went in the middle of a move | Keep the old name, remove the other, mark "not cleaned" |
+| A different file in the staging folder | Swapped or changed by another program | Keep it under a name that starts with "Kept", tell the user |
 
 No cleaning can start until this is resolved.
 
