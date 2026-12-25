@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Details added in Phase 5 are proposed in [decision 0013](../decisions/0013-details-from-the-engine.md).
+> The list of commands is the one of Phase 6, proposed in [decision 0014](../decisions/0014-details-from-the-interface.md). Details added in Phase 5 are in [decision 0013](../decisions/0013-details-from-the-engine.md).
 
 ## Main types
 
@@ -118,20 +118,22 @@ The interface can call only these. All answers are typed, and long lists come in
 
 | Command | Purpose | Changes files |
 |---|---|---|
-| `get_overview` | Volumes, last scan, history, missing access | No |
-| `start_scan`, `pause_job`, `resume_job`, `cancel_job` | Scan control | No |
-| `get_candidates`, `get_duplicates`, `get_folder`, `get_largest` | Results in pages | No |
+| `get_overview` | Drives, last scan, last cleaning, interruption | No |
+| `get_places`, `choose_folder` | Places to scan. The system's dialog asks for a folder, the answer is a number | No |
+| `start_scan`, `get_job`, `pause_job`, `resume_job`, `cancel_job` | Scan control and progress | No |
+| `get_candidates`, `get_files`, `get_duplicates`, `get_copies`, `get_storage`, `get_folder`, `get_largest` | Results in pages | No |
 | `get_preview` | Small copy of an item's content | No |
 | `show_in_folder` | Opens the system's file manager | No |
 | `create_plan`, `get_plan` | Preview of a cleaning | No |
 | `execute_plan` | Runs a confirmed plan once | **Yes** |
-| `list_trash`, `get_trash_summary` | Trash screen | No |
-| `restore_items` | Put back from History or Trash | **Yes** |
+| `get_trash` | Content of the Trash | No |
+| `restore_items`, `restore_from_trash` | Put back from History or Trash | **Yes** |
 | `delete_from_trash` | Permanent, with system dialog | **Yes** |
-| `resolve_recovery` | Decide about an unfinished run | **Yes** |
-| `get_history`, `clear_history` | History | Only PhClean's own records |
-| `get_settings`, `set_settings`, `set_exclusions` | Settings | Only PhClean's own records |
-| `choose_folder` | System folder dialog, returns an ID | No |
-| `export_report` | Writes a new file where the user chose | New file only |
+| `resolve_recovery`, `trash_leftovers` | Decide about an unfinished run, or about files whose record is lost | **Yes** |
+| `get_history`, `get_run`, `get_run_files`, `clear_history` | History | Only PhClean's own records |
+| `get_settings`, `set_setting`, `get_exclusions`, `add_exclusion`, `remove_exclusion` | Settings | Only PhClean's own records |
+| `get_access`, `get_stored`, `forget_scan` | What PhClean may see, and what it keeps | Only PhClean's own records |
+| `save_report` | Writes a new file where the user chose | New file only |
+| `close_app` | Closes the window after a cleaning was stopped | No |
 
 `create_plan` takes the scan ID, item IDs and method. It never takes a path. If `set_settings` receives a value that would weaken safety, it returns an error (SET-03).

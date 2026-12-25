@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md). Details added in Phase 5 are proposed in [decision 0013](../decisions/0013-details-from-the-engine.md).
+> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md). Details added in Phase 5 are in [decision 0013](../decisions/0013-details-from-the-engine.md).
 
 A scan reads metadata, never changes anything, and never follows a link. **A file becomes a cleaning candidate only when a named rule explains why.**
 

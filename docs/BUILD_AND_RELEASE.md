@@ -1,6 +1,6 @@
 # Build and release
 
-**Status:** plan. There is no app to build yet. Phase 4 [built, installed and started](project/test-reports/2026-12-25-proof-of-concept.md#p4-12) packages of a small test window. Phase 9 completes this page.
+**Status:** plan for releases. A practice version is built for each change, see [Try it](phase-6/TRY_IT.md). Phase 4 [built, installed and started](project/test-reports/2026-12-25-proof-of-concept.md#p4-12) packages of a small test window. Phase 9 completes this page.
 
 ## Tools
 
@@ -14,15 +14,15 @@ All tools are free. Exact versions are pinned with the first package.
 | macOS | Xcode command line tools | |
 | Linux | WebKitGTK 4.1 and GTK 3 development packages | |
 
-## Planned commands
+## Commands
 
-The [commands for the engine](REPOSITORY.md#commands-for-the-engine) work since Phase 5. These come with the interface:
+The [commands for the engine](REPOSITORY.md#commands-for-the-engine) work since Phase 5. These work in the folder `app` since Phase 6:
 
 ```text
 npm ci                  install libraries from the lock file
-npm run tauri dev       start the app for development
-npm test                interface tests
-npm run tauri build     packages for this system
+npx tauri dev           start the app for development
+npm run unit            tests of the interface
+npx tauri build         packages for this system
 ```
 
 ## Packages

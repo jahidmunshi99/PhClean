@@ -7,8 +7,9 @@
 | 2026-12-25 | 3 | Documents, planned libraries, licenses, known weaknesses | [Phase 3 report](../../phase-3/PHASE_3_REPORT.md#what-was-checked) |
 | 2026-12-25 | 4 | Proof of concept: safe moves, Trash, recovery, speed, window, packages | [Report](2026-12-25-proof-of-concept.md) |
 | 2026-12-25 | 5 | Engine: sudden ends, power cuts, swapped files, Trash, volumes, speed | [Report](2026-12-25-engine.md) |
+| 2026-12-25 | 6 | Interface: all pages, keyboard, accessibility, real window on seven computers | [Report](2026-12-25-interface.md) |
 
-**No test of the app exists, because there is no app.**
+The app was tested only as a practice version with made-up files.
 
 ## Form for a report
 

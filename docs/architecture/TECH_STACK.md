@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+> Corrected on 2026-12-25 after Phase 4, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md). Tailwind CSS, Zustand, React Aria and WebdriverIO are left out since Phase 6, proposed in [decision 0014](../decisions/0014-details-from-the-interface.md).
 
 **Tauri 2, a Rust engine, and a React interface in TypeScript.** The owner accepted this direction with the Phase 0 report. The comparison with Electron, Qt, Avalonia and Slint is in [section E of that report](../phase-0/PHASE_0_REPORT.md#e-technology-stack).
 
@@ -33,9 +33,6 @@ Versions are the current stable releases on 2026-12-25. Exact versions are in [T
 | Interface library | React | 19.3 | MIT |
 | Language | TypeScript, strict mode | 7.1 | Apache-2.0 |
 | Build | Vite | 8.4 | MIT |
-| Accessible controls | React Aria Components | 1.23 | Apache-2.0 |
-| Styles | Tailwind CSS | 4.3 | MIT |
-| State | Zustand | 5.1 | MIT |
 | Long lists | TanStack Virtual | 3.15 | MIT |
 | Treemap layout | d3-hierarchy | 3.1 | ISC |
 | Translations | i18next | 27.2 | MIT |
@@ -47,7 +44,7 @@ Versions are the current stable releases on 2026-12-25. Exact versions are in [T
 |---|---|
 | Rust tests | Built-in tests, `proptest` for generated cases, `tempfile` for isolated folders, `cargo-fuzz` for paths and rules |
 | Interface tests | Vitest, Playwright with axe-core for accessibility |
-| Whole-app tests | [WebdriverIO's Tauri service](https://v2.tauri.app/develop/tests/webdriver/), which covers all three systems without a paid key |
+| Whole-app tests | Own program that walks through the real window on each system |
 | Quality | rustfmt, Clippy, Oxlint with type-aware rules. ESLint was planned, but its TypeScript support does not work with TypeScript 7. See [decision 0011](../decisions/0011-oxlint-instead-of-eslint.md) |
 | Licenses and known weaknesses | `cargo-deny`, `cargo-audit`, `npm audit` |
 | Automatic checks | GitHub Actions, free for public repositories |

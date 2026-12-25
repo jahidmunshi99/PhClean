@@ -15,6 +15,10 @@
 | `crates/core` | Scan, rules, duplicates, sizes, reports |
 | `crates/clean` | **The only package that moves or removes files** |
 | `crates/testkit` | Makes made-up files in marked folders. Only for tests |
+| `app/service` | The commands between interface and engine, and the practice computer |
+| `app/src-tauri` | The window. Allows these commands and nothing else |
+| `app/src` | The interface. All words are in `app/src/text` |
+| `app/e2e` | Tests of the interface in a browser, with the real engine behind it |
 | `rules/` | Cleaning rules as data, one folder for each system |
 | `tools/test/` | Tests with power cuts and small test volumes. Only for throwaway computers |
 | `deny.toml` | Allowed licenses and sources for Rust packages, checked by `cargo-deny` |
@@ -25,7 +29,6 @@
 
 | Path | Purpose | From phase |
 |---|---|---|
-| `app/src`, `app/src-tauri` | Interface, and the window with its commands | 6 |
 | `packaging/` | Installer settings and icons | 9 |
 
 ## Commands for the engine
@@ -36,7 +39,16 @@ cargo clippy --workspace --all-targets  checks for mistakes and forbidden calls
 cargo fmt --all                         the common text form
 ```
 
-The first two run for every change on seven computers. Tests with the real Trash, small volumes and power cuts run only on GitHub's throwaway computers.
+For the interface, first `npm ci` in the folder `app`:
+
+```text
+npx tauri dev                                         start the practice version
+npm run lint && npm run build && npm run unit         checks, build, unit tests
+cargo build --profile checked -p phclean-service --example bridge
+npm run e2e                                           all pages in a browser, needs the line above
+```
+
+The first two commands for the engine run for every change on seven computers. Tests with the real Trash, small volumes and power cuts run only on GitHub's throwaway computers.
 
 ## Branches and releases
 

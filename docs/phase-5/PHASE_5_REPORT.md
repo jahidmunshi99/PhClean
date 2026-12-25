@@ -1,6 +1,6 @@
 # Phase 5 report: the engine
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25 · **Date:** 2026-12-25
 
 The engine is written and works on Windows, macOS and Linux, tested only with made-up files. It scans, finds junk and exact duplicates, cleans through the Trash, puts files back, and recovers after a crash or a power cut. **In all tests, no file was lost and no wrong file was taken.** It has no window yet: that is Phase 6.
 
