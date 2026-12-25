@@ -33,9 +33,13 @@ fn main() -> Result<ExitCode, Any> {
     println!("| Result | Check | Observed |\n|---|---|---|");
     println!("| | Made-up files | {made} in {folders} folders, made in {:.0} s |", started.elapsed().as_secs_f32());
     let run = || -> (f64, Scan) {
+        watch("start");
         let started = Instant::now();
         let s = scan(std::slice::from_ref(&root), &Exclusions::default(), &Control::default());
-        (started.elapsed().as_secs_f64(), s)
+        let t = started.elapsed().as_secs_f64();
+        println!("scan {t:.1} s");
+        watch("stop");
+        (t, s)
     };
     let limit = 60.0 * files as f64 / 1e6;
     // Files that were just made are still in the cache. A command that empties it exists only on Linux and macOS.
@@ -44,6 +48,13 @@ fn main() -> Result<ExitCode, Any> {
     if clear_cache() {
         let mut cold: Vec<f64> = (0..3).map(|_| if clear_cache() { run().0 } else { f64::MAX }).collect();
         report(middle(&mut cold) < limit, "Scan with an empty cache", format!("{cold:.1?} s"));
+    }
+    if cfg!(windows) && clear_cache() {
+        watch("start");
+        let started = Instant::now();
+        let _ = Command::new("robocopy").arg(&root).args(["C:\\nothing", "/L", "/E", "/NFL", "/NDL", "/NJH", "/MT:8", "/BYTES"]).status();
+        println!("control robocopy {:.1} s", started.elapsed().as_secs_f64());
+        watch("stop");
     }
     let mut warm: Vec<f64> = (0..3).map(|_| run().0).collect();
     report(middle(&mut warm) < limit, "Scan with a warm cache", format!("{warm:.1?} s"));
@@ -91,6 +102,12 @@ fn main() -> Result<ExitCode, Any> {
     let more = memory().saturating_sub(before) as f64 / 1e6;
     report(found.groups.len() == 1 && more < 100.0, "Two equal files of 1 GB", format!("{:.0} MB/s, {more:.0} MB more memory", 2.0 * 1048.6 / seconds));
     Ok(if good { ExitCode::SUCCESS } else { ExitCode::FAILURE })
+}
+
+fn watch(step: &str) {
+    if cfg!(windows) {
+        let _ = Command::new("pwsh").args(["-NoProfile", "-File", "tools/test/watch.ps1", step]).status();
+    }
 }
 
 fn middle(times: &mut [f64]) -> f64 {
@@ -174,7 +191,10 @@ fn clear_cache() -> bool {
     } else if cfg!(target_os = "macos") {
         &["sudo", "-n", "purge"]
     } else {
-        return false;
+        let Ok(disk) = std::env::var("PHCLEAN_SPEED_DISK") else { return false };
+        // Taking a disk away and giving it back empties everything the system remembers about it.
+        let again = format!("Dismount-DiskImage '{disk}' | Out-Null; Mount-DiskImage '{disk}' | Out-Null; while (!(Test-Path V:\\)) {{ Start-Sleep -m 200 }}");
+        return Command::new("pwsh").args(["-NoProfile", "-c", &again]).status().is_ok_and(|s| s.success());
     };
     let _ = Command::new("sync").status();
     Command::new(command[0]).args(&command[1..]).output().is_ok_and(|o| o.status.success())
