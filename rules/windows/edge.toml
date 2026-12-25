@@ -1,0 +1,29 @@
+[rule]
+id = "win.edge.cache"
+name = "Microsoft Edge cache"
+category = "browser-cache"
+class = "REVIEW"
+reason = "Copies of web pages, pictures and scripts. Microsoft Edge loads them again when needed."
+effect = "Pages may open more slowly the first time."
+source = "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+
+[[location]]
+base = "LocalAppData"
+path = "Microsoft/Edge/User Data/{profile}/Cache"
+profile = ["Default", "Profile *"]
+requires = ["Preferences"]
+
+[[location]]
+base = "LocalAppData"
+path = "Microsoft/Edge/User Data/{profile}/Code Cache"
+profile = ["Default", "Profile *"]
+requires = ["Preferences"]
+
+[[location]]
+base = "LocalAppData"
+path = "Microsoft/Edge/User Data/{profile}/GPUCache"
+profile = ["Default", "Profile *"]
+requires = ["Preferences"]
+
+[conditions]
+not_running = ["msedge.exe"]

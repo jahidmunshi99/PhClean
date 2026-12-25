@@ -9,5 +9,17 @@ publish.workspace = true
 repository.workspace = true
 
 
+[dependencies]
+blake3.workspace = true
+phclean-platform.workspace = true
+phclean-safety.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+phclean-testkit.workspace = true
+proptest.workspace = true
+
 [lints]
 workspace = true

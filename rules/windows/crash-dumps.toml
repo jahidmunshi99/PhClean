@@ -1,0 +1,16 @@
+[rule]
+id = "win.crash-dumps"
+name = "Crash dumps"
+category = "crash-reports"
+class = "REVIEW"
+reason = "Copies of a program's memory from the moment it crashed. They only help to find the cause."
+effect = "You can no longer send them to the maker of the program."
+source = "https://learn.microsoft.com/windows/win32/wer/collecting-user-mode-dumps"
+
+[[location]]
+base = "LocalAppData"
+path = "CrashDumps"
+files = ["*.dmp"]
+
+[conditions]
+min_age_hours = 24

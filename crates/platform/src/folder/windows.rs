@@ -277,12 +277,14 @@ impl Folder {
         let mut buffer = vec![0u64; 16 * 1024]; // 128 KiB, aligned
         let size = (buffer.len() * 8) as u32;
         let volume = self.identity()?.volume;
+        let mut class = T::RESTART;
         loop {
-            match unsafe { GetFileInformationByHandleEx(self.handle(), T::CLASS, buffer.as_mut_ptr().cast(), size) } {
+            match unsafe { GetFileInformationByHandleEx(self.handle(), class, buffer.as_mut_ptr().cast(), size) } {
                 Ok(()) => {}
                 Err(e) if e.code() == ERROR_NO_MORE_FILES.to_hresult() => return Ok(()),
                 Err(e) => return Err(from_core(e)),
             }
+            class = T::CLASS;
             let mut at = buffer.as_ptr() as *const u8;
             loop {
                 let (d, name) = unsafe {
@@ -332,12 +334,15 @@ struct Details {
 /// One entry of a folder list, in the two forms that Windows offers.
 trait Listed {
     const CLASS: FILE_INFO_BY_HANDLE_CLASS;
+    /// The same, from the beginning. A handle remembers how far it was read.
+    const RESTART: FILE_INFO_BY_HANDLE_CLASS;
     const NAME: usize;
     fn details(&self) -> Details;
 }
 
 impl Listed for FILE_ID_EXTD_DIR_INFO {
     const CLASS: FILE_INFO_BY_HANDLE_CLASS = FileIdExtdDirectoryInfo;
+    const RESTART: FILE_INFO_BY_HANDLE_CLASS = FileIdExtdDirectoryRestartInfo;
     const NAME: usize = offset_of!(FILE_ID_EXTD_DIR_INFO, FileName);
     fn details(&self) -> Details {
         Details {
@@ -356,6 +361,7 @@ impl Listed for FILE_ID_EXTD_DIR_INFO {
 
 impl Listed for FILE_ID_BOTH_DIR_INFO {
     const CLASS: FILE_INFO_BY_HANDLE_CLASS = FileIdBothDirectoryInfo;
+    const RESTART: FILE_INFO_BY_HANDLE_CLASS = FileIdBothDirectoryRestartInfo;
     const NAME: usize = offset_of!(FILE_ID_BOTH_DIR_INFO, FileName);
     fn details(&self) -> Details {
         Details {

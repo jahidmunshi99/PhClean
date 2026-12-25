@@ -1,0 +1,20 @@
+[rule]
+id = "linux.temp"
+name = "Temporary files"
+category = "temporary"
+class = "REVIEW"
+reason = "Files that programs needed for a short time. Nothing used them for 10 days, or 30 days in /var/tmp."
+effect = "A program that still needs one of them may have to repeat a step."
+source = "https://systemd.io/TEMPORARY_DIRECTORIES/"
+
+[[location]]
+base = "Temp"
+path = ""
+
+[[location]]
+base = "VarTmp"
+path = ""
+min_age_hours = 720
+
+[conditions]
+min_age_hours = 240

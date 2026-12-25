@@ -1,0 +1,15 @@
+[rule]
+id = "win.temp"
+name = "Temporary files"
+category = "temporary"
+class = "REVIEW"
+reason = "Files that programs needed for a short time. Nothing used them for 7 days."
+effect = "A program that still needs one of them may have to repeat a step."
+source = "https://www.microsoft.com/en-us/windows/learning-center/how-to-delete-temporary-files"
+
+[[location]]
+base = "Temp"
+path = ""
+
+[conditions]
+min_age_hours = 168

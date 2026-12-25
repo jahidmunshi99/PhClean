@@ -1,0 +1,16 @@
+[rule]
+id = "mac.crash-reports"
+name = "Crash reports"
+category = "crash-reports"
+class = "REVIEW"
+reason = "Reports about programs that crashed. They only help to find the cause."
+effect = "You can no longer send them to the maker of the program."
+source = "https://keith.github.io/xcode-man-pages/ReportCrash.8.html"
+
+[[location]]
+base = "Logs"
+path = "DiagnosticReports"
+files = ["*.ips", "*.crash", "*.diag"]
+
+[conditions]
+min_age_hours = 24

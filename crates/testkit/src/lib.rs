@@ -24,8 +24,10 @@ impl Area {
     pub fn new(base: Option<&Path>) -> Result<Area> {
         let base = base.map(Path::to_path_buf).unwrap_or_else(std::env::temp_dir);
         let base = plain(fs::canonicalize(base)?);
+        static COUNT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let count = COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed); // some clocks are too slow for parallel tests
         let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let root = base.join(format!("{PREFIX}{}-{nanos:x}", std::process::id()));
+        let root = base.join(format!("{PREFIX}{}-{nanos:x}-{count}", std::process::id()));
         fs::create_dir(&root)?; // fails if it exists
         fs::write(root.join(MARKER), "Made-up files of a PhClean test. Safe to delete.\n")?;
         Ok(Area { root, keep: false })

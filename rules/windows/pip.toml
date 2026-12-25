@@ -1,0 +1,21 @@
+# Only the download folders. "wheels" can hold packages that were built on this computer, so it stays.
+[rule]
+id = "win.pip.cache"
+name = "pip downloads"
+category = "developer-cache"
+class = "REVIEW"
+default = false
+reason = "Downloaded Python packages. pip fetches them again when needed."
+effect = "The next install downloads more and needs the internet."
+source = "https://pip.pypa.io/en/latest/topics/caching/"
+
+[[location]]
+base = "LocalAppData"
+path = "pip/Cache/http"
+
+[[location]]
+base = "LocalAppData"
+path = "pip/Cache/http-v2"
+
+[conditions]
+min_age_hours = 1

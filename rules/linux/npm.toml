@@ -1,0 +1,16 @@
+[rule]
+id = "linux.npm.cache"
+name = "npm downloads"
+category = "developer-cache"
+class = "REVIEW"
+default = false
+reason = "Downloaded packages. npm fetches missing data again by itself."
+effect = "The next install downloads more and needs the internet."
+source = "https://docs.npmjs.com/cli/v11/commands/npm-cache"
+
+[[location]]
+base = "Home"
+path = ".npm/_cacache"
+
+[conditions]
+not_running = ["node"]
