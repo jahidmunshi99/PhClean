@@ -57,4 +57,4 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 
 ## Security findings
 
-None. There is no code to test yet. Findings will be listed here with an ID, a severity, evidence and a fix.
+See [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md).

@@ -17,3 +17,4 @@ The owner's product decisions D-1 to D-8 are in the [phase tracker](../project/P
 | [0009: No administrator rights in 1.0](0009-no-administrator-rights.md) | APPROVED |
 | [0010: Threads and bounded queues in the engine](0010-threads-not-async.md) | APPROVED |
 | [0011: Oxlint instead of ESLint](0011-oxlint-instead-of-eslint.md) | APPROVED |
+| [0012: Corrections from the proof of concept](0012-corrections-from-the-proof-of-concept.md) | PROPOSED |

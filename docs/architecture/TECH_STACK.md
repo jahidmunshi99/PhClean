@@ -2,6 +2,8 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
+> Phase 4 proposes corrections to this document, see [decision 0012](../decisions/0012-corrections-from-the-proof-of-concept.md).
+
 **Tauri 2, a Rust engine, and a React interface in TypeScript.** The owner accepted this direction with the Phase 0 report. The comparison with Electron, Qt, Avalonia and Slint is in [section E of that report](../phase-0/PHASE_0_REPORT.md#e-technology-stack).
 
 Versions are the current stable releases on 2026-12-25. Exact versions are in [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md). Lock files follow with the first package in Phase 4.
