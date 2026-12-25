@@ -67,7 +67,7 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | SAF-12 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | SAF-13 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md), [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
 | SAF-14 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
-| NFR-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [speed](../../crates/core/examples/speed.rs) | READY FOR REVIEW |
+| NFR-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [speed](../../crates/core/examples/speed.rs), on local SSDs | READY FOR REVIEW |
 | NFR-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [speed](../../crates/core/examples/speed.rs) | READY FOR REVIEW |
 | NFR-03 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | P4-07, P4-08 | PROPOSED |
 | NFR-04 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [speed](../../crates/core/examples/speed.rs) | READY FOR REVIEW |

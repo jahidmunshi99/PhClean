@@ -38,7 +38,7 @@ fn main() -> Result<ExitCode, Any> {
         (started.elapsed().as_secs_f64(), s)
     };
     let limit = 60.0 * files as f64 / 1e6;
-    // Files that were just made are still in the cache. A command that empties it exists only on Linux and macOS.
+    // Files that were just made are still in the cache. Windows needs a test disk of its own to empty it.
     let (first, _) = run();
     report(first < limit, "First scan", format!("{first:.1} s"));
     if clear_cache() {
@@ -174,7 +174,11 @@ fn clear_cache() -> bool {
     } else if cfg!(target_os = "macos") {
         &["sudo", "-n", "purge"]
     } else {
-        return false;
+        // Windows forgets what it knows about a disk when the disk is taken away. `tools/test/speed-windows.ps1` makes one for this.
+        let Ok(disk) = std::env::var("PHCLEAN_SPEED_DISK") else { return false };
+        let again = "Dismount-DiskImage $env:PHCLEAN_SPEED_DISK | Out-Null; Mount-DiskImage $env:PHCLEAN_SPEED_DISK | Out-Null; \
+                     while (!(Test-Path $env:TEMP)) { Start-Sleep -Milliseconds 200 }";
+        return !disk.is_empty() && Command::new("pwsh").args(["-NoProfile", "-Command", again]).status().is_ok_and(|s| s.success());
     };
     let _ = Command::new("sync").status();
     Command::new(command[0]).args(&command[1..]).output().is_ok_and(|o| o.status.success())

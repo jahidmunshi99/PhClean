@@ -77,4 +77,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: cargo run --release --locked -p phclean-core --example speed -- 1000000 | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: runner.os != 'Windows'
+        run: cargo run --release --locked -p phclean-core --example speed -- 1000000 | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: tools/test/speed-windows.ps1

@@ -37,9 +37,14 @@ Phase 4 scanned 1 million made-up files with a test program, on virtual computer
 
 Phase 5 measured the engine in the same way ([details](project/test-reports/2026-12-25-engine.md#speed)):
 
-SPEED_PLACE
+| System | First scan | Empty cache | Warm cache | Highest memory |
+|---|---|---|---|---|
+| Ubuntu 24.04 | 2 to 7 s | 3 to 17 s | 0.7 to 1.7 s | 154 MB |
+| macOS 26 | 35 and 39 s | 21 to 35 s | 18 to 27 s | 159 MB |
+| Windows Server 2025, local SSD | 4 s | 15 s | 1.6 to 1.7 s | 190 MB |
+| Windows 11 on ARM, local SSD | 6 s | 17 to 18 s | 3.3 to 3.9 s | 184 MB |
 
-SPEED_VERDICT
+Memory, canceling and hashing meet their targets everywhere. NFR-01, the time, is met on local SSDs. On the slow network disk of the Windows computers, first scans took up to 110 seconds. Users with a slow disk will therefore wait longer, and the screen has to show progress. Hard disks are measured in Phase 7.
 
 ## How speed is measured
 

@@ -39,5 +39,6 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 | Check WebdriverIO's known weaknesses again ([SF-02](SECURITY_FINDINGS.md)) | Phase 6 |
 | Protect `main` on GitHub. Only the owner can switch it on | Phase 6 |
 | Switch on private vulnerability reporting. Only the owner can | Phase 6 |
+| Measure a scan on a real hard disk. A slow network disk needed up to 110 seconds for 1 million files | Phase 7 |
 | Test each cleaning rule with the real app, then decide which become SAFE | Phase 7 |
 | Cover the last branches of the safety package | Phase 8 |

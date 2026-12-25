@@ -24,7 +24,7 @@ Seven computers at GitHub run all tests for every change. The [test report](../p
 | Power cut at every step on Linux, 144 times | Nothing lost |
 | Another program swaps a file during its move, 100,000 times on each computer | No wrong file taken |
 | Real Trash of each system, and ten kinds of volumes | Cleaned and put back, or left alone |
-| 1 million files | SPEED_SHORT |
+| 1 million files | 2 to 17 seconds on Linux, 21 to 39 on macOS, 4 to 18 on Windows, with a target of 60. **On a slow network disk Windows needed up to 110.** At most 191 MB of memory |
 
 The condition for leaving this phase is met: **every safety requirement has a passing test on the three systems, and only one package can remove files.** The [matrix](../project/TRACEABILITY.md) links 49 requirements to their tests.
 
@@ -39,6 +39,7 @@ The condition for leaving this phase is met: **every safety requirement has a pa
 
 - **Rules with real apps.** The files are made up, so nobody has seen yet if Chrome or npm really lose nothing. That needs real computers, in Phase 7. Until then every rule stays "Check first", and nothing can be deleted for good.
 - **A Mac with macOS 27.3**, USB drives, hard disks, real cloud services and Safari are untested.
+- **Slow disks.** Hard disks and network disks can take longer than the target of 60 seconds. Hard disks are measured in Phase 7.
 - The tests of the safety package reach 91 percent of its lines. The goal, every branch, is not reached and moves to Phase 8.
 
 ## Risks that remain

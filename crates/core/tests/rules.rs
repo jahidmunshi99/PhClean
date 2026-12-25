@@ -254,7 +254,8 @@ fn looking_changes_nothing() {
     fn all(folder: &std::path::Path, found: &mut Vec<(PathBuf, Vec<u8>, std::time::SystemTime, bool)>) {
         for e in std::fs::read_dir(folder).unwrap() {
             let e = e.unwrap();
-            let m = e.metadata().unwrap();
+            // Asks the item itself. The listing of a folder on Windows can hold older times.
+            let m = std::fs::metadata(e.path()).unwrap();
             found.push((e.path(), if m.is_file() { std::fs::read(e.path()).unwrap() } else { vec![] }, m.modified().unwrap(), m.permissions().readonly()));
             if m.is_dir() {
                 all(&e.path(), found);
