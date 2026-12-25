@@ -23,7 +23,7 @@ The [test report](../project/test-reports/2026-12-25-interface.md) has the detai
 |---|---|
 | Every page in light and dark, in a large and in the smallest window | No finding by the automatic accessibility check |
 | The main way, from scan to confirmation, with the keyboard only | Passed |
-| A test program walks through the real window | Passed on Linux. The other computers are still running |
+| A test program walks through the real window | Passed on Windows, Ubuntu 24.04 and 26.04, and macOS 15. **macOS 26 and 27 still wait for a free Mac at GitHub** |
 | Unknown commands and connections to the internet | Refused |
 
 ## Failed and fixed
@@ -35,6 +35,7 @@ The [test report](../project/test-reports/2026-12-25-interface.md) has the detai
 ## Remaining
 
 - **3 to 5 people must try the main tasks.** This is a condition for leaving this phase, and only people can do it. The practice version and the tasks are ready. The Phase 5 report planned this test after the first three screens. All screens were built first, because they share their parts, so a finding may now change more than one page.
+- The walk through the window on macOS 26 and 27, and installing the packages on a clean system.
 - Screen readers, large text and high contrast need a person. Planned for Phase 7.
 - Left out for now: check for updates, logs, the license list inside the app, and "Delete permanently". [Decision 0014](../decisions/0014-details-from-the-interface.md#left-out-for-now) says when each one follows.
 

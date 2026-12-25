@@ -25,7 +25,19 @@ cargo run --profile checked -p phclean --example walk --features tauri/custom-pr
 
 ## Results
 
-The runs on the seven computers are not finished yet. The numbers follow here.
+Commit `53b9e2e`, [run 51804066541](https://github.com/jahidmunshi99/PhClean/actions/runs/51804066541). Commands, unit tests and pages: all passed.
+
+| Computer at GitHub | Web view | Walk, 24 checks | Practice version |
+|---|---|---|---|
+| Windows Server 2025, x64 | WebView2 158 | Passed | Installer, 3.4 MB |
+| Windows 11, ARM | WebView2 159 | Passed | Installer, 2.9 MB |
+| Ubuntu 24.04 | WebKitGTK 2.52.6 | Passed | DEB, and AppImage with 80 MB |
+| Ubuntu 26.04 | WebKitGTK 2.52.6 | Passed | DEB, and AppImage with 84 MB |
+| macOS 15, Apple chip | WebKit 20621 | Passed | DMG, 4.3 MB |
+| macOS 26 | | **Not run yet**, waits for a free Mac at GitHub | |
+| macOS 27 | | **Not run yet**, waits for a free Mac at GitHub | |
+
+The tests of the engine passed again on Windows and Linux. On the Macs they wait too. They passed there for the same engine before, except for small additions such as saving a report.
 
 ## Found and fixed
 
@@ -35,10 +47,12 @@ The runs on the seven computers are not finished yet. The numbers follow here.
 - Choosing a copy to keep and then the suggested one again left the group out of "Select all except one".
 - A button that is off looked as if it was on while the mouse was over it.
 - Settings showed the old value for a moment.
+- On Windows, the first run of the walk failed at its last check. The test asked for the report of the content policy before the web view had sent it. The connection was refused in both runs.
 - Asking which files can be put back could stop the engine for ever. This was a mistake in new code, found by the first test.
 
 ## Not run
 
+- **Installing the packages.** They were built, but nobody has installed them on a clean system.
 - **Nobody who does not know PhClean has tried it.** The [tasks for 3 to 5 people](../../phase-6/TRY_IT.md) are ready.
 - **Screen readers.** axe-core finds only a part of the problems. NVDA, VoiceOver and Orca need a person.
 - Large text and high contrast of the system. The styles for high contrast exist, but no one has looked at them.
