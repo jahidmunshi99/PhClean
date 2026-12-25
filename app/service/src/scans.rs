@@ -9,7 +9,7 @@ use phclean_core::duplicates::{self, Duplicates, Options, USUAL_MINIMUM};
 use phclean_core::rules::{Category, QuickScan, Rule, quick_scan};
 use phclean_core::scan::{Exclusions, Scan, scan};
 use phclean_core::tree::{Id, display_path};
-use phclean_platform::{is_administrator, volume_of, volumes};
+use phclean_platform::{volume_of, volumes};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -202,7 +202,8 @@ impl App {
         Ok(Overview {
             system: std::env::consts::OS.into(),
             practice: true,
-            administrator: is_administrator(),
+            // The policy decides, so the interface can never say something else than the engine does.
+            administrator: self.shared.engine.policy().is_administrator(),
             version: env!("CARGO_PKG_VERSION").into(),
             drives,
             last: last.map(|s| Summary {

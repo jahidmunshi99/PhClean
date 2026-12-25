@@ -166,7 +166,11 @@ free_change: number | null,
 /**
  * Files that can still be put back. Only known for a single run.
  */
-can_return: number | null, stayed: Array<Refusals>, };
+can_return: number | null, 
+/**
+ * Files in the PhClean folder on their drive, because the Trash did not take them. Only known for a single run.
+ */
+set_aside: number | null, stayed: Array<Refusals>, };
 
 export type ScanPlace = { id: number, path: string, 
 /**

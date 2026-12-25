@@ -142,7 +142,8 @@ impl App {
     pub fn get_run(&self, args: GetRun) -> Reply<Run> {
         let (record, items) = self.items(&args.run)?;
         let left = items.iter().filter(|i| stayed(i)).map(|i| why_code(i.error.as_deref().unwrap_or("STOPPED")));
-        Ok(Run { stayed: grouped(left), can_return: Some(items.iter().filter(|i| can_return(i)).count() as u32), ..run(record) })
+        let count = |test: fn(&Item) -> bool| Some(items.iter().filter(|i| test(i)).count() as u32);
+        Ok(Run { stayed: grouped(left), can_return: count(can_return), set_aside: count(|i| i.state == ItemState::Quarantined), ..run(record) })
     }
 
     pub fn get_run_files(&self, args: GetRunFiles) -> Reply<Page> {

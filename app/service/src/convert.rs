@@ -71,6 +71,7 @@ pub fn run(r: Record) -> Run {
         bytes: r.cleaned_bytes,
         free_change: r.free_change,
         can_return: None,
+        set_aside: None,
         stayed: Vec::new(),
     }
 }

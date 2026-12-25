@@ -255,6 +255,8 @@ struct Run {
     pub free_change: Option<i64>,
     /// Files that can still be put back. Only known for a single run.
     pub can_return: Option<u32>,
+    /// Files in the PhClean folder on their drive, because the Trash did not take them. Only known for a single run.
+    pub set_aside: Option<u32>,
     pub stayed: Vec<Refusals>,
 }
 

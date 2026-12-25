@@ -1,0 +1,148 @@
+import { call, failure } from './engine/call'
+import type * as T from './engine/types'
+import { setUnits } from './format'
+import { type Place, get, isBusy, set } from './state'
+import { nameSystem } from './text'
+
+/** Where the focus was on each page that the user left, to return to it. */
+const left: { place: Place; focus: string | null }[] = []
+let focusNext: string | null = null
+
+/** The page reads this once, after it is drawn. Nothing means: focus the title. */
+export function takeFocus() {
+  const key = focusNext
+  focusNext = null
+  return key
+}
+
+export function go(place: Place) {
+  const at = document.activeElement?.closest('[data-key]')?.getAttribute('data-key') ?? null
+  left.push({ place: get().place, focus: at })
+  if (left.length > 50) left.shift()
+  set({ place, ended: null })
+}
+
+/** Back to a page. The focus returns to the control that was used there. */
+export function back(place: Place) {
+  const found = left.findLastIndex((l) => l.place.page === place.page)
+  if (found >= 0) {
+    focusNext = left[found]?.focus ?? null
+    left.length = found
+  }
+  set({ place })
+}
+
+export async function attempt(work: () => Promise<void>) {
+  try {
+    set({ problem: null })
+    await work()
+  } catch (e) {
+    set({ problem: failure(e) })
+  }
+}
+
+export async function refresh() {
+  const overview = await call('get_overview')
+  setUnits(overview.system)
+  nameSystem(overview.system)
+  set({ overview })
+}
+
+export async function start() {
+  await refresh()
+  const job = await call('get_job')
+  if (isBusy(job)) void follow(job)
+  await loadFound()
+}
+
+/** Only items of the class SAFE are ticked at the start. */
+async function loadFound() {
+  const found = await call('get_candidates')
+  const picked = new Set(found?.rows.filter((r) => r.class === 'safe' && !r.locked).map((r) => r.id))
+  set({ found, picked, without: new Map() })
+}
+
+let following = 0
+
+/** Asks for the progress five times a second until the job ends. */
+async function follow(first: T.Job | null) {
+  const mine = ++following
+  let job = first
+  set({ job, ended: null })
+  while (isBusy(job)) {
+    await new Promise((done) => setTimeout(done, 200))
+    if (mine !== following) return
+    job = await call('get_job')
+    set({ job })
+  }
+  if (job) await finished(job)
+}
+
+async function finished(job: T.Job) {
+  const page = get().place.page
+  if (job.kind === 'quick') {
+    if (job.state === 'done') await loadFound()
+    await refresh()
+    if (page === 'scanning' && job.state !== 'failed') return set({ place: { page: job.state === 'done' ? 'found' : 'dashboard' } })
+  }
+  if (job.kind === 'clean') {
+    await refresh()
+    if (job.run) set({ found: null, trashRefused: false, picked: new Set(), without: new Map(), plan: null })
+    if (page === 'cleaning' && job.run) return set({ place: { page: 'result', run: job.run } })
+  }
+  if (page !== 'scanning' && page !== 'cleaning' && job.state !== 'stopped') set({ ended: job })
+}
+
+export async function startScan(args: T.StartScan) {
+  const job = await call('start_scan', args)
+  go({ page: 'scanning' })
+  void follow(job).catch((e: unknown) => set({ problem: failure(e) }))
+}
+
+export const pause = () => attempt(async () => set({ job: await call('pause_job') }))
+export const resume = () => attempt(async () => set({ job: await call('resume_job') }))
+export const cancel = () => attempt(async () => set({ job: await call('cancel_job') }))
+
+export function pick(ids: number[], on: boolean) {
+  const picked = new Set(get().picked)
+  const without = new Map(get().without)
+  for (const id of ids) {
+    if (on) picked.add(id)
+    else picked.delete(id)
+    without.delete(id)
+  }
+  set({ picked, without })
+}
+
+/** Leaves one file out of a ticked row, or takes it back in. */
+export function leaveOut(row: number, file: T.FileLine, out: boolean) {
+  const without = new Map(get().without)
+  const files = new Map(without.get(row))
+  if (out) files.set(file.id, file.bytes)
+  else files.delete(file.id)
+  without.set(row, files)
+  set({ without })
+}
+
+/** Files and bytes that would go, from one row. */
+export function chosen(row: T.Row) {
+  const { picked, without } = get()
+  if (!picked.has(row.id)) return { files: 0, bytes: 0 }
+  const out = [...(without.get(row.id)?.values() ?? [])]
+  return { files: row.files - out.length, bytes: row.bytes - out.reduce((a, b) => a + b, 0) }
+}
+
+/** The engine checks every file once more. Throws if no preview can be made. */
+export async function makePlan(method: T.Method) {
+  const { found, picked, without } = get()
+  if (!found) throw { code: 'OLD_SCAN', detail: '' }
+  const out = [...picked].flatMap((row) => [...(without.get(row)?.keys() ?? [])])
+  const plan = await call('create_plan', { scan: found.scan, tool: 'rules', rows: [...picked], without: out, items: [], method })
+  set({ plan, planUntil: Date.now() + plan.minutes * 60_000 })
+}
+
+export async function runPlan(plan: T.Plan, setAside: boolean) {
+  const job = await call('execute_plan', { plan: plan.id, set_aside: setAside })
+  go({ page: 'cleaning' })
+  void follow(job).catch((e: unknown) => set({ problem: failure(e) }))
+}
