@@ -26,7 +26,7 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 | D-3 | Full support: Windows 11, macOS 15 or later on Apple silicon, Ubuntu 24.04 and 26.04. Second tier: Windows 10 22H2, Intel Mac, Fedora | 2026-12-25 |
 | D-4 | Nothing in 1.0 needs administrator rights | 2026-12-25 |
 | D-5 | Similar images and videos come after 1.0 | 2026-12-25 |
-| D-6 | Tauri 2, Rust, React, TypeScript. Avalonia is the fallback after Phase 4 | 2026-12-25 |
+| D-6 | Tauri 2, Rust, React, TypeScript. Kept after Phase 4. Avalonia stays the fallback until the first screens ran on real Linux graphics cards | 2026-12-25 |
 | D-7 | Duplicates and large files in personal folders: only files the user selects, only to the Trash | 2026-12-25 |
 | D-8 | No paid signing now. Decide before Phase 9 | 2026-12-25 |
 
