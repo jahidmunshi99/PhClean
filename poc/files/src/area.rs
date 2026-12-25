@@ -93,7 +93,10 @@ impl Drop for Area {
 /// Removes the `\\?\` that Windows adds, because shell calls do not accept it.
 fn plain(path: PathBuf) -> PathBuf {
     match path.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {
-        Some(short) if !short.starts_with("UNC") => PathBuf::from(short),
+        Some(short) => match short.strip_prefix("UNC") {
+            Some(share) => PathBuf::from(format!(r"\{share}")),
+            None => PathBuf::from(short),
+        },
         _ => path,
     }
 }

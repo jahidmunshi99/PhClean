@@ -219,10 +219,12 @@ pub fn run(at: Option<&Path>, real: bool, expect: &str, title: &str) -> Result<b
     // "big" is larger than what the test volume allows in its bin.
     let big: u64 = std::env::var("PHCLEAN_POC_BIG_MB").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     for (call, put) in calls {
-        let guarded = call != "IFileOperation without guard";
+        // Only the first call is part of the design. The others show why.
+        let chosen = call == "RecycleItem";
         let mut cases = vec![("one file", "one.txt"), ("folder with 2,000 files", "PhClean 2026-12-25 14.30")];
         if big > 0 {
             cases.push(("file larger than the bin", "big.bin"));
+            cases.push(("folder larger than the bin", "big folder"));
         }
         for (what, name) in cases {
             let path = area.path(format!("{}/{name}", call.replace(' ', "-")))?;
@@ -230,6 +232,12 @@ pub fn run(at: Option<&Path>, real: bool, expect: &str, title: &str) -> Result<b
             match name {
                 "one.txt" => fs::write(&path, b"made up")?,
                 "big.bin" => fs::File::create(&path)?.set_len(big * 1_000_000)?,
+                "big folder" => {
+                    fs::create_dir(&path)?;
+                    for i in 0..10 {
+                        fs::File::create(path.join(i.to_string()))?.set_len(big * 100_000)?;
+                    }
+                }
                 _ => {
                     for i in 0..2_000 {
                         area.file(path.join(format!("{}/{i}", i / 100)), b"x")?;
@@ -255,9 +263,9 @@ pub fn run(at: Option<&Path>, real: bool, expect: &str, title: &str) -> Result<b
             };
             // "The parameter is incorrect" would be a mistake of this test, not a refusal by Windows.
             let safe = safe && !answer.starts_with("80070057");
-            let wanted = if expect == "refuse" || name == "big.bin" { still } else { place.is_some() };
+            let wanted = if expect == "refuse" || name.starts_with("big") { still } else { place.is_some() };
             let text = format!("{state}, same identity: {same}, answer: {answer}, {time:.0} ms");
-            if guarded {
+            if chosen {
                 report.check(safe && wanted, case, text);
             } else {
                 report.note(case, text);
@@ -270,12 +278,13 @@ pub fn run(at: Option<&Path>, real: bool, expect: &str, title: &str) -> Result<b
                     Some(e) => {
                         let from_ok = Path::new(&e.from).as_os_str().eq_ignore_ascii_case(path.parent().unwrap().as_os_str());
                         let back = bin::restore(e, path.parent().unwrap(), name);
-                        let same = stamp(&path).zip(before).is_some_and(|(a, b)| a.same_item(&b));
+                        // The number of a file is not stable on FAT volumes, so size, time and kind decide here.
+                        let same = stamp(&path).zip(before).is_some_and(|(a, b)| (a.size, a.modified, a.kind) == (b.size, b.modified, b.kind));
                         report.check(
                             back.is_ok() && same && from_ok,
                             format!("{call}: list and put back {what}"),
                             format!(
-                                "listed as {:?} with the right folder: {from_ok}, put back: {:?}, same identity: {same}",
+                                "listed as {:?} with the right folder: {from_ok}, put back: {:?}, same size and time: {same}",
                                 e.name,
                                 back.map_err(|e| e.message())
                             ),
@@ -287,6 +296,18 @@ pub fn run(at: Option<&Path>, real: bool, expect: &str, title: &str) -> Result<b
                 }
             }
         }
+    }
+    if big > 0 {
+        // The bin holds 50 MB here. Does a new item push out an older one?
+        let mut places = Vec::new();
+        for name in ["older", "newer"] {
+            let path = area.path(name)?;
+            fs::File::create(&path)?.set_len(30_000_000)?;
+            places.push(bin::recycle_item(&path, 0).map_err(|e| e.message()));
+            std::thread::sleep(std::time::Duration::from_secs(2));
+        }
+        let still: Vec<bool> = places.iter().map(|p| p.as_ref().is_ok_and(|p| p.exists())).collect();
+        report.note("Two items of 30 MB in a bin that holds 50 MB", format!("older still in the bin: {}, newer in the bin: {}", still[0], still[1]));
     }
     Ok(report.finish())
 }
