@@ -31,8 +31,8 @@ Phase 4 scanned 1 million made-up files with a test program, on virtual computer
 
 | System | First scan or empty cache | Highest memory |
 |---|---|---|
-| Ubuntu | 6 to 11 seconds | 81 MB |
-| macOS 26 | 21 seconds | 154 MB |
+| Ubuntu | 6 to 11 seconds | 84 MB |
+| macOS 26 | 21 to 44 seconds | 154 MB |
 | Windows, first two scans | **5 to 84 seconds** | 150 MB |
 
 NFR-02 and the time to cancel are met. NFR-01 is met on Linux and macOS, and **still open on Windows**.

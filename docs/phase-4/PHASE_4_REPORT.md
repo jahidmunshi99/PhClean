@@ -18,7 +18,7 @@ Small test programs confirmed the architecture: files can be moved, trashed and 
 | Moving files safely (P4-01, P4-05) | Works. **No wrong file taken** in any attack |
 | Trash and Recycle Bin (P4-02, P4-03, P4-06) | Works. The planned Windows call never deleted for good. The usual one did |
 | Recovery after a sudden end (P4-11) | Works after two corrections |
-| 1 million files (P4-07) | 7 seconds on Linux, 21 on macOS. **On Windows up to 84 seconds**, more than the target of 60. Memory is far below its limit |
+| 1 million files (P4-07) | About 7 seconds on Linux and 21 to 28 on macOS. **On Windows up to 84 seconds**, more than the target of 60. Memory is far below its limit |
 | Window, map and packages (P4-08, P4-12) | Works on Windows, Ubuntu, Fedora and macOS 15, 26 and 27. Real Linux graphics cards are untested |
 | Cloud files and browsers (P4-09, P4-10) | Works with made-up cloud files, and with Chrome, Edge and Firefox |
 | Limited access on macOS 27.3 (P4-04) | **Open.** Needs a real Mac |

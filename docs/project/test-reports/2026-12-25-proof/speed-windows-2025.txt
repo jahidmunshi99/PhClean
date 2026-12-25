@@ -1,0 +1,15 @@
+### P4-07 Scan of 1000000 files, windows-2025
+
+| Result | Case | Observed |
+|---|---|---|
+| note | Made-up files | 1000000 files in 81010 folders, up to 16 KB each, 200 levels deep in one place, 100000 in the widest folder, made in 294 s |
+| PASS | Every file, folder and byte is counted | 1000000 files, 81010 folders, 8166854845 bytes, 0 unreadable |
+| not run | Time with an empty cache | this system offers no command to empty it |
+| PASS | Time with a warm cache, 4 workers | 2.69 s, from 2.52 to 36.57 in 5 runs |
+| note | Time with a warm cache, 1 worker | 6.60 s |
+| PASS | Highest memory of the whole program | 138 MB, 10 MB before the scans. The tree itself: 134 MB |
+| note | Sizes of all folders | 5 ms, 1081011 nodes, newest item true |
+| note | Longest folder queue | 624 |
+| PASS | Time to cancel | 0.5 ms, after 403830 of 1000000 files |
+
+

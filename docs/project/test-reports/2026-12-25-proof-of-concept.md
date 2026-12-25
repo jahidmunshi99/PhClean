@@ -25,7 +25,7 @@ The roadmap lets Phase 4 end only if P4-02, P4-05 and P4-11 passed or their desi
 
 GitHub's throwaway computers: Ubuntu 24.04 and 26.04, Windows Server 2025, Windows 11 on ARM, macOS 15, 26 and 27.0.1 on Apple silicon, macOS 15 on Intel. Also a Fedora 45 container, and the Linux workspace for power cuts. All of them are virtual, so times are only a guide.
 
-Program: commit `@@SHA@@`. Commands: [`poc/run`](../../../poc/README.md). Raw results: @@RAW@@.
+Program: commit `db25872`. Commands: [`poc/run`](../../../poc/README.md). [Raw results](2026-12-25-proof). Speed was measured in several runs, also with slightly older versions, and the tables show the range of all of them.
 
 ## P4-01
 
@@ -67,15 +67,15 @@ This confirms the planned call and rules out the usual one. A full bin could pus
 
 | Filesystem | Attempts for each attack | Wrong files taken | Control: simple move by path |
 |---|---|---|---|
-| ext4 | 1,000,000 | **0** | 6 and 7 |
-| Btrfs, XFS | 100,000 | **0** | 0 to 11 |
-| APFS | 300,000 | **0** | 1 and 3 |
+| ext4 | 1,000,000 | **0** | 9 and 18 |
+| Btrfs, XFS | 100,000 | **0** | 0 to 12 |
+| APFS | 300,000 | **0** | 1 and 4 |
 | NTFS | 100,000 | **0** | 0 |
-| ReFS | 100,000 | **0** | 0 and 83 |
+| ReFS | 100,000 | **0** | 0 and 4 |
 
 "Control" is a simple move by path, as many programs do it. It shows that the attack is real where it took wrong files.
 
-A different file was sometimes moved, recognized, and could not go back because its place was taken again. This happened up to 268 times in 300,000 attempts on APFS and up to 104 times in 1,000,000 on ext4. The file stayed whole in the staging folder. The app must report this.
+A different file was sometimes moved, recognized, and could not go back because its place was taken again. This happened up to 268 times in 300,000 attempts on APFS and up to 116 times in 1,000,000 on ext4. The file stayed whole in the staging folder. The app must report this.
 
 ## P4-06
 
@@ -87,14 +87,14 @@ A different file was sometimes moved, recognized, and could not go back because 
 
 | Computer | First scan or empty cache | Files already in memory | Highest memory |
 |---|---|---|---|
-| Ubuntu 24.04 and 26.04, 1 million files | 5.6 and 6.8 s, slowest 11.4 s | 0.9 s | 81 MB |
-| macOS 26, 1 million files, 3 processors | 20.5 s, slowest 24.7 s | 14.5 s | 154 MB |
-| Windows Server 2025, 1 million files, two runs | 30 to **73 s** | 1.4 and 2.6 s | 150 MB |
+| Ubuntu 24.04 and 26.04, 1 million files | 6 to 7 s, slowest 11.4 s | 0.8 to 1.1 s | 84 MB |
+| macOS 26, 1 million files, 3 processors | 21 and 28 s, slowest 43.8 s | 15 and 26 s | 154 MB |
+| Windows Server 2025, 1 million files, three runs | 30 to **73 s** | 1.4 to 2.7 s | 150 MB |
 | Windows 11 on ARM, 1 million files, two runs | 5 to **84 s** | 2.6 and 4.5 s | 128 MB |
 
 Windows has no command to empty its cache, so its first two scans stand for that case. They followed directly after the million files were written.
 
-The targets are 60 seconds and 500 MB. Every file and byte was counted, and a scan stopped within 20 ms. **On Windows, one of the first two scans missed the time target in three of four runs.** It must be measured again on a real Windows computer before the target is confirmed or changed.
+The targets are 60 seconds and 500 MB. Every file and byte was counted, and a scan stopped within 20 ms. **On Windows, one of the first two scans missed the time target in three of five runs.** It must be measured again on a real Windows computer before the target is confirmed or changed.
 
 ## P4-08
 
@@ -156,6 +156,10 @@ On Linux, the virtual disk also lost power at each of 26 steps on ext4, Btrfs an
 | The page stopped on macOS 27 (P4-08) | The page now draws without the graphics card |
 | The browser test on macOS 26 looked too early on a slow computer | It now waits until the browsers have a cache, and until they have closed |
 | Browsers without a window used other folders | Tests use real windows |
+
+## Weak spots of this evidence
+
+On macOS 26, one browser test looked at Edge before it had a cache and at Chrome and Edge before they had closed, and failed. An earlier run passed. The corrected test has passed on macOS 15 and 27, but was still waiting for a free Mac with macOS 26 when this report was written. All other tests passed there.
 
 ## Not run
 
