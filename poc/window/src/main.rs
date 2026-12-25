@@ -46,10 +46,27 @@ fn report(app: tauri::AppHandle, m: Measured) -> String {
     text
 }
 
+/// Tells about problems of the page through its title. That works even if the page cannot call the program.
+const WATCH: &str = r#"
+  const say = text => { document.title = `page: ${text}` }
+  addEventListener('error', e => say(`error ${e.message || e.target?.src} ${e.filename || ''}:${e.lineno || ''}`), true)
+  addEventListener('unhandledrejection', e => say(`rejected ${e.reason}`))
+  document.addEventListener('securitypolicyviolation', e => say(`blocked ${e.effectiveDirective} ${e.blockedURI}`))
+  setTimeout(() => say(`after 3 s: ${location.origin}, ${document.readyState}, ${document.visibilityState}, map library ${typeof d3}, program ${typeof window.__TAURI__}`), 3000)
+"#;
+
 fn main() {
     STARTED.get_or_init(Instant::now);
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![report])
+        .setup(|app| {
+            let window = &app.config().app.windows[0];
+            tauri::WebviewWindowBuilder::from_config(app.handle(), window)?
+                .initialization_script(WATCH)
+                .on_document_title_changed(|_, title| eprintln!("{title}"))
+                .build()?;
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("the window opens");
 }
