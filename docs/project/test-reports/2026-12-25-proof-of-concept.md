@@ -8,16 +8,16 @@
 |---|---|---|
 | [P4-01](#p4-01) | Do safe moves work and refuse links? | **Yes** on all planned filesystems. Not possible on exFAT under macOS |
 | [P4-02](#p4-02) | Can the Recycle Bin delete something for good by surprise? | **Not with the planned call.** The usual Windows call does it. USB drives not tested |
-| [P4-03](#p4-03) | Does the Mac Trash work as planned? | **Yes** on macOS 26. Limited access on 27.3 not tested |
+| [P4-03](#p4-03) | Does the Mac Trash work as planned? | **Yes** on macOS 15, 26 and 27.0.1. Limited access on 27.3 not tested |
 | [P4-04](#p4-04) | What does macOS 27.3 show? | **Open.** Needs a real Mac |
 | [P4-05](#p4-05) | Can a swapped link redirect a removal? | **No**, 0 wrong files in all attempts |
 | [P4-06](#p4-06) | Can PhClean list the Trash and put items back? | **Yes** on all three systems, except exFAT under macOS |
-| [P4-07](#p4-07) | Is a scan of 1 million files fast enough? | **Yes** on Linux and macOS. On Windows the first scan took 30 and 73 seconds, with a target of 60. Hard disk not tested |
+| [P4-07](#p4-07) | Is a scan of 1 million files fast enough? | **Yes** on Linux and macOS. **On Windows the first scans took up to 84 seconds**, with a target of 60. Hard disk not tested |
 | [P4-08](#p4-08) | Is the map with 2,000 areas smooth? | **Yes** without a graphics card. Real cards not tested |
 | [P4-09](#p4-09) | Are cloud-only files recognized without a download? | **Yes** with a made-up cloud folder. Real services not tested |
 | [P4-10](#p4-10) | Are browser caches and running browsers found? | **Yes** for Chrome, Edge and Firefox. Safari not tested |
 | [P4-11](#p4-11) | Does recovery work after a sudden end? | **Yes, after two corrections** |
-| [P4-12](#p4-12) | Do packages install and start? | @@P12@@ |
+| [P4-12](#p4-12) | Do packages install and start? | **Yes** on all tested systems. All packages are unsigned |
 
 The roadmap lets Phase 4 end only if P4-02, P4-05 and P4-11 passed or their design was changed. **All three are met.** For P4-02, a USB drive is still missing.
 
@@ -55,7 +55,7 @@ This confirms the planned call and rules out the usual one. A full bin could pus
 
 ## P4-03
 
-**Mac Trash**, macOS 26, on the main disk and on APFS and exFAT volumes. Files and a bundle of 10,000 files arrived with the same identity, the bundle in 1 to 32 ms. A second file with the same name got a new name. A locked file was refused and stayed.
+**Mac Trash**, macOS 15, 26 and 27.0.1, on the main disk and on APFS and exFAT volumes. Files and a bundle of 10,000 files arrived with the same identity, the bundle in 1 to 32 ms. A second file with the same name got a new name. A locked file was refused and stayed.
 
 ## P4-04
 
@@ -67,15 +67,15 @@ This confirms the planned call and rules out the usual one. A full bin could pus
 
 | Filesystem | Attempts for each attack | Wrong files taken | Control: simple move by path |
 |---|---|---|---|
-| ext4 | 1,000,000 | **0** | 4 and 13 |
-| Btrfs, XFS | 100,000 | **0** | 0 to 5 |
-| APFS | 300,000 | **0** | 4 and 5 |
+| ext4 | 1,000,000 | **0** | 6 and 7 |
+| Btrfs, XFS | 100,000 | **0** | 0 to 11 |
+| APFS | 300,000 | **0** | 1 and 3 |
 | NTFS | 100,000 | **0** | 0 |
-| ReFS | 100,000 | **0** | 0 and 177 |
+| ReFS | 100,000 | **0** | 0 and 83 |
 
 "Control" is a simple move by path, as many programs do it. It shows that the attack is real where it took wrong files.
 
-In rare cases a different file was moved, recognized, and could not go back because its place was taken again. It stayed whole in the staging folder. The app must report this.
+A different file was sometimes moved, recognized, and could not go back because its place was taken again. This happened up to 268 times in 300,000 attempts on APFS and up to 104 times in 1,000,000 on ext4. The file stayed whole in the staging folder. The app must report this.
 
 ## P4-06
 
@@ -87,22 +87,31 @@ In rare cases a different file was moved, recognized, and could not go back beca
 
 | Computer | First scan or empty cache | Files already in memory | Highest memory |
 |---|---|---|---|
-| Ubuntu 24.04 and 26.04, 1 million files | 6.5 and 7.2 s, slowest 10.0 s | 0.9 s | 84 MB |
+| Ubuntu 24.04 and 26.04, 1 million files | 5.6 and 6.8 s, slowest 11.4 s | 0.9 s | 81 MB |
 | macOS 26, 1 million files, 3 processors | 20.5 s, slowest 24.7 s | 14.5 s | 154 MB |
-| Windows Server 2025, 1 million files | **73 s, then 30 s** | 1.4 s | 150 MB |
-| Windows 11 on ARM, 1 million files | 30 s, then 50 s | 2.6 s | 128 MB |
+| Windows Server 2025, 1 million files, two runs | 30 to **73 s** | 1.4 and 2.6 s | 150 MB |
+| Windows 11 on ARM, 1 million files, two runs | 5 to **84 s** | 2.6 and 4.5 s | 128 MB |
 
 Windows has no command to empty its cache, so its first two scans stand for that case. They followed directly after the million files were written.
 
-The targets are 60 seconds and 500 MB. Every file and byte was counted, and a scan stopped within 20 ms. **On one Windows computer the first scan missed the time target.** It must be measured again on a real Windows computer before the target is confirmed or changed.
+The targets are 60 seconds and 500 MB. Every file and byte was counted, and a scan stopped within 20 ms. **On Windows, one of the first two scans missed the time target in three of four runs.** It must be measured again on a real Windows computer before the target is confirmed or changed.
 
 ## P4-08
 
 **Map with 2,000 areas:**
 
-@@WINDOW@@
+| System | Draw the map, middle value | Between two pictures | Slowest picture |
+|---|---|---|---|
+| Windows | 1 to 2 ms | 16 ms | 47 ms |
+| Ubuntu and Fedora, without a graphics card | 5 to 8 ms | 17 ms | 654 ms |
+| Mac with Apple silicon | 3 ms | 17 ms | 856 ms |
+| Mac with Intel, virtual | 5 ms | **33 ms** | 172 ms |
 
-On two Ubuntu computers without a desktop, the installed app needed 33 seconds from start to the end of the measurement, against 3 seconds in Fedora and 4 seconds in the workspace. Something in the system most likely did not answer. @@BUS@@ This is risk R-31.
+The slowest picture is mostly the first one.
+
+**On the virtual Mac with macOS 27 the map failed at first**: the system gave the page no graphics memory, and the page stopped with an error. The test page now notices this and draws without the graphics card, which was fast enough (3 ms). The app needs the same fallback, and the table beside the map must work without it.
+
+On two Ubuntu computers without a desktop, the installed app needed 33 seconds from start to the end of the measurement, against 3 seconds in Fedora and 4 seconds in the workspace. Something in the system most likely did not answer. The cause is not known. This is risk R-31.
 
 ## P4-09
 
@@ -125,7 +134,16 @@ On Linux, the virtual disk also lost power at each of 26 steps on ext4, Btrfs an
 
 **Packages of a small test window:**
 
-@@PACK@@
+| System | Package | Size | Result |
+|---|---|---|---|
+| Windows 11 on ARM, Windows Server 2025 | Installer | 1.7 and 1.9 MB | Installs for one user without an administrator, starts, uninstalls |
+| Ubuntu 24.04 and 26.04 | DEB | 2.6 MB | Installs, starts |
+| Fedora 45, container | RPM | 2.6 MB | Installs, starts |
+| Ubuntu and Fedora | AppImage | 81 to 86 MB | Starts |
+| macOS 15, 26 and 27.0.1, Apple silicon | DMG | 2.3 MB | Starts after copying to the Applications folder |
+| macOS 15, Intel | DMG | 2.5 MB | Starts |
+
+**Nothing is signed by a known developer.** macOS says it would reject a downloaded copy, and Windows calls the installer "not signed". The Mac app needs at least an ad hoc signature for the whole app. Without it, the signature did not even fit the app. Windows 11 on normal PCs was not tested by itself, only Windows Server 2025 with the same processor type.
 
 ## Failed and fixed
 
@@ -135,6 +153,8 @@ On Linux, the virtual disk also lost power at each of 26 steps on ext4, Btrfs an
 | Empty folder list on Btrfs (P4-01) | Design corrected |
 | Early Windows results were wrong: paths with forward slashes made every call fail, which looked like a correct refusal | Test corrected, that answer now counts as a failure. All results here are from later runs |
 | The first test of the page rules proved nothing, because the network blocked the request anyway | The browser's own report of the violation is checked |
+| The page stopped on macOS 27 (P4-08) | The page now draws without the graphics card |
+| The browser test on macOS 26 looked too early on a slow computer | It now waits until the browsers have a cache, and until they have closed |
 | Browsers without a window used other folders | Tests use real windows |
 
 ## Not run

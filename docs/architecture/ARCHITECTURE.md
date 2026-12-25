@@ -150,7 +150,7 @@ Totals always include what is unknown. "0 bytes" means measured and empty, never
 
 ## Phase 4 checks
 
-These assumptions carry the design. Each gets a small test program and written evidence.
+These assumptions carry the design. Each got a small test program. **The answers are in the [test report](../project/test-reports/2026-12-25-proof-of-concept.md).**
 
 | ID | Question | If it fails |
 |---|---|---|

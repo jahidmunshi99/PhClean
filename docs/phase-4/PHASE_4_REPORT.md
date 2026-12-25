@@ -18,8 +18,8 @@ Small test programs confirmed the architecture: files can be moved, trashed and 
 | Moving files safely (P4-01, P4-05) | Works. **No wrong file taken** in any attack |
 | Trash and Recycle Bin (P4-02, P4-03, P4-06) | Works. The planned Windows call never deleted for good. The usual one did |
 | Recovery after a sudden end (P4-11) | Works after two corrections |
-| 1 million files (P4-07) | @@SPEEDSHORT@@ |
-| Window, map and packages (P4-08, P4-12) | @@PACKSHORT@@ |
+| 1 million files (P4-07) | 7 seconds on Linux, 21 on macOS. **On Windows up to 84 seconds**, more than the target of 60. Memory is far below its limit |
+| Window, map and packages (P4-08, P4-12) | Works on Windows, Ubuntu, Fedora and macOS 15, 26 and 27. Real Linux graphics cards are untested |
 | Cloud files and browsers (P4-09, P4-10) | Works with made-up cloud files, and with Chrome, Edge and Firefox |
 | Limited access on macOS 27.3 (P4-04) | **Open.** Needs a real Mac |
 
@@ -35,11 +35,18 @@ Some tests need real computers: a Mac with macOS 27.3, a Windows 11 computer wit
 | After a restart, recovery could refuse to put files back | It no longer depends on a number that changes |
 | Btrfs could show a full folder as empty | The list is read through a new handle |
 | macOS offers no safe move on exFAT drives | Proposal: analyze them, do not clean them in 1.0 |
+| The map failed on a virtual Mac with macOS 27 | The page draws without the graphics card there |
 | Early Windows results looked good for the wrong reason | Test corrected and repeated |
 
 ## Risks that remain
 
-@@RISKS@@
+The [register](../project/RISK_REGISTER.md) is updated. The largest open ones:
+
+- **macOS 27.3** may hide most cache folders from PhClean (R-11). Untested.
+- **The first scan on Windows** can be too slow. It must be measured on a real computer in Phase 5.
+- **Linux graphics cards** may show the map badly (R-13), and the test app started slowly on Ubuntu without a desktop (R-31, new).
+- A file that was swapped during a cleaning can end in the staging folder. The app must report it (R-30, new).
+- **Unsigned packages** frighten users or are blocked (R-17). Decision before Phase 9.
 
 ## Documents updated
 

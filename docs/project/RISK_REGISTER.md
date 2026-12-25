@@ -54,7 +54,7 @@ Likelihood and impact are judgements made before any code exists. Each risk is r
 | R-27 | The design was never tried by users, so people may misread "Check first" or the space ledger | Medium | Medium | Medium | Test with 3 to 5 people on the first real screens, before the rest is built | Phase 6 |
 | R-28 | The web views read the ledger, the map or long tables badly to screen readers, above all with Orca | Medium | Medium | Medium | Text or a table exists for each of them. Test early with the three screen readers | First screens, Phase 6 |
 | R-29 | A test tool with known weaknesses runs on a developer's computer or an automatic runner | Medium | Medium | Medium | Own folder and lock file, no secrets in test runs, replace it if it is not repaired | Phase 6 |
-| R-30 | While a file is moved, another program swaps it for a different one, and its old place is taken again. The different file stays in the staging folder | Low | Medium | Medium | Seen a few times in a million attacks. The file is whole. The app must report it and offer to put it back | Phase 5 |
+| R-30 | While a file is moved, another program swaps it for a different one, and its old place is taken again. The different file stays in the staging folder | Low | Medium | Medium | Seen in up to 1 of 1,000 attacks. The file is whole. The app must report it and offer to put it back | Phase 5 |
 | R-31 | The app starts slowly on Linux when a part of the desktop does not answer. On two test computers without a desktop it took 33 seconds | Medium | Medium | Medium | Find the cause on a real desktop, start the window before asking other services | First screens, Phase 6 |
 
 ## Security findings

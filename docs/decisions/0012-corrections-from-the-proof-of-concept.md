@@ -20,7 +20,8 @@ The [Phase 4 tests](../project/test-reports/2026-12-25-proof-of-concept.md) conf
 | 8 | The list of a folder is always read through a newly opened handle | Btrfs shows an older handle only what was there when it was opened. The list of a full folder was empty |
 | 9 | On macOS, PhClean analyzes exFAT and FAT32 drives but does not clean them in 1.0. macOS cannot move files there without the danger of overwriting another one, so nothing could be put back safely | Trash test on an exFAT volume |
 | 10 | A Mac app gets at least an "ad hoc" signature for the whole app. Without it, the signature does not fit the app | Package test |
-| 11 | The build tool `target-lexicon` may use "Apache-2.0 with LLVM exception". It is not shipped, and the exception makes the license looser | License check |
+| 11 | The map can be drawn without the graphics card. If neither way works, the table stays usable | Window test on a virtual Mac with macOS 27 |
+| 12 | The build tool `target-lexicon` may use "Apache-2.0 with LLVM exception". It is not shipped, and the exception makes the license looser | License check |
 
 ## Consequences
 
