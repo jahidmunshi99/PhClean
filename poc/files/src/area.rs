@@ -38,7 +38,8 @@ impl Area {
 
     /// The path of `name` in the area. Refuses anything that would leave it.
     pub fn path(&self, name: impl AsRef<Path>) -> Result<PathBuf> {
-        let path = self.root.join(name);
+        // Rebuilt from its parts, because shell calls on Windows accept only "\".
+        let path: PathBuf = self.root.join(name).components().collect();
         self.guard(&path)?;
         Ok(path)
     }

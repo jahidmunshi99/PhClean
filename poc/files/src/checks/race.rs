@@ -20,6 +20,18 @@ struct Count {
     wrong: u64,
 }
 
+impl Count {
+    fn add(&mut self, c: &Count) {
+        self.moved += c.moved;
+        self.refused += c.refused;
+        self.put_back += c.put_back;
+        self.kept += c.kept;
+        self.wrong += c.wrong;
+    }
+}
+
+const ROUND: u64 = 2_000;
+
 pub fn run(at: Option<&Path>, attempts: u64, title: &str) -> Result<bool, Any> {
     let mut report = Report::new(format!("P4-05 Swaps during a move, {title}"));
     for (what, by_path) in
@@ -28,7 +40,13 @@ pub fn run(at: Option<&Path>, attempts: u64, title: &str) -> Result<bool, Any> {
         let folder_swap = what.starts_with("Folder");
         let n = attempts;
         let started = Instant::now();
-        let (count, swaps) = attack(at, n, folder_swap, by_path)?;
+        // A round can end with both files in each other's place. New rounds start clean.
+        let (mut count, mut swaps) = (Count::default(), 0);
+        for _ in 0..n.div_ceil(ROUND) {
+            let (c, s) = attack(at, ROUND, folder_swap, by_path)?;
+            count.add(&c);
+            swaps += s;
+        }
         let text = format!(
             "{n} attempts, {swaps} swaps, {} moved, {} refused, {} wrong file put back, {} wrong file kept aside, **{} wrong file taken**, {:.0} s",
             count.moved,
@@ -74,9 +92,9 @@ fn attack(at: Option<&Path>, attempts: u64, folder_swap: bool, by_path: bool) ->
                     if fs::rename(b, a).is_ok() {
                         swaps.fetch_add(1, Relaxed);
                         std::hint::spin_loop();
-                        while fs::rename(a, b).is_err() && !stop.load(Relaxed) {}
+                        while fs::rename(a, b).is_err() && fs::symlink_metadata(a).is_ok() && !stop.load(Relaxed) {}
                     }
-                    while fs::rename(aside, a).is_err() && !stop.load(Relaxed) {}
+                    while fs::rename(aside, a).is_err() && fs::symlink_metadata(aside).is_ok() && !stop.load(Relaxed) {}
                 }
             }
         });

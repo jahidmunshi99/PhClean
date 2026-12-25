@@ -22,9 +22,12 @@ pub fn run(at: Option<&Path>, other: Option<&Path>, title: &str) -> Result<bool,
     let file = area.file("from/plain.txt", b"made up")?;
     let before = from.item(n("plain.txt"))?.stamp();
     let moved = move_checked(&from, n("plain.txt"), &before, &staging, n("1"));
-    let same = staging.item(n("1")).map(|i| i.stamp() == before).unwrap_or(false);
+    let after = staging.item(n("1"))?.stamp();
+    let same = after == before;
+    let alike = (after.size, after.modified, after.kind) == (before.size, before.modified, before.kind);
     let content = fs::read(staging_path.join("1")).unwrap_or_default() == b"made up";
-    report.check(moved.is_ok() && same && content && !file.exists(), "Move a file", format!("{moved:?}, same identity, size and time: {same}"));
+    report.check(moved.is_ok() && alike && content && !file.exists(), "Move a file", format!("{moved:?}, same size and time: {alike}"));
+    report.note("The system's number for the file stays the same", same.to_string());
 
     // A whole folder.
     area.file("from/folder/a/b.txt", b"x")?;

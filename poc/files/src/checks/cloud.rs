@@ -32,7 +32,7 @@ pub fn run(at: Option<&Path>, title: &str) -> Result<bool, Any> {
             Population: CF_POPULATION_POLICY { Primary: CF_POPULATION_POLICY_ALWAYS_FULL, ..Default::default() },
             ..Default::default()
         };
-        CfRegisterSyncRoot(&path, &registration, &policies, CF_REGISTER_FLAG_NONE)?;
+        CfRegisterSyncRoot(&path, &registration, &policies, CF_REGISTER_FLAG_NONE).map_err(|e| format!("register: {e}"))?;
         let id = b"made up";
         let time = 133_000_000_000_000_000;
         let entry = |name: PCWSTR, size: i64, attributes: u32| CF_PLACEHOLDER_CREATE_INFO {
@@ -46,8 +46,12 @@ pub fn run(at: Option<&Path>, title: &str) -> Result<bool, Any> {
             Flags: CF_PLACEHOLDER_CREATE_FLAG_MARK_IN_SYNC,
             ..Default::default()
         };
-        let mut list = [entry(w!("cloud-only.bin"), 5_000_000, FILE_ATTRIBUTE_NORMAL.0), entry(w!("cloud folder"), 0, FILE_ATTRIBUTE_DIRECTORY.0)];
-        CfCreatePlaceholders(&path, &mut list, CF_CREATE_FLAG_NONE, None)?;
+        let mut file = [entry(w!("cloud-only.bin"), 5_000_000, FILE_ATTRIBUTE_NORMAL.0)];
+        CfCreatePlaceholders(&path, &mut file, CF_CREATE_FLAG_NONE, None).map_err(|e| format!("make a cloud-only file: {e}"))?;
+        let mut folder = [entry(w!("cloud folder"), 0, FILE_ATTRIBUTE_DIRECTORY.0)];
+        folder[0].Flags |= CF_PLACEHOLDER_CREATE_FLAG_DISABLE_ON_DEMAND_POPULATION;
+        let made = CfCreatePlaceholders(&path, &mut folder, CF_CREATE_FLAG_NONE, None);
+        report.note("Make a cloud folder", format!("{made:?}"));
     }
     std::fs::write(root.join("local.txt"), b"here")?;
 

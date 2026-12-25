@@ -78,7 +78,8 @@ pub fn move_checked(from: &Folder, name: &OsStr, planned: &Stamp, to: &Folder, n
     }
     from.rename(name, &item, to, new_name)?;
     let moved = to.item(new_name)?;
-    if moved.stamp().same_item(planned) {
+    // On FAT volumes a file gets a new number when it moves. There, Windows is asked again through the handle that moved.
+    if moved.stamp().same_item(&item.stamp_now()?) {
         return Ok(());
     }
     match to.rename(new_name, &moved, from, name) {

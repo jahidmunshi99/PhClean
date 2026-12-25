@@ -45,7 +45,7 @@ $exfat = Add-Volume X exFAT 500
 
 Run moves --title "NTFS, main disk" --other 'T:\'
 Run race --title "NTFS, main disk"
-if ($refs) { Run moves --at 'R:\' --title ReFS; Run race --at 'R:\' --title ReFS --n 20000 }
+if ($refs) { Run moves --at 'R:\' --title ReFS; Run race --at 'R:\' --title ReFS }
 if ($fat) { Run moves --at 'V:\' --title FAT32 }
 if ($exfat) { Run moves --at 'X:\' --title exFAT }
 
@@ -66,7 +66,7 @@ try {
 
 Run cloud
 Run crash
-Run speed --title "NTFS"
+Run speed --title "NTFS" --n 200000
 
 $programs = @(
   @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", '--no-first-run', '--no-default-browser-check'),

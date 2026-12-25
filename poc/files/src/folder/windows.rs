@@ -24,6 +24,11 @@ impl Item {
     pub fn stamp(&self) -> Stamp {
         self.stamp
     }
+
+    /// Reads it again through the open handle, which stays on the item when it moves.
+    pub fn stamp_now(&self) -> Result<Stamp> {
+        stamp(raw(&self.handle))
+    }
 }
 
 pub fn raw(handle: &OwnedHandle) -> HANDLE {
@@ -109,13 +114,21 @@ pub fn leads_elsewhere(attributes: u32, tag: u32) -> bool {
 }
 
 fn stamp(handle: HANDLE) -> Result<Stamp> {
-    let id: FILE_ID_INFO = info(handle, FileIdInfo)?;
+    let (volume, number) = match info::<FILE_ID_INFO>(handle, FileIdInfo) {
+        Ok(id) => (id.VolumeSerialNumber, u128::from_le_bytes(id.FileId.Identifier)),
+        // FAT32 and exFAT know only the older, shorter number.
+        Err(_) => {
+            let mut old = BY_HANDLE_FILE_INFORMATION::default();
+            unsafe { GetFileInformationByHandle(handle, &mut old) }.map_err(|e| refusal((e.code().0 & 0xffff) as u32))?;
+            (old.dwVolumeSerialNumber.into(), (old.nFileIndexHigh as u128) << 32 | old.nFileIndexLow as u128)
+        }
+    };
     let tag: FILE_ATTRIBUTE_TAG_INFO = info(handle, FileAttributeTagInfo)?;
     let basic: FILE_BASIC_INFO = info(handle, FileBasicInfo)?;
     let standard: FILE_STANDARD_INFO = info(handle, FileStandardInfo)?;
     Ok(Stamp {
-        volume: id.VolumeSerialNumber,
-        number: u128::from_le_bytes(id.FileId.Identifier),
+        volume,
+        number,
         size: standard.EndOfFile as u64,
         modified: basic.LastWriteTime as i128,
         kind: if leads_elsewhere(tag.FileAttributes, tag.ReparseTag) {

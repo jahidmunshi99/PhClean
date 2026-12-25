@@ -15,6 +15,11 @@ impl Item {
     pub fn stamp(&self) -> Stamp {
         self.0
     }
+
+    /// There is no handle for the item itself, so this is what was read before the move.
+    pub fn stamp_now(&self) -> Result<Stamp> {
+        Ok(self.0)
+    }
 }
 
 fn refusal(e: Errno) -> Refusal {

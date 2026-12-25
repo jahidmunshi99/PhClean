@@ -253,6 +253,8 @@ pub fn run(at: Option<&Path>, real: bool, expect: &str, title: &str) -> Result<b
                 (false, Some(_)) => ("in the bin", true),
                 (false, None) => ("**deleted for good**", false),
             };
+            // "The parameter is incorrect" would be a mistake of this test, not a refusal by Windows.
+            let safe = safe && !answer.starts_with("80070057");
             let wanted = if expect == "refuse" || name == "big.bin" { still } else { place.is_some() };
             let text = format!("{state}, same identity: {same}, answer: {answer}, {time:.0} ms");
             if guarded {
