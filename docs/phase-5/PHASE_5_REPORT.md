@@ -24,7 +24,7 @@ Seven computers at GitHub run all tests for every change. The [test report](../p
 | Power cut at every step on Linux, 144 times | Nothing lost |
 | Another program swaps a file during its move, 100,000 times on each computer | No wrong file taken |
 | Real Trash of each system, and ten kinds of volumes | Cleaned and put back, or left alone |
-| 1 million files | 2 to 17 seconds on Linux, 21 to 39 on macOS, 4 to 18 on Windows, with a target of 60. **On a slow network disk Windows needed up to 110.** At most 191 MB of memory |
+| 1 million files | 2 to 17 seconds on Linux, 21 to 39 on macOS, 3 to 28 on Windows, with a target of 60. **On a slow, busy disk Windows needed up to 110.** At most 195 MB of memory |
 
 The condition for leaving this phase is met: **every safety requirement has a passing test on the three systems, and only one package can remove files.** The [matrix](../project/TRACEABILITY.md) links 49 requirements to their tests.
 
@@ -60,7 +60,7 @@ Test report, traceability, risks, security findings, tracker, data model, scanni
 
 Three things only you can do, none of them blocks Phase 6:
 
-- Tell which computers you can test on. A Mac with macOS 27.3 would help most.
+- You have a Windows 11 computer. Say if PhClean may be tested on it later, and if there is also a Mac or a Linux computer. A Mac with macOS 27.3 would help most.
 - Turn on private vulnerability reporting and the protection of `main` in the [repository settings](https://github.com/jahidmunshi99/PhClean/settings).
 - Say if PhUninstaller's cleanup plan should be changed to match decision D-2.
 

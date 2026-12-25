@@ -41,10 +41,10 @@ Phase 5 measured the engine in the same way ([details](project/test-reports/2026
 |---|---|---|---|---|
 | Ubuntu 24.04 | 2 to 7 s | 3 to 17 s | 0.7 to 1.7 s | 154 MB |
 | macOS 26 | 35 and 39 s | 21 to 35 s | 18 to 27 s | 159 MB |
-| Windows Server 2025, local SSD | 4 s | 15 s | 1.6 to 1.7 s | 190 MB |
-| Windows 11 on ARM, local SSD | 6 s | 17 to 18 s | 3.3 to 3.9 s | 184 MB |
+| Windows Server 2025, local SSD | 3 and 4 s | 11 to 15 s | 1.6 to 2.5 s | 195 MB |
+| Windows 11 on ARM, local SSD | 6 and 12 s | 17 to 28 s | 3.3 to 5.1 s | 184 MB |
 
-Memory, canceling and hashing meet their targets everywhere. NFR-01, the time, is met on local SSDs. On the slow network disk of the Windows computers, first scans took up to 110 seconds. Users with a slow disk will therefore wait longer, and the screen has to show progress. Hard disks are measured in Phase 7.
+Memory, canceling and hashing meet their targets everywhere. NFR-01, the time, is met on local SSDs. On a network disk that was still busy with writing, single scans on Windows took up to 110 seconds. Users with a slow or busy disk can therefore wait longer, and the screen has to show progress. Hard disks are measured in Phase 7.
 
 ## How speed is measured
 

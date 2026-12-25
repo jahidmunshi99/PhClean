@@ -34,11 +34,11 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 
 | Item | Needed by |
 |---|---|
-| Which computers are available for hand tests. The [open tests](test-reports/2026-12-25-proof-of-concept.md#not-run) need a Mac with macOS 27.3, a Windows 11 computer with a USB drive, and a Linux desktop | Before the Mac rules are raised, otherwise Phase 6 and 7 |
+| Which computers are available for hand tests. The owner has a Windows 11 computer (2026-12-25), its use for tests is not agreed yet. The [open tests](test-reports/2026-12-25-proof-of-concept.md#not-run) need a Mac with macOS 27.3, a Windows 11 computer with a USB drive, and a Linux desktop | Before the Mac rules are raised, otherwise Phase 6 and 7 |
 | Change PhUninstaller's Cleanup plan to match D-2. It is another repository, so it waits for the owner's word | Phase 6 |
 | Check WebdriverIO's known weaknesses again ([SF-02](SECURITY_FINDINGS.md)) | Phase 6 |
 | Protect `main` on GitHub. Only the owner can switch it on | Phase 6 |
 | Switch on private vulnerability reporting. Only the owner can | Phase 6 |
-| Measure a scan on a real hard disk. A slow network disk needed up to 110 seconds for 1 million files | Phase 7 |
+| Measure a scan on a real hard disk. A slow, busy network disk needed up to 110 seconds for 1 million files | Phase 7 |
 | Test each cleaning rule with the real app, then decide which become SAFE | Phase 7 |
 | Cover the last branches of the safety package | Phase 8 |
