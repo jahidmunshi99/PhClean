@@ -1,0 +1,49 @@
+# PhClean risk register
+
+**Status:** READY FOR REVIEW · **Phase:** 0 · **Date:** 2026-12-25
+
+Likelihood and impact are judgements made before any code exists. Each risk is reviewed at the end of every phase. The evidence is in the [Phase 0 report](../phase-0/PHASE_0_REPORT.md).
+
+**Critical** means a user can lose files or control of the computer. No Critical or High risk may be open and untreated in a release candidate.
+
+## Safety and security
+
+| ID | Risk | Likelihood | Impact | Rating | Planned treatment | Proven in |
+|---|---|---|---|---|---|---|
+| R-01 | A cleaning rule matches a file the user needs | Medium | Severe | Critical | Named rules only, central policy with default refuse, REVIEW class, Trash by default | Phase 5, 8 |
+| R-02 | A folder is replaced by a link between scan and removal | Low | Severe | Critical | Open without following links, check identity again at removal, never work with administrator rights | Phase 4 |
+| R-03 | The system Trash cannot take an item and deletes it permanently instead | Medium | Severe | Critical | Use calls that only recycle. If refused, leave the item and report it | Phase 4 |
+| R-04 | All copies in a duplicate group are removed | Low | Severe | Critical | The engine keeps one verified copy and compares bytes before removal | Phase 5 |
+| R-05 | Browser profile data is removed with the cache, because on Windows they share a folder | Medium | Severe | Critical | Exact folder names, skip running browsers, tests with a full synthetic profile | Phase 4, 5 |
+| R-06 | A test run removes real files | Low | Severe | Critical | Tests accept only a marked temporary root. Removal tests run in CI or virtual machines | Phase 3 |
+| R-07 | A mounted drive or network share is cleaned by accident | Low | Severe | High | Stay on one volume. Network volumes are read-only for PhClean | Phase 4 |
+| R-08 | A release or a dependency is tampered with | Low | Severe | High | Pinned dependencies and CI actions, few packages, checksums, signed updates, owner publishes | Phase 9 |
+| R-09 | A hostile file name runs code in the interface or a shell | Low | High | High | No shell. Names are shown as text. Strict content policy | Phase 6, 8 |
+| R-10 | An administrator helper gives other programs a way to gain rights | Medium | Severe | High | No helper in 1.0 (recommended). Otherwise a separate design and review | Phase 1 |
+
+## Platform
+
+| ID | Risk | Likelihood | Impact | Rating | Planned treatment | Proven in |
+|---|---|---|---|---|---|---|
+| R-11 | macOS 27.3 access rules hide most of `~/Library` from PhClean | High | High | High | Work with folders the user chooses, show unknown areas, test early on 27.3 | Phase 4 |
+| R-12 | Windows and Linux file-in-use checks miss an open file | Medium | Medium | Medium | Combine age, locks and running-app checks. Files go to the Trash | Phase 4 |
+| R-13 | The Linux web view shows a blank window or a slow treemap with some graphics drivers | Medium | High | High | Test early. Fallback is Avalonia, decided at the end of Phase 4 | Phase 4 |
+| R-14 | Cloud-only files are downloaded during a scan and fill the disk | Medium | High | High | Check attributes before opening. Never read such files | Phase 4 |
+| R-15 | "Recovered space" is wrong because of clones, links, snapshots or the Trash | High | Medium | High | Say "estimated". Measure free space afterwards. Explain differences | Phase 4, 5 |
+| R-16 | Windows 10 and Intel Mac cannot be tested automatically for long | High | Medium | Medium | Second support tier, tested by hand and described honestly | Phase 7 |
+
+## Project
+
+| ID | Risk | Likelihood | Impact | Rating | Planned treatment | Proven in |
+|---|---|---|---|---|---|---|
+| R-17 | Unsigned builds are blocked or frighten users | High | High | High | Decide on signing before Phase 9. Never claim a signature that does not exist | Phase 9 |
+| R-18 | Microsoft Defender flags PhClean as unwanted software | Medium | High | High | No scores, no alarm wording, exact lists. Submit builds for review | Phase 8, 9 |
+| R-19 | Browser, system or app updates move cache folders | High | Medium | Medium | Rules are versioned data. An unknown layout means "skip" | Phase 5 |
+| R-20 | The scope is too large to finish well | High | High | High | Small 1.0, optional features later, approval at each phase | Phase 1 |
+| R-21 | PhClean and PhUninstaller build the same cleaning feature twice | High | Medium | Medium | Decide ownership now | Phase 1 |
+| R-22 | A dependency's license conflicts with MIT distribution | Low | Medium | Low | Automatic license check, license register | Phase 3 |
+| R-23 | Tauri 3 arrives during development | Medium | Medium | Medium | Stay on Tauri 2. Keep the engine free of Tauri code | Phase 1 |
+
+## Security findings
+
+None. There is no code to test yet. Findings will be listed here with an ID, a severity, evidence and a fix.
