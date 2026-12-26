@@ -19,8 +19,10 @@
 | `app/src-tauri` | The window. Allows these commands and nothing else |
 | `app/src` | The interface. All words are in `app/src/text` |
 | `app/e2e` | Tests of the interface in a browser, with the real engine behind it |
+| `fuzz/` | Attacks with random files. Never part of the app, with its own list of packages |
+| `.cargo/mutants.toml` | Which code `cargo-mutants` leaves alone |
 | `rules/` | Cleaning rules as data, one folder for each system |
-| `tools/test/` | Tests with power cuts and small test volumes. Only for throwaway computers |
+| `tools/test/` | Tests with power cuts, small test volumes, real apps, packages and the network. Only for throwaway computers |
 | `deny.toml` | Allowed licenses and sources for Rust packages, checked by `cargo-deny` |
 | `.github/` | Issue forms, pull request form, automatic checks of documents, dependencies and Phase 4 programs, monthly update of actions |
 | `.editorconfig`, `.gitattributes`, `.gitignore` | Same text format for everyone. Keeps build output, keys and private scan results out |

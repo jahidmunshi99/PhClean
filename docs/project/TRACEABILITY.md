@@ -34,7 +34,7 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | DUP-10 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts), [commands](../../app/service/tests/commands.rs) | READY FOR REVIEW |
 | DUP-11 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | Later (D-5) | DEFERRED |
 | DUP-12 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | Later (D-5) | DEFERRED |
-| STO-01 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | Compared with system tools | PROPOSED |
+| STO-01 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [platform/volumes](../../crates/platform/tests/volumes.rs) | READY FOR REVIEW |
 | STO-02 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
 | STO-03 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | STO-04 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts), [commands](../../app/service/tests/commands.rs) | READY FOR REVIEW |
@@ -69,14 +69,14 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | SAF-14 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
 | NFR-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [speed](../../crates/core/examples/speed.rs), on local SSDs | READY FOR REVIEW |
 | NFR-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [speed](../../crates/core/examples/speed.rs) | READY FOR REVIEW |
-| NFR-03 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | P4-07, P4-08 | PROPOSED |
+| NFR-03 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | [Whole drive in the window](../../app/src-tauri/examples/look.js) | READY FOR REVIEW |
 | NFR-04 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [speed](../../crates/core/examples/speed.rs) | READY FOR REVIEW |
 | NFR-05 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/kill](../../crates/clean/tests/kill.rs), [clean/hostile](../../crates/clean/tests/hostile.rs) | READY FOR REVIEW |
-| NFR-06 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md) | The [window](../../app/src-tauri/examples/walk.js) refuses every connection. Watching the network follows in Phase 8 | READY FOR REVIEW |
+| NFR-06 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md) | The [window](../../app/src-tauri/examples/walk.js) refuses every connection. The network is watched on [Linux, macOS](../../tools/test/network.sh) and [Windows](../../tools/test/network-windows.ps1) | READY FOR REVIEW |
 | NFR-07 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | axe-core on every page: [cleaning](../../app/e2e/clean.spec.ts), [pages](../../app/e2e/pages.spec.ts). Screen readers in Phase 7 | READY FOR REVIEW |
-| NFR-08 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | P4-12, hand tests | PROPOSED |
+| NFR-08 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | Real [apps](../../tools/test/real-apps.py) and packages. Hand tests are open | IN PROGRESS |
 | NFR-09 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [clean/packages](../../crates/clean/tests/packages.rs) | READY FOR REVIEW |
-| NFR-10 | [TECH_STACK](../architecture/TECH_STACK.md) | License and cost review | PROPOSED |
+| NFR-10 | [TECH_STACK](../architecture/TECH_STACK.md) | [Licenses](../../THIRD_PARTY_LICENSES.md), checked every week. No paid service or tool is used | READY FOR REVIEW |
 | NFR-11 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | [core/scan](../../crates/core/tests/scan.rs), [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | NFR-12 | [TECH_STACK](../architecture/TECH_STACK.md) | [texts](../../app/src/text/texts.test.ts) | READY FOR REVIEW |
 

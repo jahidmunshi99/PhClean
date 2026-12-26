@@ -110,7 +110,7 @@ stateDiagram-v2
 
 A file in a bundle has no place of its own: it is in the bundle, under its name there. Times are seconds since 1970.
 
-The database is upgraded in numbered steps with a backup first. If it is damaged, PhClean keeps the file, starts a new one, and says that old history is not available. Cleaning stays off until the staging folder was checked.
+The database is upgraded in numbered steps with a backup first. If it is damaged, PhClean keeps the file, starts a new one, and says that old history is not available. If the staging folder holds something that no record knows, cleaning stays off until the user has moved it to the Trash. This is checked at every start and before every cleaning.
 
 ## Commands
 

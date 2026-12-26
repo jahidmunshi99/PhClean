@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** the levels Unit, Integration, Security without `cargo-fuzz`, and Speed run since Phase 5. The levels Interface and Whole app run since Phase 6, Real apps and Packages since Phase 7.
+**Status:** all automatic levels run: Unit, Integration and Speed since Phase 5, Interface and Whole app since Phase 6, Real apps and Packages since Phase 7, the full Security level since Phase 8. The level By hand is open.
 
 **The most important test question is not "does it clean?" but "can it ever remove the wrong file?"**
 
@@ -22,12 +22,12 @@ A test that breaks one of these rules is treated as a safety bug.
 |---|---|---|---|
 | Unit | Rust tests, `proptest` | Path checks, protected places, classes, hashing, sizes, rules, error codes | Every change |
 | Integration | Rust tests with real files | Scan, duplicates, caches, staging, put back, journal, reports | Every change, three systems |
-| Security | Own programs, `cargo-fuzz` | See below | Short on every change, long each week |
+| Security | [Random commands](../app/service/tests/attack.rs), a [second reading of the policy](../crates/safety/tests/model.rs), [`cargo-fuzz`](../fuzz), `cargo-mutants`, watching the network on [Linux, macOS](../tools/test/network.sh) and [Windows](../tools/test/network-windows.ps1) | See below | One minute each on every change, 25 minutes each and `cargo-mutants` every week |
 | Interface | Vitest, Playwright, axe-core | All screens and states, keyboard, both themes, 800 by 560 | Every change from Phase 6 |
 | Whole app | Own program inside the real window, with axe-core | Main tasks from scan to put back, each page | Every change from Phase 6, seven computers |
 | Real apps | [Own program](../tools/test/real-apps.py) with real browsers and tools | Use the app, clean, compare every other file, put back, clean again, use it again | Every change to engine or rules from Phase 7, six computers, thrown away afterwards |
 | Packages | [Linux and macOS](../tools/test/install.sh), [Windows](../tools/test/install-windows.ps1) | Install, start, remove, look for leftovers | Every change to the app from Phase 7 |
-| Speed | Own program | [Targets](PERFORMANCE_BENCHMARKS.md) | Every change to the engine |
+| Speed | Own programs for the [engine](../crates/core/examples/speed.rs) and the [window](../app/src-tauri/examples/look.js) | [Targets](PERFORMANCE_BENCHMARKS.md) | Every change to the engine |
 | By hand | Checklist | Real Windows 11, screen readers, drives removed, sleep, updates | Before a release |
 
 ## Safety cases that must always pass

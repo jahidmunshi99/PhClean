@@ -36,10 +36,12 @@ Get-WinEvent -Path "$log\net.etl" -Oldest | ForEach-Object {
     $process = [int]$data['PID']
     if (-not $names.ContainsKey($process)) { return }
     $to = $data['daddr']
+    # Addresses with 128 bits come as 32 hexadecimal digits. 1 at the end of zeros is this computer itself.
+    if ($to -match '^(0x)?[0-9A-Fa-f]{32}$') { $to = ([System.Net.IPAddress]::new([Convert]::FromHexString($to -replace '^0x'))).ToString() }
     # The older kind of address is a number with its bytes in the order of the network.
-    if ($to -match '^\d+$') { $to = ([System.Net.IPAddress][System.BitConverter]::GetBytes([uint32]$to)).ToString() }
+    elseif ($to -match '^\d+$') { $to = ([System.Net.IPAddress][System.BitConverter]::GetBytes([uint32]$to)).ToString() }
     if ($to -match '^(127\.|::1$|0\.0\.0\.0$|::$)') { return }
-    $outside["$($names[$process]) to ${to}:$([System.Net.IPAddress]::NetworkToHostOrder([int16][System.BitConverter]::ToInt16([System.BitConverter]::GetBytes([uint16]$data['dport']), 0)) -band 0xffff)"]++
+    $outside["event $($_.Id), $($data['size']) bytes, address $($data['daddr']): $($names[$process]) to ${to}:$([System.Net.IPAddress]::NetworkToHostOrder([int16][System.BitConverter]::ToInt16([System.BitConverter]::GetBytes([uint16]$data['dport']), 0)) -band 0xffff)"]++
 }
 "$($names.Count) processes, $events events of the whole computer"
 if ($outside.Count) {
