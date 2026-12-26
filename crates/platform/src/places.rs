@@ -102,14 +102,7 @@ fn system() -> Option<Places> {
         bases,
         personal,
         downloads: all(&[FOLDERID_Downloads]),
-        system: all(&[
-            FOLDERID_Windows,
-            FOLDERID_ProgramFiles,
-            FOLDERID_ProgramFilesX64,
-            FOLDERID_ProgramFilesX86,
-            FOLDERID_ProgramData,
-            FOLDERID_Public,
-        ]),
+        system: all(&[FOLDERID_Windows, FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX64, FOLDERID_ProgramFilesX86, FOLDERID_ProgramData, FOLDERID_Public]),
         programs: all(&[FOLDERID_UserProgramFiles]),
         // Windows installs the program into "PhClean" beside it, and removes that folder with the program.
         own: local.join("PhClean Data"),

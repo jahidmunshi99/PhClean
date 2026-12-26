@@ -95,17 +95,17 @@ The folder names of Chrome, Edge and Firefox were checked in Phase 4. On Linux, 
 
 ### Rules for 1.0
 
-The files are in [`rules/`](../../rules): 12 for Windows, 12 for macOS and 11 for Linux. **All of them are REVIEW now.** The class below is the goal after the test with the real app.
+The files are in [`rules/`](../../rules): 12 for Windows, 12 for macOS and 11 for Linux. A rule becomes SAFE for one system only when the [test with the real app](../project/test-reports/2026-12-26-platforms.md) passed there. All others are REVIEW.
 
-| Group | Windows | macOS | Linux | Class, planned |
+| Group | Windows | macOS | Linux | Class |
 |---|---|---|---|---|
 | Browser cache: Chrome, Edge, Firefox | Yes | Yes | Yes | SAFE |
 | Browser cache: Safari | | Yes, if access allows | | SAFE |
-| Thumbnail cache | Yes | | Yes | SAFE |
+| Thumbnail cache | Yes | | Yes | REVIEW. SAFE after proof: the automatic computers make no thumbnails |
 | Temporary files | Older than 7 days | Older than 7 days | Older than 10 days | REVIEW |
 | Crash reports and dumps | Yes | Yes | No, they need administrator rights | REVIEW |
 | Logs of named apps | Yes | Yes | Yes | REVIEW |
-| Caches of named apps | Yes | Yes | Yes | SAFE after proof |
+| Cache of VS Code | Yes | Yes | Yes | SAFE |
 | Developer caches: npm, pip, Cargo, Gradle | Off by default | Off by default | Off by default | REVIEW |
 | Trash | Own screen | Own screen | Own screen | Never automatic |
 
