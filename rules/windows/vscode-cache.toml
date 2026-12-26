@@ -2,7 +2,7 @@
 id = "win.vscode.cache"
 name = "Visual Studio Code cache"
 category = "app-cache"
-class = "REVIEW"
+class = "SAFE"
 reason = "Prepared copies of the program's own code. Visual Studio Code makes them again and deletes old ones itself."
 effect = "The next start takes a little longer."
 source = "https://github.com/microsoft/vscode/blob/main/src/vs/code/electron-utility/sharedProcess/contrib/codeCacheCleaner.ts"

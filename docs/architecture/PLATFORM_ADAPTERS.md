@@ -50,7 +50,7 @@ Paths longer than 260 characters are supported. Dates and sizes come from the fo
 | Space | Volume values for available and "important" space | Purgeable space shown separately |
 | Trash | `trashItem(at:resultingItemURL:)` | Apple advises to [try and handle failure](https://developer.apple.com/forums/thread/831369), not to predict |
 
-**Access on macOS 27.3 and later.** The app starts with what it can see. For each area without access it explains the benefit and opens the right settings page. It tests access by reading a folder, because [no call reports it](https://developer.apple.com/forums/thread/841091). It never asks for full access as the first choice, and every tool works without it.
+**Access on macOS 27.3 and later.** The app starts with what it can see. For each area without access it explains the benefit and opens the right settings page. It tests access by reading a folder, because [no call reports it](https://developer.apple.com/forums/thread/841091). It never asks for full access as the first choice, and every tool works without it. **Phase 7:** a button in Settings opens the page Privacy & Security. PhClean cannot open one place directly, and only a real Mac with 27.3 can show if this is clear enough.
 
 ## Linux
 

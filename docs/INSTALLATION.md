@@ -28,10 +28,10 @@ Compare the SHA-256 checksum with the one on the releases page:
 
 Uninstall PhClean like any other program. On a Mac, move it to the Trash. **Your history and settings stay.** Delete their folder yourself if you want them gone:
 
-| System | Folder |
-|---|---|
-| Windows | `%LOCALAPPDATA%\PhClean Data` |
-| macOS | `~/Library/Application Support/PhClean` |
-| Linux | `~/.local/share/phclean` |
+| System | History and settings | Folder of the web view, without content about you |
+|---|---|---|
+| Windows | `%LOCALAPPDATA%\PhClean Data` | `%LOCALAPPDATA%\org.phclean.app` |
+| macOS | `~/Library/Application Support/PhClean` | `~/Library/WebKit/org.phclean.app`, `~/Library/Caches/org.phclean.app` |
+| Linux | `~/.local/share/phclean` | `~/.local/share/org.phclean.app` |
 
- **Put back anything you still need before you remove PhClean**, because single files from a cleaning can only be put back with its History. The files themselves stay in the Recycle Bin or Trash.
+**Put back anything you still need before you remove PhClean**, because single files from a cleaning can only be put back with its History. The files themselves stay in the Recycle Bin or Trash.

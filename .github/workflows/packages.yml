@@ -2,15 +2,17 @@ name: Packages
 
 on:
   push:
-    branches: [main, feat/phase-7-platforms]
+    branches: [main]
+    paths: ["app/**", "crates/**", "rules/**", "tools/test/install*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/packages.yml"]
+  pull_request:
     paths: ["app/**", "crates/**", "rules/**", "tools/test/install*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/packages.yml"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: packages-${{ github.ref }}
-  cancel-in-progress: false
+  group: packages-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 defaults:
   run:

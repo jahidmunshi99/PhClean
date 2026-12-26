@@ -2,15 +2,17 @@ name: Platforms
 
 on:
   push:
-    branches: [main, feat/phase-7-platforms]
+    branches: [main]
+    paths: ["app/**", "crates/**", "rules/**", "tools/test/real-apps*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/platforms.yml"]
+  pull_request:
     paths: ["app/**", "crates/**", "rules/**", "tools/test/real-apps*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/platforms.yml"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: platforms-${{ github.ref }}
-  cancel-in-progress: false
+  group: platforms-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 defaults:
   run:

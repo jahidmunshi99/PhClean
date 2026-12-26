@@ -183,7 +183,21 @@ fn each_rule_finds_exactly_its_files() {
 }
 
 /// These passed `tools/test/real-apps.py` with the real app: clean, start again, nothing lost. Only then may a rule be SAFE.
-const PROVEN: &[&str] = &["mac.chrome.cache", "mac.edge.cache", "mac.firefox.cache", "mac.safari.cache", "mac.vscode.cache", "linux.chrome.cache", "linux.edge.cache", "linux.firefox.cache", "linux.vscode.cache"];
+const PROVEN: &[&str] = &[
+    "mac.chrome.cache",
+    "mac.edge.cache",
+    "mac.firefox.cache",
+    "mac.safari.cache",
+    "mac.vscode.cache",
+    "linux.chrome.cache",
+    "linux.edge.cache",
+    "linux.firefox.cache",
+    "linux.vscode.cache",
+    "win.chrome.cache",
+    "win.edge.cache",
+    "win.firefox.cache",
+    "win.vscode.cache",
+];
 
 #[test]
 fn the_rules_of_all_systems_are_valid() {
