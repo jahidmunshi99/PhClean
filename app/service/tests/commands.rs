@@ -137,7 +137,8 @@ fn strange_input_is_refused() {
     assert_eq!(code(&app, "create_plan", json!({ "scan": 1, "tool": "rules", "path": "/", "method": "trash" })), "BAD_INPUT", "unknown field");
     let open: Vec<_> = found["rows"].as_array().unwrap().iter().filter(|r| r["locked"].is_null()).map(|r| r["id"].clone()).collect();
     if let Ok(p) = app.call("create_plan", plan(json!(open), "delete")) {
-        assert_eq!(p["files"], 0, "no rule may delete for good");
+        let lines = p["lines"].as_array().unwrap();
+        assert!(lines.iter().all(|l| l["class"] == "safe" || l["files"] == 0), "only safe rules may delete for good: {lines:?}");
         assert_eq!(code(&app, "execute_plan", json!({ "plan": p["id"] })), "NOT_CONFIRMED");
     }
     assert_eq!(code(&app, "create_plan", json!({ "scan": found["scan"], "tool": "large_files", "items": [1], "method": "trash" })), "OLD_SCAN");

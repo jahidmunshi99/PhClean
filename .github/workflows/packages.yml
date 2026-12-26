@@ -1,0 +1,91 @@
+name: Packages
+
+on:
+  push:
+    branches: [main, feat/phase-7-platforms]
+    paths: ["app/**", "crates/**", "rules/**", "tools/test/install*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/packages.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Builds the packages, installs the full version, starts it and removes it again. Only the version that cannot change files
+  # is kept for people. The full version comes with the release.
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, windows-11-arm, macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PHCLEAN_THROWAWAY: "true"
+      CI: "true"
+      CARGO_PROFILE_CHECKED_STRIP: "true"
+      # The Mac version for people runs on both kinds of Mac.
+      TARGET: ${{ matrix.os == 'macos-26' && '--target universal-apple-darwin' || '' }}
+      BUNDLES: ${{ startsWith(matrix.os, 'windows') && 'nsis' || startsWith(matrix.os, 'macos') && 'dmg' || 'deb,rpm,appimage' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf xvfb
+      - if: matrix.os == 'macos-26'
+        run: rustup target add x86_64-apple-darwin
+      - run: npm ci
+        working-directory: app
+      - run: npx tauri build --config src-tauri/tauri.full.json $TARGET --bundles "$BUNDLES" -- --locked
+        working-directory: app
+      - if: runner.os != 'Windows'
+        run: |
+          find target -path '*release/bundle/*' \( -name '*.deb' -o -name '*.AppImage' -o -name '*.dmg' \) -print0 | xargs -0 -n1 tools/test/install.sh
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: tools/test/as-person.ps1 "pwsh -NoProfile -File tools\test\install-windows.ps1 `"$((Get-ChildItem target\release\bundle\nsis\*.exe).FullName)`""
+      - run: npx tauri build --config src-tauri/tauri.look.json --features look $TARGET --bundles "$BUNDLES" -- --profile checked --locked
+        working-directory: app
+      - run: mkdir look && find target -path '*checked/bundle/*' \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*-setup.exe' \) -exec cp {} look/ \;
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phclean-look-${{ matrix.os }}
+          path: look/
+          if-no-files-found: error
+          retention-days: 30
+
+  # Fedora has no computers at GitHub. A container has its programs and libraries, but the kernel of Ubuntu.
+  fedora:
+    needs: packages
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    container: fedora:latest
+    timeout-minutes: 45
+    steps:
+      - run: |
+          dnf install -y -q git cargo rust clippy gcc sudo jq xorg-x11-server-Xvfb procps-ng which >/dev/null
+          useradd -m me
+          echo 'me ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/me
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: phclean-look-ubuntu-24.04
+          path: look
+      - run: |
+          grep PRETTY /etc/os-release | tee -a "$GITHUB_STEP_SUMMARY"
+          chown -R me .
+          end=0
+          sudo -u me env PHCLEAN_THROWAWAY=true GITHUB_STEP_SUMMARY=/tmp/summary tools/test/install.sh look/*.rpm || end=$?
+          cat /tmp/summary >> "$GITHUB_STEP_SUMMARY"
+          exit $end
+      - if: ${{ !cancelled() }}
+        run: sudo -u me -i bash -c "cd '$PWD' && RUSTUP_TOOLCHAIN= cargo test --locked --no-fail-fast"
