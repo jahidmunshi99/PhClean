@@ -15,11 +15,17 @@ $program = "$place\phclean.exe"
 if (-not (Test-Path $program)) { Fail "no program in $place" }
 Write-Host "Installed in $place"
 
+# Does a program have the notes open? Notes of an earlier start prove nothing. Windows refuses to open them alone while it does.
+function Test-Engine {
+  if (-not (Test-Path "$folder\phclean.db")) { return $false }
+  try { [IO.File]::Open("$folder\phclean.db", 'Open', 'Read', 'None').Close(); return $false } catch [IO.IOException] { return $true }
+}
+
 # Starts the program, waits for its engine and its window, and closes it like a person does.
 function Try-Program($program) {
   Start-Process $program
-  for ($n = 0; $n -lt 60 -and -not (Test-Path "$folder\phclean.db"); $n++) { Start-Sleep -Milliseconds 500 }
-  if (-not (Test-Path "$folder\phclean.db")) { Fail 'it did not start' }
+  for ($n = 0; $n -lt 60 -and -not (Test-Engine); $n++) { Start-Sleep -Milliseconds 500 }
+  if (-not (Test-Engine)) { Fail 'it did not start' }
   Start-Sleep 3
   $running = Get-Process phclean -ErrorAction SilentlyContinue
   if (-not $running) { Fail 'it ended by itself' }

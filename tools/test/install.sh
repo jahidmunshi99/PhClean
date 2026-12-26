@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs a package, starts it, removes it, and looks at what is left. Linux and macOS.
-# The program shows that its engine started by creating its notes in the folder of the user.
+# The program shows that its engine started by opening its notes in the folder of the user.
 # With a newer package as the second argument, it updates before it removes. The notes of the user must stay the same file.
 # Usage: install.sh <package> [<newer package>]
 set -eu
@@ -10,7 +10,13 @@ package=$(realpath "$1"); next=${2:+$(realpath "$2")}
 case $(uname) in Darwin) own="$HOME/Library/Application Support/PhClean" ;; *) own="${XDG_DATA_HOME:-$HOME/.local/share}/phclean" ;; esac
 # The version that only looks keeps its notes in a marked temporary folder instead.
 look=; kept='the notes of the user'; case $(basename "$package") in *Look*|*look*) look=yes; kept="nothing"; own=$(mktemp -d)/none ;; esac
-notes() { if [ -n "$look" ]; then ls "${TMPDIR:-/tmp}"/phclean-test-"$(pgrep -x phclean | head -1)"-*/PhClean/phclean.db >/dev/null 2>&1; else [ -s "$own/phclean.db" ]; fi; }
+# Is the program running, with its engine open? Notes of an earlier start prove nothing, so it must hold them open itself.
+notes() {
+  pid=$(pgrep -x phclean | head -1); [ -n "$pid" ] || return 1
+  if [ -n "$look" ]; then ls "${TMPDIR:-/tmp}"/phclean-test-"$pid"-*/PhClean/phclean.db >/dev/null 2>&1
+  elif [ "$(uname)" = Linux ]; then readlink "/proc/$pid/fd/"* 2>/dev/null | grep -qx "$own/phclean.db"
+  else lsof -a -p "$pid" "$own/phclean.db" >/dev/null 2>&1; fi
+}
 say() { echo "| $(basename "$package") | $1 |" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 number() { ls -i "$own/phclean.db" | awk '{ print $1 }'; }
 start() { # the program and its arguments

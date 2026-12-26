@@ -32,6 +32,7 @@ An AppImage and the ZIP are only files, so there is nothing to install or remove
 - Tools of the build system were collected together with the packages for Linux. Only packages of PhClean are taken now.
 - Making the DMG failed once on the Intel Mac, because the system was still reading the disk image. Its search is now off on that computer.
 - On Linux, the first start in the test took 28 seconds, and once more than the 30 that were allowed. The reason is not in PhClean: GTK waits 25 seconds for a service of the desktop, which had no screen on that computer. Shown by a test with a service that hangs: 25.3 seconds, and 0.8 without it. The test now has a whole desktop session and writes down the time. The [help page](../TROUBLESHOOTING.md) names the way out for users.
+- The test of an update only saw that a program was running, because the history was already there from the first start. It now has to be open in the program itself.
 - The number of the version was written in three places. It is now in one, and the test for the attacks was adjusted to it.
 
 ## Remaining
