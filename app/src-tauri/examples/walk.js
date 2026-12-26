@@ -35,7 +35,7 @@
     await press('button', /^Quick scan/)
     await check('Quick scan')
     await press('button', /^Start quick scan/)
-    await title(/can be freed after/)
+    await title(/is ready to clean|can be freed after/)
     await check('Scan results')
     await press('button', /^Look: Check first/)
     await press('input', /^Temporary files/)

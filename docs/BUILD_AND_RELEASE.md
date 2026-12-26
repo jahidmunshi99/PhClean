@@ -25,12 +25,20 @@ npm run unit            tests of the interface
 npx tauri build         packages for this system
 ```
 
+One source gives three versions ([decision 0015](decisions/0015-details-from-the-platforms.md)). Only the last one can remove real files:
+
+| Version | Command, in `app` |
+|---|---|
+| Practice | `npx tauri build -- --profile checked` |
+| Look | `npx tauri build --config src-tauri/tauri.look.json --features look -- --profile checked` |
+| Full | `npx tauri build --config src-tauri/tauri.full.json` |
+
 ## Packages
 
 | System | Package | Signed in 1.0 |
 |---|---|---|
 | Windows x64 | Installer for the current user (NSIS), portable ZIP if it works | Open |
-| macOS | DMG for Apple silicon, DMG for Intel | Open |
+| macOS | One DMG for Apple and Intel chips | Open |
 | Linux x64 | AppImage, DEB, RPM | Checksums. Package signature open |
 
 **Signing is not decided** (decision D-8, needed before Phase 9). Without it, Windows shows a strong warning, and macOS users must allow the app in System Settings. A package is called signed or notarized only if it really is.

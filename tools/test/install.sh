@@ -7,7 +7,7 @@ set -eu
 package=$(realpath "$1")
 case $(uname) in Darwin) own="$HOME/Library/Application Support/PhClean" ;; *) own="${XDG_DATA_HOME:-$HOME/.local/share}/phclean" ;; esac
 # The version that only looks keeps its notes in a marked temporary folder instead.
-look=; case $(basename "$package") in *Look*|*look*) look=yes; own=$(mktemp -d)/none ;; esac
+look=; kept='the notes of the user'; case $(basename "$package") in *Look*|*look*) look=yes; kept="nothing"; own=$(mktemp -d)/none ;; esac
 notes() { if [ -n "$look" ]; then ls "${TMPDIR:-/tmp}"/phclean-test-"$(pgrep -x phclean | head -1)"-*/PhClean/phclean.db >/dev/null 2>&1; else [ -s "$own/phclean.db" ]; fi; }
 say() { echo "| $(basename "$package") | $1 |" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 start() { # the program and its arguments
@@ -47,4 +47,6 @@ case $package in
 esac
 # The notes hold the list for putting files back. They stay on purpose, and the guide says how to remove them.
 [ -n "$look" ] || [ -s "$own/phclean.db" ] || { say '**FAIL**, the notes of the user are gone'; exit 1; }
-say 'PASS: installed, started, removed. Nothing left but the notes of the user'
+# The web view of the system keeps a folder of its own for each program.
+left=$(cd "$HOME" && ls -d "${XDG_DATA_HOME:-.local/share}"/org.phclean.* .cache/org.phclean.* Library/{WebKit,Caches,Preferences}/org.phclean.* 2>/dev/null | tr '\n' ' ' || true)
+say "PASS: installed, started, removed. Left: $kept${left:+, and from the web view: $left}"

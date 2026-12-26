@@ -1,6 +1,6 @@
 # Compatibility
 
-**Status:** plan. **There is no app, so no system is supported yet.** The engine passed its tests with made-up files on the systems below, see the [Phase 5 test report](project/test-reports/2026-12-25-engine.md). "Planned" is not a promise.
+**Status:** tested on automatic computers, **not released yet, so no system is supported yet.** The full version cleaned the caches of real apps there, see the [Phase 7 test report](project/test-reports/2026-12-26-platforms.md). Real computers of people still have to follow.
 
 ## Systems
 
@@ -16,7 +16,7 @@
 
 **Full** means tests for each release. **Second** means tests where a computer is available, with known problems listed. Windows 10 lost normal support from Microsoft in October 2025. macOS 27 does not run on Intel Macs.
 
-## Features planned for 1.0
+## Features in 1.0
 
 | Feature | Windows | macOS | Linux |
 |---|---|---|---|

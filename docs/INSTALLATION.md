@@ -1,6 +1,6 @@
 # Installation
 
-**There is no download yet.** Any program that calls itself PhClean today does not come from this project.
+**There is no release yet.** Two versions for trying exist, and neither can remove your files: the [practice version](phase-6/TRY_IT.md) with made-up files, and the [look version](phase-7/LOOK_VERSION.md), which shows your real ones. Any other program that calls itself PhClean today does not come from this project.
 
 Releases will appear only on the [releases page](https://github.com/jahidmunshi99/PhClean/releases) of this repository.
 
@@ -26,4 +26,12 @@ Compare the SHA-256 checksum with the one on the releases page:
 
 ## Uninstall
 
-Planned: removing PhClean leaves your history and settings unless you ask to delete them. **Put back anything you still need before you remove PhClean**, because single files from a cleaning can only be put back with its History. The files themselves stay in the Recycle Bin or Trash.
+Uninstall PhClean like any other program. On a Mac, move it to the Trash. **Your history and settings stay.** Delete their folder yourself if you want them gone:
+
+| System | Folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\PhClean Data` |
+| macOS | `~/Library/Application Support/PhClean` |
+| Linux | `~/.local/share/phclean` |
+
+ **Put back anything you still need before you remove PhClean**, because single files from a cleaning can only be put back with its History. The files themselves stay in the Recycle Bin or Trash.

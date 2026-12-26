@@ -29,4 +29,5 @@ if (Get-ItemProperty $apps | Where-Object DisplayName -eq 'PhClean') { Fail 'Win
 $links = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:USERPROFILE\Desktop" -Recurse -Filter '*PhClean*.lnk' -ErrorAction SilentlyContinue
 if ($links) { Fail "left: $links" }
 if (-not (Test-Path "$folder\phclean.db")) { Fail 'the notes of the user are gone' }
-Say "PASS: installed, started with the window `"$title`", removed. Nothing left but the notes of the user"
+$web = if (Test-Path "$env:LOCALAPPDATA\org.phclean.app") { ', and from the web view: AppData\Local\org.phclean.app' }
+Say "PASS: installed, started with the window `"$title`", removed. Left: the notes of the user$web"
