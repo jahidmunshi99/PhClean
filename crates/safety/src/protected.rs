@@ -71,7 +71,7 @@ pub fn list(places: &Places) -> Vec<Guarded> {
         use phclean_platform::Base;
         add(root, &["Boot", "Recovery", "EFI", "System Volume Information"], Reason::System);
         if let Some(local) = places.base(Base::LocalAppData) {
-            add(local, &["Programs", r"Microsoft\WindowsApps"], Reason::Programs);
+            add(local, &["Programs", "PhClean", r"Microsoft\WindowsApps"], Reason::Programs);
             add(local, &[r"Microsoft\Credentials", r"Microsoft\Vault", r"Microsoft\Protect"], Reason::Credentials);
             add(
                 local,

@@ -40,6 +40,7 @@
     "allow-add-exclusion",
     "allow-remove-exclusion",
     "allow-get-access",
+    "allow-open-privacy-settings",
     "allow-get-stored",
     "allow-forget-scan",
     "allow-clear-history",

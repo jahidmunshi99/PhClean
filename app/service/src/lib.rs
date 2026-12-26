@@ -106,6 +106,7 @@ commands! {
     add_exclusion(types::AddExclusion),
     remove_exclusion(types::RemoveExclusion),
     get_access(),
+    open_privacy_settings(),
     get_stored(),
     forget_scan(),
     clear_history(),

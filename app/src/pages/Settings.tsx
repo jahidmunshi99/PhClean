@@ -179,6 +179,9 @@ export function Access() {
       {!all && !problem && <Loading title={t('access.checking')} />}
       {all && (
         <>
+          {overview?.system === 'macos' && overview.mode !== 'practice' && all.some((p) => p.state !== 'open') && (
+            <Note action={<Button onClick={() => void call('open_privacy_settings').catch((e: unknown) => setProblem(failure(e)))}>{t('access.mac.act')}</Button>}>{t('access.mac')}</Note>
+          )}
           {all.every((p) => p.state === 'open') && <p className="field mark safe"><Icon as={CircleCheck} />{t('access.all')}</p>}
           <Table name={t('settings.access')} columns={[{ text: t('access.place') }, { text: t('settings.access') }, { text: t('access.means'), look: 'opt' }]}>
             {all.map((p) => (

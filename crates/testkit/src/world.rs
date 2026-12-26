@@ -44,7 +44,7 @@ impl World {
                 (Base::Temp, data.join("Local").join("Temp")),
             ];
             let system = ["Windows", "Program Files", "Program Files (x86)", "ProgramData"].map(|n| root.join(n)).to_vec();
-            (bases, system, data.join("Local").join("PhClean"))
+            (bases, system, data.join("Local").join("PhClean Data"))
         } else if cfg!(target_os = "macos") {
             let library = home.join("Library");
             let bases = vec![

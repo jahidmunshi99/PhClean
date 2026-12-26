@@ -109,7 +109,8 @@ fn system() -> Option<Places> {
             FOLDERID_UserProgramFiles,
             FOLDERID_Public,
         ]),
-        own: local.join("PhClean"),
+        // Windows installs the program into "PhClean" beside it, and removes that folder with the program.
+        own: local.join("PhClean Data"),
         home,
     })
 }

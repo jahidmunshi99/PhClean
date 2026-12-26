@@ -144,6 +144,10 @@ impl App {
         Ok(all.into_iter().filter(|a| a.state != "missing").collect())
     }
 
+    pub fn open_privacy_settings(&self) -> Reply<()> {
+        if self.shared.desktop.open_privacy_settings() { Ok(()) } else { Err(Failure::new("NOT_SHOWN")) }
+    }
+
     pub fn get_stored(&self) -> Reply<Stored> {
         let (engine, session) = (&self.shared.engine, lock(&self.shared.session));
         let trees = session.quick.iter().map(|q| q.quick.scan.tree.memory()).chain(session.deep.iter().map(|d| d.scan.tree.memory()));
