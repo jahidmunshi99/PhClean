@@ -8,8 +8,9 @@
 | 2026-12-25 | 4 | Proof of concept: safe moves, Trash, recovery, speed, window, packages | [Report](2026-12-25-proof-of-concept.md) |
 | 2026-12-25 | 5 | Engine: sudden ends, power cuts, swapped files, Trash, volumes, speed | [Report](2026-12-25-engine.md) |
 | 2026-12-25 | 6 | Interface: all pages, keyboard, accessibility, real window on seven computers | [Report](2026-12-25-interface.md) |
+| 2026-12-26 | 7 | Platforms: real browsers and tools, real Trash, installing and removing | [Report](2026-12-26-platforms.md) |
 
-The app was tested only as a practice version with made-up files.
+The full version was tested only on throwaway computers.
 
 ## Form for a report
 

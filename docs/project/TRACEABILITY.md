@@ -1,6 +1,6 @@
 # Requirements traceability matrix
 
-Every requirement has a design or a recorded reason for waiting. **READY FOR REVIEW** means: a passing test is linked in the row, with the results in the reports of [Phase 5](test-reports/2026-12-25-engine.md) and [Phase 6](test-reports/2026-12-25-interface.md). No requirement is COMPLETED, because nothing was tested with real files yet. **PROPOSED** rows name the planned proof. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
+Every requirement has a design or a recorded reason for waiting. **READY FOR REVIEW** means: a passing test is linked in the row, with the results in the reports of [Phase 5](test-reports/2026-12-25-engine.md), [Phase 6](test-reports/2026-12-25-interface.md) and [Phase 7](test-reports/2026-12-26-platforms.md). No requirement is COMPLETED, because no release exists yet. **PROPOSED** rows name the planned proof. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
 
 | ID | Design | Proof, or planned proof | Status |
 |---|---|---|---|
@@ -9,18 +9,18 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | DSH-03 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | DSH-04 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | DSH-05 | [DATA_MODEL](../architecture/DATA_MODEL.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
-| JNK-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
+| JNK-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
 | JNK-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
 | JNK-03 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/rules](../../crates/core/tests/rules.rs). Limited access of macOS 27.3 (P4-04) is untested | READY FOR REVIEW |
-| JNK-04 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs). Without crash reports ([0013](../decisions/0013-details-from-the-engine.md)) | READY FOR REVIEW |
+| JNK-04 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs). Without crash reports ([0013](../decisions/0013-details-from-the-engine.md)), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
 | JNK-05 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [safety/policy](../../crates/safety/tests/policy.rs), [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
 | JNK-06 | None in 1.0 | Later (D-4) | DEFERRED |
 | JNK-07 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | Later. Test that both folders are refused | DEFERRED |
-| CCH-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
-| CCH-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [core/rules](../../crates/core/tests/rules.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
-| CCH-03 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
-| CCH-04 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [safety/policy](../../crates/safety/tests/policy.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
-| CCH-05 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
+| CCH-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [cleaning](../../app/e2e/clean.spec.ts), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
+| CCH-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [core/rules](../../crates/core/tests/rules.rs), [cleaning](../../app/e2e/clean.spec.ts), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
+| CCH-03 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [safety/policy](../../crates/safety/tests/policy.rs), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
+| CCH-04 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [safety/policy](../../crates/safety/tests/policy.rs), [cleaning](../../app/e2e/clean.spec.ts), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
+| CCH-05 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
 | CCH-06 | None in 1.0 | Later (D-4) | DEFERRED |
 | DUP-01 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
 | DUP-02 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
@@ -43,7 +43,7 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | LRG-01 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
 | LRG-02 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs), [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | LRG-03 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
-| TRS-01 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/real_trash](../../crates/clean/tests/real_trash.rs) | READY FOR REVIEW |
+| TRS-01 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/real_trash](../../crates/clean/tests/real_trash.rs), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
 | TRS-02 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/real_trash](../../crates/clean/tests/real_trash.rs) | READY FOR REVIEW |
 | TRS-03 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [commands](../../app/service/tests/commands.rs), [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | TRS-04 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/real_trash](../../crates/clean/tests/real_trash.rs), [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
@@ -54,7 +54,7 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | SET-02 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | SET-03 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | SAF-01 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
-| SAF-02 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| SAF-02 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts), [real apps](../../tools/test/real-apps.py) | READY FOR REVIEW |
 | SAF-03 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
 | SAF-04 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md), [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [clean/hostile](../../crates/clean/tests/hostile.rs) | READY FOR REVIEW |
 | SAF-05 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [safety/policy](../../crates/safety/tests/policy.rs), [platform/folder](../../crates/platform/tests/folder.rs), [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |

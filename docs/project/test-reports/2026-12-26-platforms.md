@@ -21,13 +21,40 @@ The full version of PhClean did the cleaning, with the commands that the window 
 
 ## Real apps
 
-@@APPS@@
+All passed ([run of commit 50d702c](https://github.com/jahidmunshi99/PhClean/actions/runs/51918355909)). The numbers are what one cleaning took away. No other file of any app changed.
+
+| App | Windows Server 2025 | Windows 11 ARM | macOS 15 | macOS 26 | Ubuntu 24.04 | Ubuntu 26.04 |
+|---|---|---|---|---|---|---|
+| Chrome | 28 files, 11.0 MB | 28 files, 10.0 MB | 21 files, 4.6 MB | 21 files, 4.6 MB | 21 files, 5.0 MB | 21 files, 5.0 MB |
+| Edge | 29 files, 10.7 MB | 29 files, 10.7 MB | 22 files, 5.3 MB | 22 files, 5.3 MB | 22 files, 5.3 MB | 22 files, 5.3 MB |
+| Firefox | 22 files, 42.2 MB | 213 files, 48.3 MB | 22 files, 41.4 MB | 22 files, 41.4 MB | 21 files, 27.1 MB | 21 files, 27.0 MB |
+| Firefox from Snap | Does not exist there | Does not exist there | Does not exist there | Does not exist there | 68 files, 57.3 MB | 71 files, 57.3 MB |
+| Chrome from Flatpak | Does not exist there | Does not exist there | Does not exist there | Does not exist there | 21 files, 9.6 MB | 21 files, 9.6 MB |
+| Firefox from Flatpak | Does not exist there | Does not exist there | Does not exist there | Does not exist there | 39 files, 32.7 MB | 38 files, 32.8 MB |
+| Safari | Does not exist there | Does not exist there | 41 files, 5.3 MB | 42 files, 5.4 MB | Does not exist there | Does not exist there |
+| npm | 12 files, 7.2 MB | 12 files, 7.2 MB | 12 files, 7.2 MB | 12 files, 7.2 MB | 12 files, 7.2 MB | 12 files, 7.2 MB |
+| pip | 30 files, 1.1 MB | 30 files, 1.1 MB | 36 files, 3.3 MB | 36 files, 3.3 MB | 30 files, 1.2 MB | 30 files, 1.2 MB |
+| Cargo | 1 files, 0.0 MB | 1 files, 0.0 MB | 53 files, 8.6 MB | 53 files, 8.6 MB | 50 files, 10.5 MB | 50 files, 10.5 MB |
+| Gradle | 6 files, 0.4 MB | 6 files, 0.4 MB | 6 files, 0.4 MB | 6 files, 0.4 MB | 6 files, 0.4 MB | 6 files, 0.4 MB |
+| VS Code, caches and logs | 62 files, 17.3 MB | 56 files, 17.2 MB | 57 files, 17.0 MB | 58 files, 17.2 MB | 60 files, 17.3 MB | 60 files, 17.3 MB |
+| Temporary files | Passed | Passed | Passed | Passed | Passed | Passed |
 
 Rules that passed on a system are SAFE there. Rules for developer tools, logs and temporary files stay "Check first", as designed.
 
 ## Packages
 
-@@PACKAGES@@
+All passed ([run of commit fb6ab56](https://github.com/jahidmunshi99/PhClean/actions/runs/51921415241)).
+
+| Package | Tested on | Result | Left behind |
+|---|---|---|---|
+| Windows installer, x64 | Windows Server 2025 | Installed, started, removed | Notes, folder of the web view |
+| Windows installer, ARM | Windows 11 ARM | Installed, started, removed | Notes, folder of the web view |
+| DMG, universal | macOS 26, Apple chip | Installed, started, removed | Notes, two folders of the web view |
+| DMG, Intel | macOS 15, Intel | Installed, started, removed | Notes, two folders of the web view |
+| DEB and AppImage | Ubuntu 24.04 | Installed, started, removed | Notes, folder of the web view |
+| RPM, look version | Container with Fedora 45 | Installed, started, removed | Folder of the web view |
+
+The tests of the engine also passed in the Fedora container. No package is signed.
 
 Removing a package leaves two folders on purpose or by the system: the notes with history and settings, and a folder of the web view. [Installation](../../INSTALLATION.md#uninstall) names both.
 
