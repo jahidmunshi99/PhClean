@@ -19,8 +19,10 @@ if (-not (Test-Path "$folder\phclean.db")) { Fail 'it did not start' }
 Start-Sleep 3
 $running = Get-Process phclean -ErrorAction SilentlyContinue
 if (-not $running) { Fail 'it ended by itself' }
+# The engine starts first, the window can need longer on a busy computer.
+for ($n = 0; $n -lt 60 -and $running.MainWindowHandle -eq 0; $n++) { Start-Sleep -Milliseconds 500; $running.Refresh() }
 $title = $running.MainWindowTitle
-$running.CloseMainWindow() | Out-Null
+if (-not $running.CloseMainWindow()) { Fail 'it shows no window' }
 if (-not $running.WaitForExit(15000)) { Fail 'it did not close' }
 Start-Process ($entry.UninstallString.Trim('"')) '/S' -Wait
 for ($n = 0; $n -lt 40 -and (Test-Path $program); $n++) { Start-Sleep -Milliseconds 500 }
