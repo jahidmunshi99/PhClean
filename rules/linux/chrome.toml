@@ -17,5 +17,16 @@ base = "Cache"
 path = "google-chrome/{profile}/Code Cache"
 profile = ["Default", "Profile *"]
 
+# From Flathub.
+[[location]]
+base = "Home"
+path = ".var/app/com.google.Chrome/cache/google-chrome/{profile}/Cache"
+profile = ["Default", "Profile *"]
+
+[[location]]
+base = "Home"
+path = ".var/app/com.google.Chrome/cache/google-chrome/{profile}/Code Cache"
+profile = ["Default", "Profile *"]
+
 [conditions]
 not_running = ["chrome"]

@@ -49,7 +49,7 @@ export function Settings() {
       </section>
       <section>
         <h2 className="gap">{t('settings.cleaning')}</h2>
-        <Line title={t('settings.first')} text={t('settings.first.text')}>{() => <b>{t('trash')}</b>}</Line>
+        {list('first_method', t('settings.first'), t('settings.first.text'), 'trash', [['trash', t('trash')], ['ask', t('settings.first.ask')]])}
         {list('history_days', t('settings.history'), t('settings.history.text'), '90', [['30', t('settings.days', { days: 30 })], ['90', t('settings.days', { days: 90 })], ['365', t('settings.year')]])}
       </section>
     </SettingsPage>
@@ -198,7 +198,7 @@ export function Access() {
 export function About() {
   const { overview } = useApp()
   const drive = overview?.drives.find((d) => d.home)
-  const facts = [[t('about.version'), overview?.version ?? ''], [t('about.system'), t(`about.${overview?.system ?? 'linux'}` as 'about.linux')], [t('about.drive'), drive ? `${drive.file_system}, ${size(drive.total)}` : ''], [t('about.practice'), t('about.practice.text')]] as const
+  const facts = [[t('about.version'), overview?.version ?? ''], [t('about.system'), t(`about.${overview?.system ?? 'linux'}` as 'about.linux')], [t('about.drive'), drive ? `${drive.file_system}, ${size(drive.total)}` : ''], [t('about.practice'), t(`about.${overview?.mode ?? 'practice'}.text`)]] as const
   return (
     <SettingsPage at="about" text={t('about.text')}>
       <div className="field about">

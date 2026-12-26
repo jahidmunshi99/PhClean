@@ -180,7 +180,7 @@ export function App() {
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="frame" onKeyDown={arrows}>
       <section className="notices" aria-label={t('notices')}>
-        {overview?.practice && <p className="practice"><Rich text={t('practice')} /></p>}
+        {overview && overview.mode !== 'real' && <p className="practice"><Rich text={t(overview.mode)} /></p>}
         {overview?.administrator && <Note kind="warn"><Rich text={t('administrator')} /></Note>}
         {overview?.damaged && <Note kind="warn"><Rich text={t('damaged')} /></Note>}
         {failed && <Note kind="err" action={<Button onClick={() => set({ problem: null })}>{t('close')}</Button>}><b>{failed.title}.</b> {failed.text}</Note>}

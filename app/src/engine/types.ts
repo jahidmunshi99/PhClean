@@ -221,15 +221,16 @@ export type KindTotal = { kind: string, bytes: number, files: number, };
 
 export type Method = "trash" | "delete";
 
+/**
+ * Which files this version of PhClean works with.
+ */
+export type Mode = "practice" | "look" | "real";
+
 export type Overview = { 
 /**
  * `windows`, `macos` or `linux`.
  */
-system: string, 
-/**
- * All files are made up.
- */
-practice: boolean, administrator: boolean, version: string, drives: Array<Drive>, last: Summary | null, last_cleaning: Run | null, recovery: Recovery | null, 
+system: string, mode: Mode, administrator: boolean, version: string, drives: Array<Drive>, last: Summary | null, last_cleaning: Run | null, recovery: Recovery | null, 
 /**
  * The saved records were damaged and kept beside new ones.
  */

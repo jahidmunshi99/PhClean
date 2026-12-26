@@ -18,5 +18,9 @@ serde_json.workspace = true
 tauri.workspace = true
 tauri-plugin-dialog.workspace = true
 
+[features]
+# Real files instead of made-up ones, but in a build that cannot move or remove them.
+look = []
+
 [lints]
 workspace = true

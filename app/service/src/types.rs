@@ -31,11 +31,19 @@ struct Drive {
     pub home: bool,
 }
 
+/// Which files this version of PhClean works with.
+enum Mode {
+    /// Made-up files.
+    Practice,
+    /// Real files, but nothing can be moved or removed.
+    Look,
+    Real,
+}
+
 struct Overview {
     /// `windows`, `macos` or `linux`.
     pub system: String,
-    /// All files are made up.
-    pub practice: bool,
+    pub mode: Mode,
     pub administrator: bool,
     pub version: String,
     pub drives: Vec<Drive>,

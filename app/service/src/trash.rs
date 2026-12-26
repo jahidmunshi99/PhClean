@@ -51,6 +51,7 @@ impl App {
 
     /// Puts items back to their old places. Never overwrites.
     pub fn restore_from_trash(&self, args: Items) -> Reply<Restored> {
+        self.may_change()?;
         if args.items.is_empty() {
             return Err(Failure::new("NOTHING_CHOSEN"));
         }
@@ -72,6 +73,7 @@ impl App {
 
     /// Deletes for good, after the user agreed in a dialog of the system. An empty list means the whole Trash.
     pub fn delete_from_trash(&self, args: Items) -> Reply<Deleted> {
+        self.may_change()?;
         let items = self.trashed(&args.items)?;
         if items.is_empty() {
             return Err(Failure::new("NOTHING_CHOSEN"));
@@ -101,7 +103,7 @@ impl App {
 
     pub fn add_exclusion(&self, args: AddExclusion) -> Reply<Vec<Exclusion>> {
         let kind = KINDS.into_iter().find(|k| *k == args.kind).ok_or(Failure::new("BAD_INPUT"))?;
-        let start = self.practice.home();
+        let start = &self.shared.engine.places().home;
         let path = match &args.item {
             Some(item) => Some(self.path_of(item)?),
             None if args.file => self.shared.desktop.choose_file(start),
@@ -158,6 +160,7 @@ impl App {
 
     /// Moves files that an earlier cleaning had set aside, but without a record, to the Trash. Returns how many folders are left.
     pub fn trash_leftovers(&self) -> Reply<u32> {
+        self.may_change()?;
         Ok(self.shared.engine.trash_leftovers()? as u32)
     }
 

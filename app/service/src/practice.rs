@@ -1,10 +1,7 @@
 //! The practice computer: a marked temporary folder full of made-up files, with its own Trash.
 //!
-//! Until Phase 7 this is the only computer that the app can open. No code here knows the real folders of the user, and
-//! `phclean-clean` refuses to move anything outside a marked folder in this kind of build.
-
-#[cfg(not(debug_assertions))]
-compile_error!("PhClean works only with made-up files before Phase 7. Please build with --profile checked instead of --release.");
+//! No code here knows the real folders of the user, and `phclean-clean` refuses to move anything outside a marked folder
+//! in this kind of build. A release build does not contain this file.
 
 use crate::types::Failure;
 use phclean_clean::Engine;

@@ -36,6 +36,14 @@ pub struct Volume {
 }
 
 impl Volume {
+    /// False for volumes that only the system uses, for example its recovery, a program packed as a volume, or a second
+    /// view of the same disk.
+    pub fn is_for_people(&self) -> bool {
+        let packed = ["squashfs", "overlay", "tmpfs", "devfs", "efivarfs", "nullfs", "autofs"].contains(&self.file_system.to_lowercase().as_str());
+        let internal = ["/boot", "/efi", "/snap", "/var", "/run/lock", "/dev", "/System/Volumes", "/private/var"].iter().any(|p| self.place.starts_with(p));
+        self.total > 0 && !packed && !internal
+    }
+
     /// Folders that are read at the same time.
     pub fn workers(&self) -> usize {
         match self.speed {
@@ -70,4 +78,34 @@ pub fn volumes() -> Vec<Volume> {
 /// The volume that holds this path, if the system lists it.
 pub fn volume_of(path: &std::path::Path) -> Option<Volume> {
     volumes().into_iter().filter(|v| path.starts_with(&v.place)).max_by_key(|v| v.place.components().count())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn volumes_that_people_know() {
+        let volume = |place: &str, file_system: &str, total| Volume {
+            name: String::new(),
+            place: place.into(),
+            file_system: file_system.into(),
+            total,
+            available: 0,
+            speed: Speed::Unknown,
+            removable: false,
+            read_only: false,
+        };
+        for (place, file_system) in
+            [("/", "ext4"), ("/home", "btrfs"), ("/media/me/USB", "vfat"), ("/run/media/me/USB", "exfat"), ("/Volumes/Photos", "apfs"), ("C:\\", "NTFS")]
+        {
+            assert!(volume(place, file_system, 9).is_for_people(), "{place}");
+        }
+        for (place, file_system) in
+            [("/boot/efi", "vfat"), ("/snap/firefox/1", "squashfs"), ("/run/user/1000", "tmpfs"), ("/System/Volumes/Data", "apfs"), ("/var/snap/x", "ext4")]
+        {
+            assert!(!volume(place, file_system, 9).is_for_people(), "{place}");
+        }
+        assert!(!volume("D:\\", "", 0).is_for_people(), "an empty drive for discs");
+    }
 }

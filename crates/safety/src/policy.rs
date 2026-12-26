@@ -196,6 +196,7 @@ impl Policy {
             None | Some((Reason::Personal, _)) => {}
             // Cache files came from here, and only cache files may go back.
             Some((Reason::Profile, at)) if steps[at + 1..].iter().any(|s| is_cache_folder(&s.path)) => {}
+            Some((Reason::Programs, at)) if is_cache_of_packed_app(&steps[at..]) => {}
             Some((reason, _)) => return Err(reason),
         }
         let Some(last) = steps.pop() else { return Err(Reason::UnclearName) };
@@ -252,6 +253,12 @@ impl Policy {
                     Some((Reason::Profile, _)) if start > 0 && is_cache_folder(&scope.folder) => {
                         if scope.requires.is_empty() || scope.not_running.is_empty() {
                             return Err(Reason::Profile);
+                        }
+                    }
+                    // The same for apps that Linux keeps together with their data in one folder.
+                    Some((Reason::Programs, at)) if start > at && is_cache_of_packed_app(&steps[at..=start]) => {
+                        if scope.not_running.is_empty() {
+                            return Err(Reason::Programs);
                         }
                     }
                     Some((reason, _)) => return Err(reason),
@@ -369,6 +376,18 @@ impl Policy {
 
 fn is_cache_folder(path: &Path) -> bool {
     path.file_name().is_some_and(|n| CACHE_FOLDERS.iter().any(|c| *c == n))
+}
+
+/// Snap and Flatpak give each app a folder of its own, which stays protected. Only a browser cache in the cache folder of
+/// one app is open to its rule: `snap/<app>/common/.cache/…/cache2` and `.var/app/<app>/cache/…/cache2`.
+/// `steps` starts with the protected folder.
+fn is_cache_of_packed_app(steps: &[Step]) -> bool {
+    let names: Vec<_> = steps.iter().filter_map(|s| s.path.file_name()?.to_str()).collect();
+    let rest = match names[..] {
+        ["snap", _, "common", ".cache", ref rest @ ..] | ["app", _, "cache", ref rest @ ..] => rest,
+        _ => return false,
+    };
+    cfg!(target_os = "linux") && names.len() == steps.len() && rest.iter().any(|n| CACHE_FOLDERS.contains(n))
 }
 
 fn is_cloud_folder(name: &OsStr) -> bool {

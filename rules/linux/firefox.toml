@@ -17,5 +17,26 @@ base = "Cache"
 path = "mozilla/firefox/{profile}/startupCache"
 profile = ["*.*"]
 
+# Ubuntu brings Firefox as a Snap.
+[[location]]
+base = "Home"
+path = "snap/firefox/common/.cache/mozilla/firefox/{profile}/cache2"
+profile = ["*.*"]
+
+[[location]]
+base = "Home"
+path = "snap/firefox/common/.cache/mozilla/firefox/{profile}/startupCache"
+profile = ["*.*"]
+
+[[location]]
+base = "Home"
+path = ".var/app/org.mozilla.firefox/cache/mozilla/firefox/{profile}/cache2"
+profile = ["*.*"]
+
+[[location]]
+base = "Home"
+path = ".var/app/org.mozilla.firefox/cache/mozilla/firefox/{profile}/startupCache"
+profile = ["*.*"]
+
 [conditions]
 not_running = ["firefox"]
