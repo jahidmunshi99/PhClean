@@ -6,7 +6,7 @@ exclude = ["poc"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.9.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
@@ -14,12 +14,12 @@ publish = false
 repository = "https://github.com/jahidmunshi99/PhClean"
 
 [workspace.dependencies]
-phclean-platform = { path = "crates/platform", version = "0.1.0" }
-phclean-safety = { path = "crates/safety", version = "0.1.0" }
-phclean-core = { path = "crates/core", version = "0.1.0" }
-phclean-clean = { path = "crates/clean", version = "0.1.0" }
-phclean-service = { path = "app/service", version = "0.1.0" }
-phclean-testkit = { path = "crates/testkit", version = "0.1.0" }
+phclean-platform = { path = "crates/platform", version = "0.9.0" }
+phclean-safety = { path = "crates/safety", version = "0.9.0" }
+phclean-core = { path = "crates/core", version = "0.9.0" }
+phclean-clean = { path = "crates/clean", version = "0.9.0" }
+phclean-service = { path = "app/service", version = "0.9.0" }
+phclean-testkit = { path = "crates/testkit", version = "0.9.0" }
 blake3 = "=1.8.9"
 objc2 = "=0.6.5"
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSError", "NSFileManager", "NSString", "NSURL"] }
@@ -45,9 +45,11 @@ unsafe_op_in_unsafe_fn = "deny"
 disallowed_methods = "deny"
 
 [profile.release]
-debug = 1
+strip = true
 
 # For tests that need speed. The fence that keeps removals inside marked test folders stays on.
 [profile.checked]
 inherits = "release"
+debug = 1
+strip = false
 debug-assertions = true

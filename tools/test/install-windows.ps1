@@ -1,5 +1,6 @@
-# Installs the full version, starts it, removes it, and looks at what is left.
-param([string]$Setup)
+# Installs the full version, starts it, updates it, removes it, and looks at what is left. Then the same with the ZIP, which is
+# not installed at all.
+param([string]$Setup, [string]$Next = '', [string]$Zip = '')
 if ($env:PHCLEAN_THROWAWAY -ne 'true') { Write-Output 'Only for throwaway computers.'; exit 2 }
 $name = Split-Path $Setup -Leaf
 function Say($text) { $line = "| $name | $text |"; Write-Host $line; if ($env:GITHUB_STEP_SUMMARY) { $line | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 } }
@@ -13,17 +14,33 @@ $place = $entry.InstallLocation.Trim('"')
 $program = "$place\phclean.exe"
 if (-not (Test-Path $program)) { Fail "no program in $place" }
 Write-Host "Installed in $place"
-Start-Process $program
-for ($n = 0; $n -lt 60 -and -not (Test-Path "$folder\phclean.db"); $n++) { Start-Sleep -Milliseconds 500 }
-if (-not (Test-Path "$folder\phclean.db")) { Fail 'it did not start' }
-Start-Sleep 3
-$running = Get-Process phclean -ErrorAction SilentlyContinue
-if (-not $running) { Fail 'it ended by itself' }
-# The engine starts first, the window can need longer on a busy computer.
-for ($n = 0; $n -lt 60 -and $running.MainWindowHandle -eq 0; $n++) { Start-Sleep -Milliseconds 500; $running.Refresh() }
-$title = $running.MainWindowTitle
-if (-not $running.CloseMainWindow()) { Fail 'it shows no window' }
-if (-not $running.WaitForExit(15000)) { Fail 'it did not close' }
+
+# Starts the program, waits for its engine and its window, and closes it like a person does.
+function Try-Program($program) {
+  Start-Process $program
+  for ($n = 0; $n -lt 60 -and -not (Test-Path "$folder\phclean.db"); $n++) { Start-Sleep -Milliseconds 500 }
+  if (-not (Test-Path "$folder\phclean.db")) { Fail 'it did not start' }
+  Start-Sleep 3
+  $running = Get-Process phclean -ErrorAction SilentlyContinue
+  if (-not $running) { Fail 'it ended by itself' }
+  # The engine starts first, the window can need longer on a busy computer.
+  for ($n = 0; $n -lt 60 -and $running.MainWindowHandle -eq 0; $n++) { Start-Sleep -Milliseconds 500; $running.Refresh() }
+  $title = $running.MainWindowTitle
+  if (-not $running.CloseMainWindow()) { Fail 'it shows no window' }
+  if (-not $running.WaitForExit(15000)) { Fail 'it did not close' }
+  return $title
+}
+$title = Try-Program $program
+if ($Next) {
+  $made = (Get-Item "$folder\phclean.db").CreationTimeUtc
+  Start-Process $Next '/S' -Wait
+  $entry = Get-ItemProperty $apps | Where-Object DisplayName -eq 'PhClean'
+  $version = ((Split-Path $Next -Leaf) -split '_')[1]
+  if (@($entry).Count -ne 1 -or $entry.DisplayVersion -ne $version) { Fail "after the update, Windows lists $($entry.DisplayVersion), not $version" }
+  $null = Try-Program $program
+  if ((Get-Item "$folder\phclean.db").CreationTimeUtc -ne $made) { Fail 'the update replaced the notes of the user' }
+  Say "PASS: updated to $version, the notes of the user stayed"
+}
 Start-Process ($entry.UninstallString.Trim('"')) '/S' -Wait
 for ($n = 0; $n -lt 40 -and (Test-Path $program); $n++) { Start-Sleep -Milliseconds 500 }
 if (Test-Path $program) { Fail 'the program is left' }
@@ -33,3 +50,12 @@ if ($links) { Fail "left: $links" }
 if (-not (Test-Path "$folder\phclean.db")) { Fail 'the notes of the user are gone' }
 $web = if (Test-Path "$env:LOCALAPPDATA\org.phclean.app") { ', and from the web view: AppData\Local\org.phclean.app' }
 Say "PASS: installed, started with the window `"$title`", removed. Left: the notes of the user$web"
+if ($Zip) {
+  $name = Split-Path $Zip -Leaf
+  $place = Join-Path $env:TEMP 'PhClean from the ZIP'
+  Expand-Archive $Zip $place
+  $title = Try-Program "$place\phclean.exe"
+  Remove-Item -Recurse -Force $place
+  if (Get-ItemProperty $apps | Where-Object DisplayName -eq 'PhClean') { Fail 'Windows lists it as installed' }
+  Say "PASS: started from the ZIP with the window `"$title`", nothing installed"
+}
