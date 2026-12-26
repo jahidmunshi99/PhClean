@@ -30,8 +30,9 @@ $outside = @{}
 $events = 0
 Get-WinEvent -Path "$log\net.etl" -Oldest | ForEach-Object {
     $data = @{}
-    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $data[$_.Name] = $_.'#text' }
+    ([xml]$_.ToXml()).Event.EventData.Data | Where-Object { $_.Name } | ForEach-Object { $data[$_.Name] = $_.'#text' }
     $events++
+    if (-not $data['PID']) { return }
     $process = [int]$data['PID']
     if (-not $names.ContainsKey($process)) { return }
     $to = $data['daddr']

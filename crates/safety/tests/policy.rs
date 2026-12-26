@@ -369,6 +369,7 @@ fn administrators_and_unknown_homes_get_nothing() {
     let world = World::new();
     let file = world.file(world.cache().join("app").join("a"), b"x");
     let admin = Policy::new(&world.places, true);
+    assert!(admin.is_administrator() && !Policy::new(&world.places, false).is_administrator());
     assert_eq!(verdict(&admin, &file, &Tool::Picked), Err(Reason::Administrator));
     assert_eq!(admin.may_return(file.parent().unwrap()).err(), Some(Reason::Administrator));
     let mut places = world.places.clone();

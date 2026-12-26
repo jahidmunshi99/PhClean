@@ -97,6 +97,8 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo install cargo-mutants --version 27.1.0 --locked --quiet
+      # The tests save after every step. In memory that is quick, and nobody pulls the plug here.
+      - run: printf '[env]\nTMPDIR = { value = "/dev/shm", force = true }\n' >> ~/.cargo/config.toml
       - run: |
           cargo mutants -p phclean-safety -p phclean-clean -p phclean-core --shard ${{ matrix.part }}/8 -j2 --timeout 120 || [ $? -eq 2 ]
           echo "caught $(wc -l < mutants.out/caught.txt), missed $(wc -l < mutants.out/missed.txt)" | tee -a "$GITHUB_STEP_SUMMARY"

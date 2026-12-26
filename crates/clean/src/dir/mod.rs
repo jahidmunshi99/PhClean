@@ -21,6 +21,9 @@ enum Held<'a> {
     Lent(&'a Folder),
 }
 
+/// Folders inside each other that PhClean deletes from the Trash. Deeper ones stay, and the system can still empty its Trash.
+const LEVELS: u32 = 200;
+
 pub struct Dir<'a> {
     folder: Held<'a>,
     path: PathBuf,
@@ -147,9 +150,15 @@ impl<'a> Dir<'a> {
 
     /// Deletes an item of the Trash with everything in it. A link is deleted itself, never what it leads to.
     pub fn delete_all(&self, name: &OsStr) -> Result<()> {
+        self.delete_levels(name, LEVELS)
+    }
+
+    /// Every level needs memory and an open folder, and a Mac gives a program only 256 of those.
+    fn delete_levels(&self, name: &OsStr, levels: u32) -> Result<()> {
         fence::check(&self.path)?;
         let now = self.look(name)?;
         if now.snapshot.kind == Kind::Folder {
+            let levels = levels.checked_sub(1).ok_or(Problem::InvalidName)?;
             let inner = self.dir(name)?;
             let mut names: Vec<OsString> = Vec::new();
             inner.entries(&mut |e| {
@@ -157,7 +166,7 @@ impl<'a> Dir<'a> {
                 true
             })?;
             for n in names {
-                inner.delete_all(&n)?;
+                inner.delete_levels(&n, levels)?;
             }
         }
         system::delete(self, name, &now)
@@ -225,6 +234,10 @@ mod tests {
         link_dir(precious.parent().unwrap(), &link).unwrap();
         let planned = from.look("link".as_ref()).unwrap().snapshot;
         assert_eq!(from.move_to("link".as_ref(), &planned, &to, "x".as_ref()), Err(Problem::Link));
+        // Also when the plan had a real file there, or the other way round.
+        let file = snapshot(&area.file("from/file", b"file").unwrap());
+        assert_eq!(from.move_to("link".as_ref(), &file, &to, "x".as_ref()), Err(Problem::Link));
+        assert_eq!(from.move_to("file".as_ref(), &planned, &to, "x".as_ref()), Err(Problem::Link));
         assert!(from.delete_file("link".as_ref(), &planned).is_err() && from.delete_empty_folder("link".as_ref()).is_err());
         assert_eq!(Dir::open(&link).err(), Some(Problem::Link));
         // In the Trash, only the link itself goes away.
@@ -233,6 +246,44 @@ mod tests {
         from.delete_all("folder".as_ref()).unwrap();
         from.delete_all("link".as_ref()).unwrap();
         assert_eq!(fs::read(precious).unwrap(), b"keep");
+    }
+
+    /// Another program can nest folders deeper than any path. PhClean must not run out of memory for its steps and end in the middle.
+    #[test]
+    fn very_deep_folders_stay_in_the_trash() {
+        let area = Area::new(None).unwrap();
+        let top = open(&area, "a");
+        for (name, levels) in [("deep", LEVELS), ("deeper", LEVELS + 1)] {
+            let mut inner = top.create(name.as_ref()).unwrap();
+            for _ in 1..levels {
+                inner = inner.create("d".as_ref()).unwrap();
+            }
+        }
+        assert_eq!(top.delete_all("deep".as_ref()), Ok(()));
+        assert_eq!(top.delete_all("deeper".as_ref()), Err(Problem::InvalidName));
+        assert_eq!(top.look("deep".as_ref()).err(), Some(Problem::NotFound));
+        assert!(top.look("deeper".as_ref()).is_ok());
+    }
+
+    /// A restart changes the number of the device, but nothing else of a file.
+    #[test]
+    fn only_the_same_file_is_still_the_planned_one() {
+        let area = Area::new(None).unwrap();
+        let dir = open(&area, "a");
+        let planned = snapshot(&area.file("a/x", b"x").unwrap());
+        let now = dir.look("x".as_ref()).unwrap();
+        let with = |change: &dyn Fn(&mut Snapshot)| {
+            let mut other = planned;
+            change(&mut other);
+            [true, false].map(|lasting| is_still(&now, &other, lasting))
+        };
+        assert_eq!(with(&|_| ()), [true, true]);
+        assert_eq!(with(&|p| p.identity.volume += 1), [true, true]);
+        assert_eq!(with(&|p| p.identity.number += 1), [false, true]);
+        assert_eq!(with(&|p| p.size += 1), [false, false]);
+        assert_eq!(with(&|p| p.modified += 1), [false, false]);
+        assert_eq!(with(&|p| p.kind = Kind::Folder), [false, false]);
+        assert!(has_lasting_numbers(&dir), "the disk of the test computer is not FAT");
     }
 
     /// Another program swaps the file exactly while it moves. Whatever happens, no file is lost, and success means the right one.

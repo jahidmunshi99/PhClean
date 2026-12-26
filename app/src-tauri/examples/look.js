@@ -55,7 +55,10 @@
       await press('a', /^Dashboard/)
       await press('button', /^Deep scan/)
       const drives = await until('the drives', () => { const all = [...document.querySelectorAll('input[id^=place-]')]; return all.length > 1 && all })
-      for (const box of drives) if (box.checked !== (box === drives[1])) box.click()
+      // The drive with the home folder. Some computers have a small second one.
+      const [home, ...places] = await ask('get_places')
+      const own = places.filter((p) => home.path.startsWith(p.path)).sort((a, b) => b.path.length - a.path.length)[0]
+      for (const box of drives) if (box.checked !== (box.id === `place-${own.id}`)) box.click()
       if (copies) await press('input', /^Duplicates/)
       await rest(100)
       await press('button', /^Start deep scan/)

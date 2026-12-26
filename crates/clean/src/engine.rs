@@ -103,7 +103,7 @@ impl Engine {
         if self.db().unfinished()?.is_some() {
             return Err(EngineError::Unfinished);
         }
-        if self.db().damaged.is_some() && !self.leftovers().is_empty() {
+        if !self.unrecorded()?.is_empty() {
             return Err(EngineError::Leftovers);
         }
         Ok(guard)
@@ -119,11 +119,11 @@ impl Engine {
         let name = staging_name();
         let dir = Dir::open_or_create(&top.join(&name)).ok()?;
         // Someone else could have made a folder with this name.
-        let mine = Folder::open(&top).ok()?.look(&name).ok()?.mine;
-        mine.then_some(dir)
+        let now = Folder::open(&top).ok()?.look(&name).ok()?;
+        (now.mine && now.snapshot.identity == dir.identity().ok()?).then_some(dir)
     }
 
-    /// Bundles in the staging folders. After a damaged database, nobody knows their old places.
+    /// Everything in the staging folders.
     pub fn leftovers(&self) -> Vec<PathBuf> {
         let mut all = Vec::new();
         let tops = volumes().into_iter().map(|v| v.place.join(staging_name()));
@@ -137,24 +137,25 @@ impl Engine {
         all
     }
 
-    /// Puts bundles without a record into the Trash, where the user can look at them. What the Trash refuses stays.
+    /// What is in the staging folders and in no record, for example after a damaged database. Nobody knows the old places.
+    pub fn unrecorded(&self) -> Result<Vec<PathBuf>> {
+        let mut all = self.leftovers();
+        if !all.is_empty() {
+            // One volume can be seen at two places, so the names count. They hold the time or the number of their cleaning.
+            let known = self.db().staged()?;
+            all.retain(|p| !known.iter().any(|k| k.file_name() == p.file_name()));
+        }
+        Ok(all)
+    }
+
+    /// Puts what has no record into the Trash, where the user can look at it. What the Trash refuses stays.
     pub fn trash_leftovers(&self) -> Result<usize> {
         let _job = self.start_job()?;
         if self.db().unfinished()?.is_some() {
             return Err(EngineError::Unfinished);
         }
-        let mut known = Vec::new();
-        {
-            let db = self.db();
-            for run in db.runs()? {
-                known.extend(db.items(&run.id)?.into_iter().filter_map(|i| i.new_place));
-            }
-        }
         let mut left = 0;
-        for place in self.leftovers() {
-            if known.iter().any(|k| k.starts_with(&place)) {
-                continue;
-            }
+        for place in self.unrecorded()? {
             let (Some(parent), Some(name)) = (place.parent(), place.file_name()) else { continue };
             let dir = Dir::open(parent)?;
             let now = dir.look(name)?.snapshot;

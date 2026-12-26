@@ -39,7 +39,7 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get update -q >/dev/null
-          sudo apt-get install -y -q xvfb dbus-x11 flatpak >/dev/null
+          sudo apt-get install -y -q xvfb dbus-x11 flatpak tumbler >/dev/null
           sudo snap install firefox || true
           curl -sL 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US' | sudo tar xJ -C /opt || true
           # As the package of Edge sets it. The image of these computers has lost it.
@@ -58,6 +58,8 @@ jobs:
         run: |
           # Chrome is already on these computers.
           choco install -y --no-progress vscode firefox | Select-Object -Last 5
+          # Windows writes crash dumps only when an administrator has asked for them.
+          New-Item -Force 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps' | Out-Null
       - if: runner.os == 'Linux'
         # Snap asks the systemd of the user, as on a real desktop.
         run: |

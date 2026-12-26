@@ -266,7 +266,7 @@ fn attack(seed: u64, until: Instant) -> Count {
     let (mut r, mut known) = (Random(seed | 1), Known::default());
     let (mut asked, mut answered, mut runs, mut cleaned) = (0, 0, 0, 0);
     // Without a yes in the dialog of the system, everything must still exist somewhere at the end.
-    let agrees = seed % 2 == 0;
+    let agrees = seed.is_multiple_of(2);
     person.agrees.store(agrees, Ordering::Relaxed);
     let end = until.min(Instant::now() + Duration::from_secs(4));
     while Instant::now() < end {

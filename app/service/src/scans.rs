@@ -213,7 +213,7 @@ impl App {
             let runs = db.runs().map_err(phclean_clean::EngineError::from)?;
             (last, runs.into_iter().find(|r| r.finished_at.is_some()), db.damaged.is_some())
         };
-        let leftovers = if damaged { engine.leftovers().len() as u32 } else { 0 };
+        let leftovers = engine.unrecorded()?.len() as u32;
         let session = lock(&self.shared.session);
         Ok(Overview {
             system: std::env::consts::OS.into(),

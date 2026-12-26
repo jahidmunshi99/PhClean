@@ -133,6 +133,7 @@ fn the_quarantine_needs_consent_and_is_never_emptied_by_itself() {
     assert_eq!(states(&result), [ItemState::Quarantined; 2]);
     assert!(!a.exists() && !b.exists() && result.items.iter().all(|i| i.new_place.as_ref().unwrap().exists()));
     assert_eq!(lab.engine.db().clear_history(None).unwrap(), 0, "the record is needed to put them back");
+    assert_eq!((lab.engine.leftovers().len(), lab.engine.unrecorded().unwrap().len()), (1, 0));
     let back = lab.engine.restore(&result.record.id, &BTreeSet::from([0]), None).unwrap();
     assert_eq!(back[0].result, Ok(a.clone()));
     assert_eq!(fs::read(&a).unwrap(), b"a");
@@ -299,10 +300,18 @@ fn a_damaged_database_blocks_cleaning_while_files_wait() {
     fs::write(world.places.own.join("phclean.db"), vec![0x55; 9000]).unwrap();
     let lab = Lab::on(world);
     assert!(lab.engine.db().damaged.as_ref().is_some_and(|p| p.exists()), "the old file is kept");
+    let Lab { world, engine, .. } = lab;
+    drop(engine);
+    let lab = Lab::on(world);
+    assert!(lab.engine.db().damaged.is_none(), "after a second start, the new database is fine");
     lab.cached("b");
     let plan = lab.plan("REVIEW", Method::Trash).unwrap();
     assert!(matches!(trash(&plan, &lab), Err(EngineError::Leftovers)));
-    assert_eq!(lab.engine.leftovers().len(), 1);
+    assert_eq!((lab.engine.leftovers().len(), lab.engine.unrecorded().unwrap().len()), (1, 1));
+    lab.refuse(true);
+    assert_eq!(lab.engine.trash_leftovers().unwrap(), 1, "what the Trash refuses is counted");
+    assert_eq!(lab.engine.leftovers().len(), 1, "and it stays");
+    lab.refuse(false);
     assert_eq!(lab.engine.trash_leftovers().unwrap(), 0);
     assert_eq!(files(&lab.engine.trash().unwrap()[0].place).values().next().unwrap(), b"a", "the user finds the file in the Trash");
     assert_eq!(lab.clean().record.cleaned, 1);
@@ -311,13 +320,34 @@ fn a_damaged_database_blocks_cleaning_while_files_wait() {
 #[test]
 fn settings_cannot_weaken_safety() {
     let lab = Lab::new();
-    for (key, value) in [("theme", "dark"), ("language", "pt-BR"), ("history_days", "30"), ("rule.linux.temp", "off")] {
+    for (key, value) in [
+        ("theme", "dark"),
+        ("language", "pt-BR"),
+        ("history_days", "30"),
+        ("rule.linux.temp", "off"),
+        ("duplicate_min_size", "1"),
+        ("large_file_size", "1"),
+        ("first_method", "ask"),
+        ("welcome", "done"),
+        ("rows", "compact"),
+    ] {
         lab.engine.set_setting(key, value).unwrap();
         assert_eq!(lab.engine.db().setting(key).unwrap().as_deref(), Some(value));
     }
-    for (key, value) in
-        [("policy", "off"), ("protected", ""), ("theme", "x"), ("history_days", "0"), ("rule.", "on"), ("rule.a", "maybe"), ("duplicate_min_size", "-1")]
-    {
+    for (key, value) in [
+        ("policy", "off"),
+        ("protected", ""),
+        ("theme", "x"),
+        ("history_days", "0"),
+        ("rule.", "on"),
+        ("rule.a", "maybe"),
+        ("duplicate_min_size", "-1"),
+        ("duplicate_min_size", "0"),
+        ("large_file_size", "0"),
+        ("first_method", "delete"),
+        ("welcome", "no"),
+        ("rows", "x"),
+    ] {
         assert!(matches!(lab.engine.set_setting(key, value), Err(EngineError::Setting)), "{key}={value}");
     }
 }

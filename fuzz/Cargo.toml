@@ -13,9 +13,9 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
-phclean-clean = { path = "../crates/clean" }
-phclean-core = { path = "../crates/core" }
-phclean-testkit = { path = "../crates/testkit" }
+phclean-clean = { version = "0.1.0", path = "../crates/clean" }
+phclean-core = { version = "0.1.0", path = "../crates/core" }
+phclean-testkit = { version = "0.1.0", path = "../crates/testkit" }
 serde_json = "1"
 
 [profile.release]

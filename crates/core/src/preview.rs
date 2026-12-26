@@ -6,6 +6,8 @@ use std::path::Path;
 
 const TEXT: usize = 64 * 1024;
 const PICTURE: u64 = 20 * 1000 * 1000;
+/// A small file can hold a picture that needs gigabytes of memory on the screen.
+const PIXELS: u64 = 100 * 1000 * 1000;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Preview {
@@ -33,7 +35,10 @@ pub fn preview(path: &Path) -> Result<Preview, Problem> {
             return Ok(Preview::Facts);
         }
         file.take(PICTURE - TEXT as u64).read_to_end(&mut bytes)?;
-        return Ok(Preview::Picture { kind, bytes });
+        return Ok(match pixels(kind, &bytes) {
+            Some(1..=PIXELS) => Preview::Picture { kind, bytes },
+            _ => Preview::Facts,
+        });
     }
     if !is_text_name(&name.to_string_lossy()) {
         return Ok(Preview::Facts);
@@ -59,6 +64,36 @@ fn picture(start: &[u8]) -> Option<&'static str> {
         [b'G', b'I', b'F', b'8', b'7' | b'9', b'a', ..] => Some("image/gif"),
         [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => Some("image/webp"),
         _ => None,
+    }
+}
+
+/// Width times height, as the start of the picture says. `None` if it does not say.
+fn pixels(kind: &str, bytes: &[u8]) -> Option<u64> {
+    let at = |place: usize, count: usize| bytes.get(place..place + count);
+    let big = |place, count| Some(at(place, count)?.iter().fold(0, |n, b| n << 8 | u64::from(*b)));
+    let little = |place, count| Some(at(place, count)?.iter().rev().fold(0, |n, b| n << 8 | u64::from(*b)));
+    match kind {
+        "image/png" => Some(big(16, 4)? * big(20, 4)?),
+        "image/gif" => Some(little(6, 2)? * little(8, 2)?),
+        "image/webp" => match at(12, 4)? {
+            b"VP8X" => Some((little(24, 3)? + 1) * (little(27, 3)? + 1)),
+            b"VP8L" => little(21, 4).map(|n| ((n & 0x3fff) + 1) * ((n >> 14 & 0x3fff) + 1)),
+            b"VP8 " => Some((little(26, 2)? & 0x3fff) * (little(28, 2)? & 0x3fff)),
+            _ => None,
+        },
+        // A JPEG is a row of parts with their lengths. One of the first ones has the measures.
+        _ => {
+            let mut place = 2;
+            loop {
+                match at(place, 2)? {
+                    [0xff, 0xff] => place += 1,
+                    [0xff, 0xc0..=0xc3 | 0xc5..=0xc7 | 0xc9..=0xcb | 0xcd..=0xcf] => return Some(big(place + 5, 2)? * big(place + 7, 2)?),
+                    [0xff, 0x01 | 0xd0..=0xd7] => place += 2,
+                    [0xff, _] => place += 2 + big(place + 2, 2)? as usize,
+                    _ => return None,
+                }
+            }
+        }
     }
 }
 

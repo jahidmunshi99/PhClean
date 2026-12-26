@@ -17,11 +17,13 @@ import os
 import pathlib
 import shutil
 import socketserver
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import zlib
 
 WINDOWS, MAC = sys.platform == "win32", sys.platform == "darwin"
 LINUX = not WINDOWS and not MAC
@@ -506,6 +508,77 @@ def vscode(phclean, _work):
     return ". ".join(results)
 
 
+def crash(phclean, _work):
+    if LINUX:
+        raise Missing("no rule: only an administrator can read these reports")
+    folder = HOME / "Library/Logs/DiagnosticReports" if MAC else pathlib.Path(os.environ["LOCALAPPDATA"]) / "CrashDumps"
+    reports = lambda: {p for p in folder.glob("*") if p.is_file()} if folder.exists() else set()
+
+    def end_badly():
+        before = reports()
+        how = "import ctypes; ctypes.windll.kernel32.RaiseFailFastException(None, None, 0)" if WINDOWS else "import os; os.abort()"
+        subprocess.run([sys.executable, "-c", how], capture_output=True)
+        for _ in range(90):
+            new = reports() - before
+            if new:
+                time.sleep(3)  # until the report is complete
+                return new
+            time.sleep(1)
+        raise Missing("the system wrote no report")
+
+    old = end_badly()
+    older(folder, 3)
+    new = end_badly()
+    row, run = phclean.clean("win.crash-dumps" if WINDOWS else "mac.crash-reports")
+    need(not old & reports() and new <= reports(), "the wrong reports went away")
+    phclean.put_back(run)
+    need(old | new <= reports(), "not back")
+    return f"{run['cleaned']} files, {row['bytes'] // 1000:,} KB, then put back. A new report stayed"
+
+
+def thumbnails(phclean, _work):
+    if MAC:
+        raise Missing("no rule on this system")
+    if WINDOWS:
+        raise Missing("needs a person at the desktop")
+    if not shutil.which("busctl") or not pathlib.Path("/usr/share/dbus-1/services/org.xfce.Tumbler.Thumbnailer1.service").exists():
+        raise Missing("not installed")
+    pictures = HOME / f"phclean-pictures-{os.getpid()}"
+    pictures.mkdir()
+    part = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    for n in range(5):
+        lines = b"".join(b"\0" + os.urandom(3 * 400) for _ in range(300))
+        head = struct.pack(">IIBBBBB", 400, 300, 8, 2, 0, 0, 0)
+        (pictures / f"{n}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"IDAT", zlib.compress(lines)) + part(b"IEND", b""))
+    cache = HOME / ".cache/thumbnails"
+    small = lambda: len(list(cache.rglob("*.png")))
+
+    def show():
+        """What a file manager does when it opens a folder."""
+        files = [p.as_uri() for p in sorted(pictures.iterdir())]
+        name, place = "org.freedesktop.thumbnails.Thumbnailer1", "/org/freedesktop/thumbnails/Thumbnailer1"
+        command("busctl", "--user", "call", name, place, name, "Queue", "asasssu", str(len(files)), *files, str(len(files)), *["image/png"] * len(files), "normal", "foreground", "0")
+        for _ in range(60):
+            if small() >= len(files):
+                return
+            time.sleep(0.5)
+        raise Failed(f"only {small()} thumbnails")
+
+    try:
+        show()
+        before = picture([pictures])
+        row, run = phclean.clean("linux.thumbnails")
+        need(small() == 0, "thumbnails stayed")
+        phclean.put_back(run)
+        need(small() == run["cleaned"], "not back")
+        phclean.clean("linux.thumbnails")
+        show()
+        compare(before, picture([pictures]), [], "cleaning")
+    finally:
+        shutil.rmtree(pictures)
+    return f"{run['cleaned']} files, {row['bytes'] // 1000:,} KB. Put back, cleaned again, and made again by the system"
+
+
 def temp(phclean, _work):
     folder = pathlib.Path(tempfile.gettempdir()) / f"some-app-{os.getpid()}"
     folder.mkdir()
@@ -528,7 +601,7 @@ def main():
     if overview["administrator"]:
         sys.exit("PhClean has administrator rights here, so it only looks. Start this test without them.")
     all_tests = {name: (lambda make: lambda p, _: test_browser(p, make()))(make) for name, make in browsers().items()}
-    all_tests.update(npm=npm, pip=pip, cargo=cargo, gradle=gradle, vscode=vscode, temp=temp)
+    all_tests.update(npm=npm, pip=pip, cargo=cargo, gradle=gradle, vscode=vscode, temp=temp, crash=crash, thumbnails=thumbnails)
     lines, bad = ["| App | Result | Details |", "|---|---|---|"], False
     for name, test in all_tests.items():
         if wanted and name not in wanted:
