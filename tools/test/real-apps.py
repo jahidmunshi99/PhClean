@@ -157,7 +157,7 @@ def close(names, quit_name=None, started=None):
             # Only the main program. If its helpers ended at the same moment, they could not save their data.
             if "flatpak" in str(started.args[0]):
                 # A signal to flatpak ends everything inside at once. The oldest program of that name is the main one.
-                subprocess.run(["pkill", "-TERM", "-o", "-x", names[0]], capture_output=True)
+                any(subprocess.run(["pkill", "-TERM", "-o", "-x", n], capture_output=True).returncode == 0 for n in names)
             else:
                 started.terminate()
         elif step >= 20:
@@ -249,7 +249,8 @@ def visit(browser, query):
     while Site.report is None and time.time() < end:
         time.sleep(0.2)
     # Browsers write the cookie to the disk some time later, or when they close.
-    time.sleep(4)
+    # Firefox on Linux saves nothing more when it gets the signal, so it needs the time before that.
+    time.sleep(20 if LINUX and "firefox" in browser["rule"] else 4)
     close(browser["programs"], browser.get("quit"), started)
     if Site.report is None:
         log.close()
@@ -330,7 +331,7 @@ def browsers():
     return {
         "chrome": lambda: dict(rule="chrome.cache", start=[first("google-chrome-stable", "google-chrome"), *chromium], programs=["chrome"], data=[config / "google-chrome", cache / "google-chrome"], caches=inner(cache / "google-chrome")),
         "edge": lambda: dict(rule="edge.cache", start=[first("microsoft-edge-stable", "microsoft-edge"), *chromium], programs=["msedge"], data=[config / "microsoft-edge", cache / "microsoft-edge"], caches=inner(cache / "microsoft-edge")),
-        "firefox": lambda: dict(rule="firefox.cache", start=[first("firefox"), *fire], programs=["firefox", "firefox-bin"], data=[*fire_data, cache / "mozilla"], caches=firefox_caches(cache / "mozilla/firefox")),
+        "firefox": lambda: dict(rule="firefox.cache", start=[first("/opt/firefox/firefox", "/usr/lib/firefox/firefox"), *fire], programs=["firefox", "firefox-bin"], data=[*fire_data, cache / "mozilla"], caches=firefox_caches(cache / "mozilla/firefox")),
         "firefox-snap": lambda: dict(rule="firefox.cache", start=[first("/snap/bin/firefox"), *fire], programs=["firefox", "firefox-bin"], data=[snap], caches=firefox_caches(snap / ".cache/mozilla/firefox")),
         "chrome-flatpak": lambda: dict(rule="chrome.cache", start=[first("flatpak"), "run", "com.google.Chrome", *chromium], programs=["chrome"], data=[HOME / ".var/app/com.google.Chrome"], caches=inner(HOME / ".var/app/com.google.Chrome/cache/google-chrome")),
         "firefox-flatpak": lambda: dict(rule="firefox.cache", start=[first("flatpak"), "run", "org.mozilla.firefox"], programs=["firefox", "firefox-bin"], data=[flat], caches=firefox_caches(flat / "cache/mozilla/firefox")),

@@ -41,6 +41,9 @@ jobs:
           sudo apt-get update -q >/dev/null
           sudo apt-get install -y -q xvfb dbus-x11 flatpak >/dev/null
           sudo snap install firefox || true
+          curl -sL 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US' | sudo tar xJ -C /opt || true
+          # As the package of Edge sets it. The image of these computers has lost it.
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox || true
           curl -sL 'https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64' -o /tmp/code.deb
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q /tmp/code.deb >/dev/null || true
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
