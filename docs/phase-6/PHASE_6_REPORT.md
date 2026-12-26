@@ -1,6 +1,6 @@
 # Phase 6 report: the interface
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-25
+**Status:** APPROVED, 2026-12-26 · **Date:** 2026-12-25
 
 PhClean has a window. All 26 screens of the approved design work with the engine from Phase 5, on Windows, macOS and Linux. This is a **practice version**: it makes its own files, never looks at yours, and removes its own when it closes.
 

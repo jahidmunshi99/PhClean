@@ -9,8 +9,8 @@
 | 3 Documents and repository | APPROVED, 2026-12-25 | [Report](../phase-3/PHASE_3_REPORT.md) |
 | 4 Proof of concept | APPROVED, 2026-12-25 | [Report](../phase-4/PHASE_4_REPORT.md), [test results](test-reports/2026-12-25-proof-of-concept.md) |
 | 5 Engine | APPROVED, 2026-12-25 | [Report](../phase-5/PHASE_5_REPORT.md), [test results](test-reports/2026-12-25-engine.md) |
-| 6 Interface | READY FOR REVIEW | [Report](../phase-6/PHASE_6_REPORT.md), [test results](test-reports/2026-12-25-interface.md) |
-| 7 Platforms | NOT STARTED | |
+| 6 Interface | APPROVED, 2026-12-26. The test with 3 to 5 people is still open | [Report](../phase-6/PHASE_6_REPORT.md), [test results](test-reports/2026-12-25-interface.md) |
+| 7 Platforms | IN PROGRESS | |
 | 8 Testing | NOT STARTED | |
 | 9 Packaging | NOT STARTED | |
 | 10 Audit and release | NOT STARTED | |

@@ -18,7 +18,7 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Changed
 
-- Three libraries and one test tool are left out, and open points of the design are settled, proposed in [decision 0014](docs/decisions/0014-details-from-the-interface.md).
+- Three libraries and one test tool are left out, and open points of the design are settled in [decision 0014](docs/decisions/0014-details-from-the-interface.md).
 - Details that the engine settled are in [decision 0013](docs/decisions/0013-details-from-the-engine.md). For example, every cleaning rule starts as "Check first".
 - The storage map uses neutral colors and one color for areas that can be cleaned, instead of a color for each kind of file. Approved with Phase 2.
 - Oxlint is proposed instead of ESLint, because ESLint's TypeScript support does not work with TypeScript 7. See [decision 0011](docs/decisions/0011-oxlint-instead-of-eslint.md).

@@ -1,6 +1,6 @@
 # 0014: Details that the interface settled
 
-**Status:** PROPOSED with Phase 6, 2026-12-25
+**Status:** APPROVED with Phase 6, 2026-12-26
 
 ## Problem
 
