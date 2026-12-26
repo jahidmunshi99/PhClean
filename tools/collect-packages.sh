@@ -4,7 +4,8 @@
 set -euo pipefail
 profile=$1 to=$2
 mkdir -p "$to"
-find target -path "*/$profile/bundle/*" \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*-setup.exe' \) -exec cp {} "$to/" \;
+# Only our own packages: Tauri keeps its tools for the AppImage in the same folder, and they are AppImages too.
+find target -path "*/$profile/bundle/*" -name 'PhClean*' \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*-setup.exe' \) -exec cp {} "$to/" \;
 setup=$(find "$to" -name '*-setup.exe')
 if [ -n "$setup" ]; then
   name=$(basename "$setup" -setup.exe)

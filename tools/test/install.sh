@@ -5,6 +5,7 @@
 # Usage: install.sh <package> [<newer package>]
 set -eu
 [ "${PHCLEAN_THROWAWAY:-}" = true ] || { echo "Only for throwaway computers."; exit 2; }
+[ $# -le 2 ] || { echo "Too many files: $*"; exit 2; }
 package=$(realpath "$1"); next=${2:+$(realpath "$2")}
 case $(uname) in Darwin) own="$HOME/Library/Application Support/PhClean" ;; *) own="${XDG_DATA_HOME:-$HOME/.local/share}/phclean" ;; esac
 # The version that only looks keeps its notes in a marked temporary folder instead.
@@ -28,7 +29,8 @@ update() { # how to install, the version it must have afterwards, and how to ask
   [ "$($3)" = "$2" ] || { say "**FAIL**, after the update it is version $($3), not $2"; exit 1; }
   start "${@:4}"
   [ "$(number)" = "$before" ] || { say '**FAIL**, the update replaced the notes of the user'; exit 1; }
-  say "PASS: updated to $2, the notes of the user stayed"
+  if [ -n "$2" ]; then what="updated to $2"; else what="started $(basename "$next") after it"; fi
+  say "PASS: $what, the notes of the user stayed"
 }
 gone() { for path in "$@"; do if [ -e "$path" ]; then say "**FAIL**, $path is left"; exit 1; fi; done; }
 rm -rf "$own"
@@ -56,8 +58,12 @@ case $package in
   *.AppImage)
     chmod +x "$package"
     start "$package"
-    # A newer AppImage is just another file.
-    if [ -n "$next" ]; then update 'chmod +x' '' true "$next"; fi ;;
+    # A newer AppImage is just another file, and it does not tell its version. So this only proves that it is a different
+    # file, that it starts, and that it keeps the notes.
+    if [ -n "$next" ]; then
+      if cmp -s "$package" "$next"; then say '**FAIL**, the newer file is the same file'; exit 1; fi
+      update 'chmod +x' '' true "$next"
+    fi ;;
   *.dmg)
     put() {
       at=$(hdiutil attach -nobrowse "$1" | sed -n 's/^.*\(\/Volumes\/.*\)$/\1/p' | tail -1)
