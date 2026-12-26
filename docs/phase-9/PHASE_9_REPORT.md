@@ -8,9 +8,9 @@
 
 | System | Packages | Size |
 |---|---|---|
-| Windows 11, x64 and ARM | Installer, and a ZIP that needs no installation | @@WIN |
-| macOS 15 and newer | One DMG for Apple and Intel chips | @@MAC |
-| Linux x64 | AppImage, DEB, RPM | @@LIN |
+| Windows 11, x64 and ARM | Installer, and a ZIP that needs no installation | x64 3.5 MB, ZIP 4.6 MB. ARM 3.0 MB, ZIP 4.3 MB |
+| macOS 15 and newer | One DMG for Apple and Intel chips | 8.9 MB |
+| Linux x64 | AppImage, DEB, RPM | AppImage 83 MB, DEB and RPM 5 MB each |
 
 - A tag builds all packages, checks them, and ends as a draft of a release with checksums, licenses and notes. Only the owner can publish it. The steps are in [Build and release](../BUILD_AND_RELEASE.md#making-a-release).
 - The app shows the license texts of all 331 libraries in it. The build stops if one is missing.
@@ -31,6 +31,7 @@ An AppImage and the ZIP are only files, so there is nothing to install or remove
 
 - Tools of the build system were collected together with the packages for Linux. Only packages of PhClean are taken now.
 - Making the DMG failed once on the Intel Mac, because the system was still reading the disk image. Its search is now off on that computer.
+- On Linux, the first start in the test took 28 seconds, and once more than the 30 that were allowed. The reason is not in PhClean: GTK waits 25 seconds for a service of the desktop, which had no screen on that computer. Shown by a test with a service that hangs: 25.3 seconds, and 0.8 without it. The test now has a whole desktop session and writes down the time. The [help page](../TROUBLESHOOTING.md) names the way out for users.
 - The number of the version was written in three places. It is now in one, and the test for the attacks was adjusted to it.
 
 ## Remaining

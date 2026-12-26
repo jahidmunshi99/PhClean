@@ -14,12 +14,17 @@ notes() { if [ -n "$look" ]; then ls "${TMPDIR:-/tmp}"/phclean-test-"$(pgrep -x 
 say() { echo "| $(basename "$package") | $1 |" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 number() { ls -i "$own/phclean.db" | awk '{ print $1 }'; }
 start() { # the program and its arguments
-  if [ "$(uname)" = Linux ]; then xvfb-run -a "$@" >/tmp/app.log 2>&1 & else "$@" >/tmp/app.log 2>&1 & fi
-  for _ in $(seq 60); do if notes; then break; fi; sleep 0.5; done
+  # With a session of its own, as on a desktop. Otherwise the portal of the desktop is started without a screen, and GTK
+  # waits 25 seconds for it in every program.
+  if [ "$(uname)" = Linux ]; then xvfb-run -a dbus-run-session -- "$@" >/tmp/app.log 2>&1 & else "$@" >/tmp/app.log 2>&1 & fi
+  began=$SECONDS
+  for _ in $(seq 120); do if notes; then break; fi; sleep 0.5; done
+  took=$((SECONDS - began))
   notes || { say '**FAIL**, it did not start'; cat /tmp/app.log; exit 1; }
   sleep 3
   pgrep -x phclean >/dev/null || { say '**FAIL**, it ended by itself'; cat /tmp/app.log; exit 1; }
   pkill -TERM -x phclean; sleep 2
+  say "started in about $took s"
 }
 # Puts the program there again or newer, starts it, and compares the notes.
 update() { # how to install, the version it must have afterwards, and how to ask for it

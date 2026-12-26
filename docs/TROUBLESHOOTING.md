@@ -5,6 +5,10 @@
 
 PhClean has no paid signature yet. The [installation page](INSTALLATION.md#what-your-system-says-at-the-first-start) says what each system shows.
 
+## On Linux, the window opens only after half a minute
+
+A service of the desktop, the "portal", does not answer. GTK, which draws the window, waits 25 seconds for it, also in other programs. This often helps: `systemctl --user restart xdg-desktop-portal`.
+
 ## A file is missing after a cleaning
 
 1. **Do not empty the Recycle Bin or Trash.**

@@ -77,7 +77,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           docker run --rm -v "$PWD:/work" -w /work -e PHCLEAN_THROWAWAY fedora:latest bash -ec '
-            dnf install -y -q sudo xorg-x11-server-Xvfb procps-ng which >/dev/null
+            dnf install -y -q sudo xorg-x11-server-Xvfb dbus-daemon procps-ng which >/dev/null
             useradd -m me
             echo "me ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/me
             grep PRETTY /etc/os-release
