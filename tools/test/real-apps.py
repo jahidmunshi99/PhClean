@@ -237,6 +237,18 @@ ADDRESS = f"http://127.0.0.1:{SERVER.server_port}/"
 threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 
 
+def cookie_is_saved(folders):
+    files = [f for d in folders for name in ("Cookies*", "cookies.sqlite*") for f in d.rglob(name) if f.is_file()]
+    return any(b"127.0.0.1" in f.read_bytes() for f in files)
+
+
+def profiles(folders):
+    """For the log: which profiles exist, and when their data last changed."""
+    names = ("Cookies*", "cookies.sqlite*", "webappsstore*", "ls", "idb", "profiles.ini", "installs.ini")
+    files = sorted({f for d in folders for n in names for f in d.rglob(n)})
+    return "\n".join(f"{time.ctime(f.stat().st_mtime)}  {f.stat().st_size:>9}  {f}" for f in files)
+
+
 def visit(browser, query):
     """Opens the page, waits for its report and closes the browser. Returns the report and the pictures it asked for."""
     Site.asked, Site.report = set(), None
@@ -249,8 +261,13 @@ def visit(browser, query):
     while Site.report is None and time.time() < end:
         time.sleep(0.2)
     # Browsers write the cookie to the disk some time later, or when they close.
-    # Firefox on Linux saves nothing more when it gets the signal, so it needs the time before that.
-    time.sleep(20 if LINUX and "firefox" in browser["rule"] else 4)
+    time.sleep(4)
+    if LINUX and query:
+        # A signal is all that a test can send there, and the browsers save little after it.
+        end = time.time() + 60
+        while not cookie_is_saved(browser["data"]) and time.time() < end:
+            time.sleep(1)
+        time.sleep(10)
     close(browser["programs"], browser.get("quit"), started)
     if Site.report is None:
         log.close()
@@ -264,6 +281,8 @@ def test_browser(phclean, browser):
     state = {"cookie": "login=me", "local": "my text", "note": "my note"}
     need(visit(browser, "?write") == (state, PICTURES), f"first visit: {Site.report}, {len(Site.asked)} pictures")
     again, asked = visit(browser, "")
+    if again != state:
+        print(profiles(browser["data"]), flush=True)
     need(again == state, f"second visit: {again}")
     need(asked == 0, f"the pictures were not in the cache before the cleaning, {asked} asked")
 
@@ -282,7 +301,10 @@ def test_browser(phclean, browser):
         _, run = phclean.clean(rule, way)
         compare(before, picture(browser["data"]), browser["caches"], way)
         need((run["can_return"] > 0) == (way == "trash"), f"{way}: {run}")
+        saved = profiles(browser["data"])
         state_now, asked = visit(browser, "")
+        if state_now != state:
+            print(saved, "\n--- after the visit ---\n" + profiles(browser["data"]), flush=True)
         need(state_now == state, f"after {way}: the browser lost something: {state_now}")
         need(asked == PICTURES, f"after {way}: only {asked} pictures were loaded again")
         need(visit(browser, "") == (state, 0), f"after {way}: the cache does not work any more")
