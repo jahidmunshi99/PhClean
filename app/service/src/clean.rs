@@ -4,14 +4,14 @@ use crate::convert::{class, grouped, line, page, run, why, why_code};
 use crate::jobs::Outcome;
 use crate::types::*;
 use crate::{App, lock};
-use phclean_clean::{self as engine, EngineError, IfRefused, Item, ItemState, Selection};
+use phclean_clean::{self as engine, Confirmation, EngineError, IfRefused, Item, ItemState, Selection};
 use phclean_core::tree::Id;
 use phclean_safety::{Class, Method as How};
 use std::collections::HashSet;
 use std::sync::Arc;
 
 /// Settings that the interface may read.
-const SETTINGS: [&str; 8] = ["theme", "welcome", "rows", "language", "history_days", "duplicate_min_size", "large_file_size", "rule.developer"];
+const SETTINGS: [&str; 9] = ["theme", "first_method", "welcome", "rows", "language", "history_days", "duplicate_min_size", "large_file_size", "rule.developer"];
 
 fn stayed(i: &Item) -> bool {
     matches!(i.state, ItemState::Skipped | ItemState::Failed | ItemState::Returned | ItemState::Unknown)
@@ -107,10 +107,20 @@ impl App {
 
     /// Runs the plan that the user has seen and confirmed. Each plan runs only once.
     pub fn execute_plan(&self, args: ExecutePlan) -> Reply<Job> {
+        self.may_change()?;
         let view = lock(&self.shared.plan).clone().filter(|p| p.id == args.plan).ok_or(Failure::new("PLAN_NOT_VALID"))?;
-        // Permanent deletion needs the dialog of the system, which comes with the first SAFE rule in Phase 7.
+        let mut confirmed = None;
         if view.method == How::Delete {
-            return Err(Failure::new("NOT_CONFIRMED"));
+            let files = view.allowed().count();
+            let question = if files == 1 { "Permanently delete 1 file?".into() } else { format!("Permanently delete {files} files?") };
+            if !self
+                .shared
+                .desktop
+                .confirm_deletion(&question, "They are caches that their apps make again. You cannot undo this, and PhClean cannot put them back.")
+            {
+                return Err(Failure::new("NOT_CONFIRMED"));
+            }
+            confirmed = Some(Confirmation::from_system_dialog());
         }
         let if_refused = if args.set_aside { IfRefused::Quarantine } else { IfRefused::PutBack };
         let total = view.allowed().count() as u64;
@@ -118,7 +128,7 @@ impl App {
         let rules = planned.is_none();
         let job = self.shared.start(Kind::Clean, Some(total), move |s, job| {
             job.stage("files");
-            let result = s.engine.execute(args.plan, None, if_refused, &job.control)?;
+            let result = s.engine.execute(args.plan, confirmed, if_refused, &job.control)?;
             // The lists of the deep scan stay useful without the files that left.
             if let Some((scan, items)) = planned
                 && let Ok(deep) = s.deep_of(scan)
@@ -177,6 +187,7 @@ impl App {
 
     /// Puts files back to their old places. Never overwrites.
     pub fn restore_items(&self, args: RestoreItems) -> Reply<Restored> {
+        self.may_change()?;
         if self.shared.is_cleaning() {
             return Err(Failure::new("BUSY"));
         }
@@ -193,6 +204,7 @@ impl App {
 
     /// Decides what happens to a cleaning that was interrupted.
     pub fn resolve_recovery(&self, args: ResolveRecovery) -> Reply<Run> {
+        self.may_change()?;
         let decision = match args.decision {
             Decision::PutBack => engine::Decision::PutBack,
             Decision::Finish => engine::Decision::Finish,

@@ -14,6 +14,8 @@ pub trait Desktop: Send + Sync {
     fn confirm_deletion(&self, question: &str, text: &str) -> bool;
     /// Shows a file or folder in the file manager. Never opens or runs it.
     fn show(&self, path: &Path) -> bool;
+    /// Opens the page of the system where the user decides what apps may read. Only macOS has one that matters here.
+    fn open_privacy_settings(&self) -> bool;
 }
 
 /// For tests: answers as told.
@@ -39,5 +41,8 @@ impl Desktop for Pretend {
     }
     fn show(&self, path: &Path) -> bool {
         path.exists()
+    }
+    fn open_privacy_settings(&self) -> bool {
+        true
     }
 }

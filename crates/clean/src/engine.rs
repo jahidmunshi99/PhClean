@@ -174,6 +174,8 @@ impl Engine {
             "history_days" => days(),
             "duplicate_min_size" => value.parse::<u64>().is_ok_and(|n| n >= 1),
             "large_file_size" => value.parse::<u64>().is_ok_and(|n| n >= 1),
+            // "Delete" can never be the first choice (D-1).
+            "first_method" => ["trash", "ask"].contains(&value),
             "welcome" => value == "done",
             "rows" => ["normal", "compact"].contains(&value),
             _ => match key.strip_prefix("rule.") {

@@ -16,14 +16,35 @@ type Case = (&'static str, &'static [&'static str], &'static [&'static str]);
 const CASES: &[Case] = &[
     (
         "linux.chrome.cache",
-        &["Cache:google-chrome/Default/Cache/Cache_Data/f_1", "Cache:google-chrome/Profile 2/Code Cache/js/a"],
-        &["Cache:google-chrome/Default/other/a", "Cache:google-chrome/Crashpad/Cache/a", "Config:google-chrome/Default/Cookies"],
+        &[
+            "Cache:google-chrome/Default/Cache/Cache_Data/f_1",
+            "Cache:google-chrome/Profile 2/Code Cache/js/a",
+            "Home:.var/app/com.google.Chrome/cache/google-chrome/Default/Cache/Cache_Data/f_1",
+        ],
+        &[
+            "Cache:google-chrome/Default/other/a",
+            "Cache:google-chrome/Crashpad/Cache/a",
+            "Config:google-chrome/Default/Cookies",
+            "Home:.var/app/com.google.Chrome/config/google-chrome/Default/Cache/a",
+        ],
     ),
     ("linux.edge.cache", &["Cache:microsoft-edge/Default/Cache/a"], &["Config:microsoft-edge/Default/History"]),
     (
         "linux.firefox.cache",
-        &["Cache:mozilla/firefox/ab.default-release/cache2/entries/A", "Cache:mozilla/firefox/ab.default/startupCache/s"],
-        &["Config:mozilla/firefox/ab.default/key4.db", "Cache:mozilla/firefox/ab.default/safebrowsing/x", "Cache:mozilla/firefox/noprofile/cache2/x"],
+        &[
+            "Cache:mozilla/firefox/ab.default-release/cache2/entries/A",
+            "Cache:mozilla/firefox/ab.default/startupCache/s",
+            "Home:snap/firefox/common/.cache/mozilla/firefox/ab.default/cache2/entries/A",
+            "Home:.var/app/org.mozilla.firefox/cache/mozilla/firefox/ab.default/startupCache/s",
+        ],
+        &[
+            "Home:snap/firefox/common/.mozilla/firefox/ab.default/cache2/A",
+            "Home:snap/firefox/common/.cache/other/a",
+            "Home:.var/app/org.mozilla.firefox/data/a",
+            "Config:mozilla/firefox/ab.default/key4.db",
+            "Cache:mozilla/firefox/ab.default/safebrowsing/x",
+            "Cache:mozilla/firefox/noprofile/cache2/x",
+        ],
     ),
     ("linux.thumbnails", &["Cache:thumbnails/large/a.png"], &["Cache:thumbnails/large/a.txt", "Cache:other/a.png"]),
     ("linux.temp", &["Temp:old", "Temp:a/b/old", "VarTmp:older"], &["Temp:new", "VarTmp:old", "Home:old"]),
@@ -161,6 +182,23 @@ fn each_rule_finds_exactly_its_files() {
     }
 }
 
+/// These passed `tools/test/real-apps.py` with the real app: clean, start again, nothing lost. Only then may a rule be SAFE.
+const PROVEN: &[&str] = &[
+    "mac.chrome.cache",
+    "mac.edge.cache",
+    "mac.firefox.cache",
+    "mac.safari.cache",
+    "mac.vscode.cache",
+    "linux.chrome.cache",
+    "linux.edge.cache",
+    "linux.firefox.cache",
+    "linux.vscode.cache",
+    "win.chrome.cache",
+    "win.edge.cache",
+    "win.firefox.cache",
+    "win.vscode.cache",
+];
+
 #[test]
 fn the_rules_of_all_systems_are_valid() {
     let mut ids = BTreeSet::new();
@@ -169,8 +207,8 @@ fn the_rules_of_all_systems_are_valid() {
             let rule = Rule::parse(name, text).unwrap();
             assert!(rule.id.starts_with(prefix) && ids.insert(rule.id.clone()), "{}", rule.id);
             assert_eq!(rule.on_by_default, rule.category != Category::DeveloperCache, "{}", rule.id);
-            // SAFE needs a test with the real app first.
-            assert_eq!(rule.class, Class::Review, "{}", rule.id);
+            let class = if PROVEN.contains(&&*rule.id) { Class::Safe } else { Class::Review };
+            assert_eq!(rule.class, class, "{}", rule.id);
         }
         let on_disk = std::fs::read_dir(format!("{}/../../rules/{folder}", env!("CARGO_MANIFEST_DIR"))).unwrap().count();
         assert_eq!(on_disk, files.len(), "a rule file of {folder} is not built in");

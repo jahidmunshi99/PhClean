@@ -1,0 +1,71 @@
+name: Platforms
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "crates/**", "rules/**", "tools/test/real-apps*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/platforms.yml"]
+  pull_request:
+    paths: ["app/**", "crates/**", "rules/**", "tools/test/real-apps*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/platforms.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platforms-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The full version of PhClean with real browsers, real tools and the real Trash. These computers are thrown away afterwards.
+  apps:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, windows-2025, windows-11-arm, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PHCLEAN_THROWAWAY: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo build --release --locked -p phclean-service --example bridge
+      # Apps that these computers do not have. If one cannot be installed, the test says "not run" for it.
+      - if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q xvfb dbus-x11 flatpak >/dev/null
+          sudo snap install firefox || true
+          curl -sL 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US' | sudo tar xJ -C /opt || true
+          # As the package of Edge sets it. The image of these computers has lost it.
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox || true
+          curl -sL 'https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64' -o /tmp/code.deb
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q /tmp/code.deb >/dev/null || true
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          timeout 600 flatpak install --user -y --noninteractive flathub org.mozilla.firefox com.google.Chrome | tail -3
+      - if: runner.os == 'macOS'
+        continue-on-error: true
+        run: |
+          for app in google-chrome microsoft-edge firefox visual-studio-code; do brew install --quiet --cask "$app" || true; done
+      - if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          # Chrome is already on these computers.
+          choco install -y --no-progress vscode firefox | Select-Object -Last 5
+      - if: runner.os == 'Linux'
+        # Snap asks the systemd of the user, as on a real desktop.
+        run: |
+          sudo loginctl enable-linger "$USER"
+          export XDG_RUNTIME_DIR="/run/user/$UID" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID/bus"
+          xvfb-run -a python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
+      - if: runner.os == 'macOS'
+        run: python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: tools/test/as-person.ps1 'python tools\test\real-apps.py target\release\examples\bridge.exe'

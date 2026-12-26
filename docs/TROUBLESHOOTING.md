@@ -1,6 +1,6 @@
 # Troubleshooting
 
-**Planned behavior.** There is no app yet. These answers follow the design and are checked against the real app in Phase 8.
+These answers follow the design. They are checked against the full version in Phase 8, before the first release.
 
 ## A file is missing after a cleaning
 
@@ -18,7 +18,7 @@ Cleaned files wait in the Recycle Bin and still use space until you empty it. Af
 
 ## A folder is "not visible to PhClean"
 
-The system does not allow PhClean to read it, and PhClean never asks for administrator rights. **Settings, Permissions** shows each place and what can be done. On a Mac you can choose folders there.
+The system does not allow PhClean to read it, and PhClean never asks for administrator rights. **Settings, Permissions** shows each place and what can be done. On a Mac, a button there opens the settings of macOS, where you allow it.
 
 ## Something cannot be selected
 

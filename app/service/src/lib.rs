@@ -4,19 +4,23 @@
 #![forbid(unsafe_code)]
 
 mod clean;
+mod computer;
 mod convert;
 pub mod desktop;
 mod jobs;
+#[cfg(debug_assertions)]
 mod practice;
 mod scans;
 mod storage;
 mod trash;
 pub mod types;
 
+pub use computer::Computer;
 use desktop::Desktop;
 use jobs::Slot;
 use phclean_clean::{Engine, EngineError, PlanError, PlanView};
 use phclean_core::rules::{Rule, built_in};
+#[cfg(debug_assertions)]
 pub use practice::Practice;
 use scans::Session;
 use serde::Serialize;
@@ -39,8 +43,8 @@ pub(crate) struct Shared {
 /// The app without its window. There is one for each running PhClean.
 pub struct App {
     pub(crate) shared: Arc<Shared>,
-    /// Holds the made-up files. They are removed when the app ends.
-    pub practice: Practice,
+    /// Holds the made-up files, if there are any. They are removed when the app ends.
+    pub computer: Computer,
 }
 
 pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -102,6 +106,7 @@ commands! {
     add_exclusion(types::AddExclusion),
     remove_exclusion(types::RemoveExclusion),
     get_access(),
+    open_privacy_settings(),
     get_stored(),
     forget_scan(),
     clear_history(),
@@ -118,13 +123,28 @@ fn answer(value: impl Serialize) -> Reply<Value> {
 }
 
 impl App {
-    pub fn open(practice: Practice, desktop: Box<dyn Desktop>) -> Reply<App> {
-        let engine = practice.engine()?;
+    pub fn open(computer: impl Into<Computer>, desktop: Box<dyn Desktop>) -> Reply<App> {
+        let computer = computer.into();
+        let engine = computer.engine()?;
         let rules = built_in().map_err(|e| Failure { code: "INTERNAL".into(), detail: e.to_string() })?;
         // A failure here only means that old records stay a little longer.
         let _ = engine.tidy_history();
         let shared = Shared { engine, rules, session: Mutex::default(), job: Slot::default(), plan: Mutex::default(), planned: Mutex::default(), desktop };
-        Ok(App { shared: Arc::new(shared), practice })
+        Ok(App { shared: Arc::new(shared), computer })
+    }
+
+    /// For tests.
+    #[cfg(debug_assertions)]
+    pub fn practice(&self) -> &Practice {
+        match &self.computer {
+            Computer::Practice(p) => p,
+            Computer::Look(_) => panic!("this app looks at real files"),
+        }
+    }
+
+    /// The version that only looks says so before it tries. Without this, the fence would refuse each file.
+    pub(crate) fn may_change(&self) -> Reply<()> {
+        if self.computer.mode() == types::Mode::Look { Err(Failure::new("ONLY_LOOKS")) } else { Ok(()) }
     }
 }
 

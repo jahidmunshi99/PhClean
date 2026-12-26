@@ -1,6 +1,8 @@
 # Cleaning safety policy
 
-**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Policy version:** 1 · **Date:** 2026-12-25
+**Status:** APPROVED by the owner, version 1 on 2026-12-25 and version 2 on 2026-12-26 · **Phase:** 1 · **Policy version:** 2 · **Date:** 2026-12-26
+
+> Version 2 adds [the exception for packed apps](#the-exception-for-packed-apps) and the folder of PhClean's notes on Windows. Both were approved on 2026-12-26 with [decision 0015](../decisions/0015-details-from-the-platforms.md).
 
 **The default answer is refuse.** An item can be removed only if a tool is allowed to touch that kind of place and no protection applies. This file is the single written source. `phclean-safety` implements it, and tests compare the two.
 
@@ -39,13 +41,13 @@ No tool, setting or confirmation can remove these.
 | Browser and mail profiles | Whole profile folders | Whole profile folders | Whole profile folders |
 | Other people | Every other user's folder | Same | Same |
 | Containers | Drive roots, mount points, the home folder itself, and every folder named in this policy | Same | Same |
-| PhClean | Its own database, staging folder and program | Same | Same |
+| PhClean | Its own database and staging folder in `%LOCALAPPDATA%\PhClean Data`, and its program | Same | Same |
 
 `/tmp` and `/var/tmp` on Linux and the Windows temporary folder of the current user are not in this list. Rules may name them.
 
 Administrator-owned places are refused in 1.0 even when they would be safe (D-4).
 
-### The one exception for browser caches
+### The exception for browser caches
 
 On Windows, browsers keep the cache inside the profile folder. A browser rule may therefore name exact cache folders inside a profile. The exception is valid only if all of these are true:
 
@@ -55,6 +57,16 @@ On Windows, browsers keep the cache inside the profile folder. A browser rule ma
 4. No database or settings file with a known sensitive name is among the candidates: `Cookies`, `Login Data`, `History`, `Bookmarks`, `Web Data`, `Preferences`, `Sessions`, `places.sqlite`, `logins.json`, `key4.db`, `cookies.sqlite`.
 
 If point 4 is ever true, the whole rule stops for that profile and an error is reported.
+
+### The exception for packed apps
+
+Snap and Flatpak keep everything of an app in one folder below `~/snap` or `~/.var/app`. Those places are protected. A rule may name a cache folder there only if all of these are true:
+
+1. The folder is below `~/snap/<app>/common/.cache` or `~/.var/app/<app>/cache`, and its path contains one of the known names of cache folders, such as `Cache` or `cache2`.
+2. The rule names programs that must be closed, and none of them is running.
+3. No file with a sensitive name is among the candidates, as above.
+
+Settings, profiles and documents of packed apps stay protected for every tool.
 
 ## Personal places
 

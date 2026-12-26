@@ -22,21 +22,22 @@ export function Cleaning() {
   if (!isBusy(job) || job?.kind !== 'clean') {
     return <Page head={<Head title={t('job.clean')} />}><Empty icon={Circle} title={t('cleaning.none')}>{home}</Empty></Page>
   }
+  const gone = plan?.method === 'delete'
   const all = job.total ?? 0
-  const step = job.files ? t('cleaning.at') : t('cleaning.record')
+  const step = job.files ? t(gone ? 'cleaning.at.delete' : 'cleaning.at') : t('cleaning.record')
   const count = t('cleaning.of', { done: number(job.files), all: number(all) })
   const stopping = job.state === 'stopping'
   return (
     <Page
       head={
         <>
-          <Head title={t('cleaning')} text={t('cleaning.text')} />
+          <Head title={t('cleaning')} text={t(gone ? 'cleaning.text.delete' : 'cleaning.text')} />
           {plan && <Ledger drive={homeDrive(app)} label={t('ledger.moving')} parts={plan.lines.map((l) => ({ name: l.name, bytes: l.bytes, on: true }))} />}
         </>
       }
       bar={
         <>
-          <p className="say sub">{t('cleaning.stop.text')}</p>
+          <p className="say sub">{t(gone ? 'cleaning.stop.delete' : 'cleaning.stop.text')}</p>
           <Button onClick={() => void cancel()} disabled={stopping}>{stopping ? t('scanning.stopping') : t('cleaning.stop')}</Button>
         </>
       }
@@ -75,25 +76,26 @@ export function Result({ id }: { id: string }) {
     )
   }
   const aside = (run.set_aside ?? 0) > 0
+  const gone = run.method === 'delete'
   const stayed = run.stayed.reduce((n, r) => n + r.files, 0)
   const text = [t('result.done', { when: when(run.finished_at ?? run.started_at) }), run.state === 'stopped' ? t('result.stopped') : stayed ? t('result.stayed', { count: stayed }) : '']
   return (
     <Page
-      head={<Head title={t(aside ? 'result.aside' : 'result.trash', { size: size(run.bytes) })} text={text.join(' ')} />}
+      head={<Head title={t(gone ? 'result.deleted' : aside ? 'result.aside' : 'result.trash', { size: size(run.bytes) })} text={text.join(' ')} />}
       bar={
         <>
           <p className="say sub">{t('result.recorded')}</p>
-          <Button onClick={() => go({ page: 'history', run: run.id })}>{t('result.put-back')}</Button>
+          {!gone && <Button onClick={() => go({ page: 'history', run: run.id })}>{t('result.put-back')}</Button>}
           {finish}
         </>
       }
     >
       <div className="three">
-        <div><p className="sub">{t('result.moved')}</p><p className="big">{size(run.bytes)}</p><p className="sub small">{t('files', { count: run.cleaned })}</p></div>
-        <div><p className="sub">{t('result.free')}</p><p className="big">{drive ? size(drive.free) : ''}</p><p className="sub small">{t(aside ? 'result.aside.free' : 'result.free.text')}</p></div>
-        <div><p className="sub">{t(aside ? 'result.after.aside' : 'result.after')}</p><p className="big">{drive ? size(drive.free + run.bytes) : ''}</p><p className="sub small">{t('result.after.text')}</p></div>
+        <div><p className="sub">{t(gone ? 'result.deleted.what' : 'result.moved')}</p><p className="big">{size(run.bytes)}</p><p className="sub small">{t('files', { count: run.cleaned })}</p></div>
+        <div><p className="sub">{t('result.free')}</p><p className="big">{drive ? size(drive.free) : ''}</p><p className="sub small">{t(gone ? 'result.deleted.free' : aside ? 'result.aside.free' : 'result.free.text')}</p></div>
+        {!gone && <div><p className="sub">{t(aside ? 'result.after.aside' : 'result.after')}</p><p className="big">{drive ? size(drive.free + run.bytes) : ''}</p><p className="sub small">{t('result.after.text')}</p></div>}
       </div>
-      <Note><Rich text={t(aside ? 'result.aside.note' : 'result.note')} /></Note>
+      <Note><Rich text={t(gone ? 'result.deleted.note' : aside ? 'result.aside.note' : 'result.note')} /></Note>
       {stayed > 0 && (
         <>
           <h2>{t('result.left')}</h2>

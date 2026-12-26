@@ -49,7 +49,7 @@ export function Settings() {
       </section>
       <section>
         <h2 className="gap">{t('settings.cleaning')}</h2>
-        <Line title={t('settings.first')} text={t('settings.first.text')}>{() => <b>{t('trash')}</b>}</Line>
+        {list('first_method', t('settings.first'), t('settings.first.text'), 'trash', [['trash', t('trash')], ['ask', t('settings.first.ask')]])}
         {list('history_days', t('settings.history'), t('settings.history.text'), '90', [['30', t('settings.days', { days: 30 })], ['90', t('settings.days', { days: 90 })], ['365', t('settings.year')]])}
       </section>
     </SettingsPage>
@@ -179,6 +179,9 @@ export function Access() {
       {!all && !problem && <Loading title={t('access.checking')} />}
       {all && (
         <>
+          {overview?.system === 'macos' && overview.mode !== 'practice' && all.some((p) => p.state !== 'open') && (
+            <Note action={<Button onClick={() => void call('open_privacy_settings').catch((e: unknown) => setProblem(failure(e)))}>{t('access.mac.act')}</Button>}>{t('access.mac')}</Note>
+          )}
           {all.every((p) => p.state === 'open') && <p className="field mark safe"><Icon as={CircleCheck} />{t('access.all')}</p>}
           <Table name={t('settings.access')} columns={[{ text: t('access.place') }, { text: t('settings.access') }, { text: t('access.means'), look: 'opt' }]}>
             {all.map((p) => (
@@ -198,7 +201,7 @@ export function Access() {
 export function About() {
   const { overview } = useApp()
   const drive = overview?.drives.find((d) => d.home)
-  const facts = [[t('about.version'), overview?.version ?? ''], [t('about.system'), t(`about.${overview?.system ?? 'linux'}` as 'about.linux')], [t('about.drive'), drive ? `${drive.file_system}, ${size(drive.total)}` : ''], [t('about.practice'), t('about.practice.text')]] as const
+  const facts = [[t('about.version'), overview?.version ?? ''], [t('about.system'), t(`about.${overview?.system ?? 'linux'}` as 'about.linux')], [t('about.drive'), drive ? `${drive.file_system}, ${size(drive.total)}` : ''], [t('about.practice'), t(`about.${overview?.mode ?? 'practice'}.text`)]] as const
   return (
     <SettingsPage at="about" text={t('about.text')}>
       <div className="field about">

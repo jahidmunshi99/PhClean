@@ -2,7 +2,7 @@ import { Clock, FileCheck } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { back, go, makePlan, runPlan } from '../actions'
 import { call, failure } from '../engine/call'
-import type { Failure } from '../engine/types'
+import type { Failure, Method } from '../engine/types'
 import { clock, size } from '../format'
 import { Ask } from '../parts/Ask'
 import { Button, Empty, Head, Loading, Mark, Note, Page, Table, kindOf, problemText, whyText } from '../parts/basics'
@@ -27,7 +27,9 @@ export function Preview() {
   const { plan, planUntil, trashRefused } = app
   const [problem, setProblem] = useState<Failure | null>(null)
   const [old, setOld] = useState(false)
-  const [aside, setAside] = useState(false)
+  // With "Ask me each time" nothing is chosen at first.
+  const [how, setHow] = useState<Method | 'aside' | null>(app.settings.first_method === 'ask' ? null : 'trash')
+  const aside = how === 'aside'
   const [asking, setAsking] = useState(false)
 
   const check = useCallback(() => {
@@ -36,6 +38,24 @@ export function Preview() {
     set({ plan: null })
     makePlan('trash').catch((e: unknown) => setProblem(failure(e)))
   }, [])
+
+  /** The engine checks every file again for the other way, because more rules apply before something is deleted for good. */
+  const choose = (next: Method | 'aside') => {
+    setHow(next)
+    const method = next === 'delete' ? 'delete' : 'trash'
+    if (get().plan?.method !== method) makePlan(method).catch((e: unknown) => setProblem(failure(e)))
+  }
+
+  const run = async () => {
+    if (!plan) return
+    try {
+      await runPlan(plan, aside)
+    } catch (e) {
+      setAsking(false)
+      // The user said no in the dialog of the system. Nothing happened.
+      if (failure(e).code !== 'NOT_CONFIRMED') setProblem(failure(e))
+    }
+  }
 
   // Coming back from the list of files keeps the plan. Every other way makes a new one.
   useEffect(() => {
@@ -64,7 +84,8 @@ export function Preview() {
   if (!plan) return <Page head={head}><Loading title={t('preview.checking')} text={t('preview.checking.text')} /></Page>
 
   const amount = size(plan.bytes)
-  const stop = stopReason(app)
+  const stop = app.overview?.mode === 'look' ? t('preview.look') : stopReason(app)
+  const ready = how !== null && plan.method === (how === 'delete' ? 'delete' : 'trash')
   const lines = plan.lines.filter((l) => l.files > 0).map((l) => ({ ...l, name: l.name || t(`tool.${app.tool}`) }))
   const words = aside ? 'confirm.aside' : 'confirm.trash'
   const text = !aside && app.tool !== 'rules' ? 'confirm.single.text' : `${words}.text` as const
@@ -78,15 +99,16 @@ export function Preview() {
       }
       bar={
         <>
-          <p className="say sub">{stop ?? t('preview.until', { time: clock(new Date(planUntil)) })}</p>
+          <p className="say sub">{stop ?? (how === null ? t('preview.none') : null) ?? t('preview.until', { time: clock(new Date(planUntil)) })}</p>
           <Button onClick={leave}>{t('cancel')}</Button>
-          <Button look="primary" onClick={() => setAsking(true)} disabled={stop !== null}>{t('preview.continue')}</Button>
+          {/* Deletion is confirmed in a dialog of the system, outside of this page. */}
+          <Button look={how === 'delete' ? 'danger' : 'primary'} onClick={() => (how === 'delete' ? void run() : setAsking(true))} disabled={stop !== null || !ready}>{t(how === 'delete' ? 'preview.delete' : 'preview.continue')}</Button>
         </>
       }
     >
       <div className="cols">
         <section>
-          <h2>{t('preview.to', { size: amount })}</h2>
+          <h2>{t(how === 'delete' ? 'preview.to.delete' : 'preview.to', { size: amount })}</h2>
           <Table name={t('preview.what')} columns={[{ text: t('preview.what') }, { text: t('preview.class'), look: 'opt' }, { text: t('found.files'), look: 'num' }, { text: t('found.size'), look: 'num' }]}>
             {lines.map((l) => (
               <tr key={l.name}><th scope="row">{l.name}</th><td className="opt"><Mark kind={kindOf({ class: l.class, locked: null })} /></td><td className="num">{t('files', { count: l.files })}</td><td className="num"><b>{size(l.bytes)}</b></td></tr>
@@ -98,18 +120,18 @@ export function Preview() {
           <fieldset>
             <legend><h2>{t('preview.how')}</h2></legend>
             <label className="choice">
-              <input type="radio" name="how" checked={!aside} onChange={() => setAside(false)} aria-describedby="how-trash" />
+              <input type="radio" name="how" checked={how === 'trash'} onChange={() => choose('trash')} aria-describedby="how-trash" />
               <b>{t('preview.trash')}</b><span id="how-trash">{t(app.tool === 'rules' ? 'preview.trash.text' : 'preview.trash.single')}</span>
             </label>
             {trashRefused && (
               <label className="choice">
-                <input type="radio" name="how" checked={aside} onChange={() => setAside(true)} aria-describedby="how-aside" />
+                <input type="radio" name="how" checked={aside} onChange={() => choose('aside')} aria-describedby="how-aside" />
                 <b>{t('preview.aside')}</b><span id="how-aside">{t('preview.aside.text', { size: amount })}</span>
               </label>
             )}
-            <label className="choice off">
-              <input type="radio" name="how" disabled aria-describedby="how-delete" />
-              <b>{t('preview.delete')}</b><span id="how-delete">{t(app.tool === 'rules' ? 'preview.delete.off' : 'preview.delete.picked')}</span>
+            <label className={plan.can_delete ? 'choice' : 'choice off'}>
+              <input type="radio" name="how" checked={how === 'delete'} disabled={!plan.can_delete} onChange={() => choose('delete')} aria-describedby="how-delete" />
+              <b>{t('preview.delete')}</b><span id="how-delete">{plan.can_delete ? t('preview.delete.text', { size: amount }) : t(app.tool === 'rules' ? 'preview.delete.off' : 'preview.delete.picked')}</span>
             </label>
           </fieldset>
           <h2 className="gap">{t('preview.left')}</h2>
@@ -127,7 +149,7 @@ export function Preview() {
           act={t(`${words}.act`)}
           acting={t('confirm.starting')}
           onNo={() => setAsking(false)}
-          onYes={() => runPlan(plan, aside).catch((e: unknown) => { setAsking(false); setProblem(failure(e)) })}
+          onYes={run}
         >
           <p>{t(text, { count: plan.files, kinds: t('kinds', { count: lines.length }) })}</p>
           <p className="sub">{t(`${words}.back`)}</p>

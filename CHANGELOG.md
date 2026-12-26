@@ -8,6 +8,7 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Added
 
+- Phase 7: PhClean works with real folders, the real Trash and real apps. A [look version](docs/phase-7/LOOK_VERSION.md) shows real files and cannot change them. Caches of browsers and VS Code are safe to clean where the test with the real app passed, and only these can be deleted for good. Firefox from Snap and Flatpak, and Chrome from Flatpak, are supported. See the [test report](docs/project/test-reports/2026-12-26-platforms.md).
 - Phase 6: the interface. All 26 screens in a real window on Windows, macOS and Linux, as a [practice version](docs/phase-6/TRY_IT.md) with made-up files, and the [test report](docs/project/test-reports/2026-12-25-interface.md).
 - Phase 5: the engine. Safe file access, safety policy, scan, 35 cleaning rules, exact duplicates, storage analysis, cleaning, Trash, put back, history and recovery, with the [test report](docs/project/test-reports/2026-12-25-engine.md).
 - Phase 4: test programs for safe moves, the Trash, speed, recovery and packages, an automatic check of licenses and known weaknesses, and the [test report](docs/project/test-reports/2026-12-25-proof-of-concept.md).
@@ -18,6 +19,9 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Changed
 
+- **Safety policy version 2**, proposed in [decision 0015](docs/decisions/0015-details-from-the-platforms.md): cache folders of Snap and Flatpak apps may be cleaned while the app is closed.
+- **Caches that are safe to clean are now selected at first**, as the design says. Until now, no rule was proven.
+- On Windows, PhClean cleaned nothing if programs were installed for one user only. Fixed.
 - Three libraries and one test tool are left out, and open points of the design are settled in [decision 0014](docs/decisions/0014-details-from-the-interface.md).
 - Details that the engine settled are in [decision 0013](docs/decisions/0013-details-from-the-engine.md). For example, every cleaning rule starts as "Check first".
 - The storage map uses neutral colors and one color for areas that can be cleaned, instead of a color for each kind of file. Approved with Phase 2.

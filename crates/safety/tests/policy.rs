@@ -67,6 +67,7 @@ fn protected_places_refuse_every_tool() {
     add(&home, &[".ssh", ".gnupg", "sub/.ssh", "Library/Keychains", ".local/share/keyrings", ".password-store"], Reason::Credentials);
     add(&home, &[".Trash", ".Trash-1000", "$RECYCLE.BIN"], Reason::Trash);
     add(&home, &[".phclean-staging-1"], Reason::PhClean);
+    add(&t.world.places.programs[0], &["", "An app"], Reason::Programs);
     add(&t.world.places.own, &["", "staging"], Reason::PhClean);
     add(home.parent().unwrap(), &["other/Documents", "Shared"], Reason::OtherPerson);
     add(&chrome(&t.world), &["", "Cache", "Local Storage"], Reason::Profile);
@@ -442,5 +443,35 @@ fn every_reason_has_a_sentence_and_a_known_code() {
     ] {
         assert!(known.contains(&r.code()), "{r:?} {}", r.code());
         assert!(r.to_string().len() > 5 && !r.to_string().contains("Problem"), "{r}");
+    }
+}
+
+/// Snap and Flatpak keep the profile of a browser beside its cache.
+#[cfg(target_os = "linux")]
+#[test]
+fn only_the_browser_cache_of_a_packed_app_is_open() {
+    let t = test();
+    let of = |folder: PathBuf| Scope { not_running: vec!["firefox".into()], ..scope(&folder) };
+    for cache in ["snap/firefox/common/.cache/mozilla/firefox/ab.x/cache2", ".var/app/org.mozilla.firefox/cache/mozilla/firefox/ab.x/cache2"] {
+        let folder = t.world.home(cache);
+        let file = t.world.file(folder.join("entries/A"), b"x");
+        assert_eq!(verdict(&t.policy, &file, &Tool::Rule(of(folder.clone()))), Ok(()), "{cache}");
+        assert_eq!(verdict(&t.policy, &file, &rule(&folder)), Err(Reason::Programs), "nobody asks if it runs");
+        let above = folder.parent().unwrap().to_path_buf();
+        assert_eq!(verdict(&t.policy, &file, &Tool::Rule(of(above))), Err(Reason::Programs), "too wide");
+        assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Err(Reason::Programs));
+        assert!(t.policy.may_return(&folder.join("entries")).is_ok());
+    }
+    for other in [
+        "snap/firefox/common/.mozilla/firefox/ab.x/cache2",
+        "snap/firefox/12/.cache/cache2",
+        "snap/firefox/common/cache2",
+        ".var/app/org.mozilla.firefox/config/cache2",
+        ".var/app/org.mozilla.firefox/data/Cache",
+    ] {
+        let folder = t.world.home(other);
+        let file = t.world.file(folder.join("A"), b"x");
+        assert_eq!(verdict(&t.policy, &file, &Tool::Rule(of(folder.clone()))), Err(Reason::Programs), "{other}");
+        assert_eq!(t.policy.may_return(&folder).err(), Some(Reason::Programs), "{other}");
     }
 }

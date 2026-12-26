@@ -39,7 +39,7 @@ Commit `53b9e2e`, [run 51804066541](https://github.com/jahidmunshi99/PhClean/act
 
 The tests of the engine and the system tests passed again on all seven computers. GitHub cancelled some Mac jobs at first because no Mac was free. They were started again once, and all but one ran.
 
-**Not run for this commit:** the speed test on macOS 26. GitHub had no free Mac for it twice. It last passed for pull request 2.
+The speed test on macOS 26 did not run for this commit, because GitHub had no free Mac. It passed on 2026-12-26 for the last commit of the pull request, `3523b02`, [run 51908189211](https://github.com/jahidmunshi99/PhClean/actions/runs/51908189211): 1 million files in 24 to 41 s, 172 MB of memory. All 28 checks passed there, and pull request 3 was merged.
 
 ## Found and fixed
 

@@ -6,7 +6,7 @@
 mod desktop;
 
 use phclean_service::types::{Failure, Reply};
-use phclean_service::{App, Practice};
+use phclean_service::{App, Computer};
 use serde_json::Value;
 use std::sync::{Arc, PoisonError, RwLock};
 use tauri::ipc::{Invoke, InvokeBody, InvokeError};
@@ -49,6 +49,14 @@ fn is_cleaning(app: &AppHandle) -> bool {
     app.state::<Slot>().try_read().is_ok_and(|s| matches!(&*s, Some(Ok(service)) if service.is_cleaning()))
 }
 
+/// The build decides which files PhClean works with. No setting and no argument can change it.
+fn computer() -> Reply<Computer> {
+    #[cfg(not(debug_assertions))]
+    return Ok(Computer::Real);
+    #[cfg(debug_assertions)]
+    if cfg!(feature = "look") { Computer::look() } else { Ok(phclean_service::Practice::new(1).into()) }
+}
+
 /// Opens the window. `change` lets the test of the window watch the page. The app itself changes nothing.
 pub fn run(change: impl FnOnce(WebviewWindowBuilder<'_, Wry, AppHandle>) -> WebviewWindowBuilder<'_, Wry, AppHandle> + Send + 'static) {
     let slot = Slot::default();
@@ -59,7 +67,7 @@ pub fn run(change: impl FnOnce(WebviewWindowBuilder<'_, Wry, AppHandle>) -> Webv
         // Questions of the interface wait here until the engine is open.
         let mut slot = opening.write().unwrap_or_else(PoisonError::into_inner);
         let _ = ready.send(());
-        *slot = opened.recv().ok().map(|app| App::open(Practice::new(1), Box::new(desktop::System(app))));
+        *slot = opened.recv().ok().map(|app| computer().and_then(|c| App::open(c, Box::new(desktop::System(app)))));
     });
     let _ = started.recv();
     tauri::Builder::default()
@@ -91,7 +99,7 @@ pub fn run(change: impl FnOnce(WebviewWindowBuilder<'_, Wry, AppHandle>) -> Webv
                 if let Some(Ok(service)) = &*slot {
                     let _ = service.call("cancel_job", Value::Null);
                 }
-                // This removes the made-up files.
+                // This removes the made-up files and the notes of the version that only looks.
                 *slot = None;
             }
             _ => {}

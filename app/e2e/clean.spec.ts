@@ -8,7 +8,7 @@ async function scan(page: Page) {
   await page.getByRole('button', { name: 'Quick scan' }).click()
   await page.getByLabel('Developer tool caches').check()
   await page.getByRole('button', { name: 'Start quick scan' }).click()
-  await expect(title(page)).toContainText('can be freed after you check it')
+  await expect(title(page)).toContainText(/is ready to clean|can be freed after you check it/)
 }
 
 test('from the first look to the cleaning and back, every page passes the accessibility checks', async ({ page, computer }) => {
@@ -22,8 +22,8 @@ test('from the first look to the cleaning and back, every page passes the access
   await check(page, 'quick')
   await page.getByLabel('Developer tool caches').check()
   await page.getByRole('button', { name: 'Start quick scan' }).click()
-  await expect(title(page)).toContainText('can be freed after you check it')
-  await expect(page.getByRole('button', { name: 'Preview cleaning' }), 'nothing is selected at the start').toBeDisabled()
+  await expect(title(page)).toContainText(/is ready to clean|can be freed after you check it/)
+  await expect(page.getByRole('cell', { name: 'Apps make these again by themselves. Already selected.' })).toBeVisible()
   await check(page, 'found')
 
   await page.getByRole('button', { name: 'Look: Check first' }).click()
@@ -94,7 +94,7 @@ test('the whole way works with the keyboard only', async ({ page, computer }) =>
   await expect(title(page), 'Enter on a title does nothing').toHaveText('Quick scan')
   await tabTo(page, /^Start quick scan/)
   await press('Enter')
-  await expect(title(page)).toContainText('can be freed after you check it')
+  await expect(title(page)).toContainText(/is ready to clean|can be freed after you check it/)
   await press('Control+2')
   await expect(title(page)).toHaveText('Clean up')
   await tabTo(page, /^Temporary files/)
@@ -172,4 +172,63 @@ test('problems are explained and nothing hangs', async ({ page, computer }) => {
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: /^Move to/ }).click()
   await expect(page.getByText('This preview is too old')).toBeVisible()
+})
+
+/** Only the caches that are safe to clean, which are selected already. */
+async function preview(page: Page) {
+  await scan(page)
+  await page.getByRole('button', { name: 'Preview cleaning' }).click()
+  await expect(page.getByRole('button', { name: 'Show every file' })).toBeVisible()
+}
+
+test('only what is safe to clean can be deleted for good, and only after the system asked', async ({ page, computer }) => {
+  await preview(page)
+  const forGood = page.getByRole('radio', { name: 'Delete permanently' })
+  await expect(forGood, 'deletion is never chosen at first').not.toBeChecked()
+  await forGood.check()
+  await expect(page.getByText('You cannot undo it. Your system asks you once more.')).toBeVisible()
+  await check(page, 'preview-delete')
+
+  computer.pretend('execute_plan', () => ({ err: { code: 'NOT_CONFIRMED' } }))
+  await page.getByRole('button', { name: 'Delete permanently' }).click()
+  await expect(forGood, 'a no changes nothing').toBeChecked()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect((await computer.ask('get_history')).ok).toEqual([])
+
+  computer.pretend('execute_plan', (real) => real())
+  await page.getByRole('button', { name: 'Delete permanently' }).click()
+  await expect(title(page)).toContainText('deleted')
+  await expect(page.getByText('These files are gone for good.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Put everything back' })).toHaveCount(0)
+  await check(page, 'result-delete')
+  await page.getByRole('link', { name: 'History' }).click()
+  await check(page, 'history-delete')
+
+  await scan(page)
+  await page.getByRole('button', { name: 'Look: Check first' }).click()
+  await page.getByRole('checkbox', { name: /^Temporary files/ }).check()
+  await page.getByRole('button', { name: 'Preview cleaning' }).click()
+  await expect(forGood, 'files to check first only go to the Trash').toBeDisabled()
+})
+
+test('with "Ask me each time", nothing is chosen at first', async ({ page, computer }) => {
+  await computer.ask('set_setting', { key: 'first_method', value: 'ask' })
+  await preview(page)
+  const go = page.getByRole('button', { name: 'Continue' })
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  await expect(go).toBeDisabled()
+  await check(page, 'preview-ask')
+  await page.getByRole('radio', { name: /^Move to/ }).check()
+  await expect(go).toBeEnabled()
+})
+
+test('the version that only looks says so and cannot continue', async ({ page, computer }) => {
+  computer.pretend('get_overview', async (real) => {
+    const { ok } = await real()
+    return { ok: { ...(ok as object), mode: 'look' } }
+  })
+  await preview(page)
+  await expect(page.getByText('This version only looks.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  await check(page, 'preview-look')
 })

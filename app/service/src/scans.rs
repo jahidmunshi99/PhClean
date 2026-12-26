@@ -20,10 +20,18 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub struct Session {
     pub quick: Option<Arc<Quick>>,
     pub deep: Option<Arc<Deep>>,
-    /// Folders that the user picked in the dialog of the system.
-    pub chosen: Vec<PathBuf>,
+    /// Where a deep scan can look, with the kind of place: `home`, `drive`, or `chosen` in the dialog of the system.
+    pub places: Vec<(PathBuf, &'static str)>,
     /// The Trash as the interface saw it last.
     pub trash: Vec<phclean_clean::trash::Trashed>,
+}
+
+impl Session {
+    pub fn add(&mut self, path: PathBuf, kind: &'static str) {
+        if !self.places.iter().any(|(p, _)| *p == path) {
+            self.places.push((path, kind));
+        }
+    }
 }
 
 pub struct Quick {
@@ -177,6 +185,7 @@ impl App {
         let home = volume_of(&engine.places().home).map(|v| v.place);
         let mut drives: Vec<Drive> = volumes()
             .into_iter()
+            .filter(|v| v.is_for_people() || Some(&v.place) == home.as_ref())
             .enumerate()
             .map(|(id, v)| Drive {
                 id: id as u32,
@@ -187,8 +196,9 @@ impl App {
                 home: Some(&v.place) == home.as_ref(),
             })
             .collect();
-        // Only the drive with the practice files matters here.
-        drives.retain(|d| d.home);
+        let mode = self.computer.mode();
+        // The practice files are on one drive. The others would only confuse.
+        drives.retain(|d| d.home || mode != Mode::Practice);
         let recovery = engine.unfinished()?.map(|u| Recovery {
             run: u.record.id,
             started_at: u.record.started_at,
@@ -207,7 +217,7 @@ impl App {
         let session = lock(&self.shared.session);
         Ok(Overview {
             system: std::env::consts::OS.into(),
-            practice: true,
+            mode,
             // The policy decides, so the interface can never say something else than the engine does.
             administrator: self.shared.engine.policy().is_administrator(),
             version: env!("CARGO_PKG_VERSION").into(),
@@ -229,11 +239,22 @@ impl App {
         })
     }
 
+    /// Numbers stay the same as long as the program runs, also if a drive is unplugged.
+    fn know_places(&self, session: &mut Session) {
+        if session.places.is_empty() {
+            session.places.push((self.shared.engine.places().home.clone(), "home"));
+        }
+        if self.computer.mode() != Mode::Practice {
+            for drive in volumes().into_iter().filter(|v| v.is_for_people()) {
+                session.add(drive.place, "drive");
+            }
+        }
+    }
+
     pub fn get_places(&self) -> Reply<Vec<ScanPlace>> {
-        let home = self.shared.engine.places().home.clone();
-        let chosen = lock(&self.shared.session).chosen.clone();
-        let all = std::iter::once((home, "home")).chain(chosen.into_iter().map(|p| (p, "chosen")));
-        Ok(all.enumerate().map(|(id, (p, kind))| ScanPlace { id: id as u32, path: display_path(&p), kind: kind.into() }).collect())
+        let mut session = lock(&self.shared.session);
+        self.know_places(&mut session);
+        Ok(session.places.iter().enumerate().map(|(id, (p, kind))| ScanPlace { id: id as u32, path: display_path(p), kind: (*kind).into() }).collect())
     }
 
     pub fn start_scan(&self, args: StartScan) -> Reply<Job> {
@@ -254,8 +275,10 @@ impl App {
                 })
             }
             Kind::Deep => {
-                let known: Vec<PathBuf> = std::iter::once(shared.engine.places().home.clone()).chain(lock(&shared.session).chosen.clone()).collect();
-                let places: Option<Vec<PathBuf>> = args.places.iter().map(|&i| known.get(i as usize).cloned()).collect();
+                let mut session = lock(&shared.session);
+                self.know_places(&mut session);
+                let places: Option<Vec<PathBuf>> = args.places.iter().map(|&i| session.places.get(i as usize).map(|p| p.0.clone())).collect();
+                drop(session);
                 let places = places.ok_or(Failure::new("UNKNOWN_ITEM"))?;
                 if places.is_empty() {
                     return Err(Failure::new("NOTHING_CHOSEN"));

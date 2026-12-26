@@ -7,6 +7,17 @@ use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, MessageDialogButtons, Me
 
 pub struct System(pub AppHandle);
 
+/// Waits for the end in the background, so that no finished program stays in the list of the system.
+fn is_started(started: std::io::Result<std::process::Child>) -> bool {
+    match started {
+        Ok(mut child) => {
+            std::thread::spawn(move || child.wait());
+            true
+        }
+        Err(_) => false,
+    }
+}
+
 impl System {
     fn files(&self) -> FileDialogBuilder<tauri::Wry> {
         let dialog = self.0.dialog().file();
@@ -56,12 +67,14 @@ impl Desktop for System {
         #[cfg(target_os = "linux")]
         // There is no common way to select a file on every desktop, so this opens its folder.
         let started = std::process::Command::new("xdg-open").arg(if path.is_dir() { path } else { path.parent().unwrap_or(path) }).spawn();
-        match started {
-            Ok(mut child) => {
-                std::thread::spawn(move || child.wait());
-                true
-            }
-            Err(_) => false,
-        }
+        is_started(started)
+    }
+
+    #[allow(clippy::disallowed_methods)]
+    fn open_privacy_settings(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        return is_started(std::process::Command::new("/usr/bin/open").arg("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension").spawn());
+        #[cfg(not(target_os = "macos"))]
+        false
     }
 }

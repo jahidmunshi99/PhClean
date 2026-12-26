@@ -49,7 +49,7 @@ fn code(app: &App, name: &str, args: Value) -> String {
 #[test]
 fn from_scan_to_put_back() {
     let app = app();
-    let before = files(app.practice.home());
+    let before = files(app.practice().home());
     let found = scan(&app);
     let rows = found["rows"].as_array().unwrap();
     let edge = rows.iter().find(|r| r["name"].as_str().unwrap().contains("Edge")).unwrap();
@@ -73,7 +73,7 @@ fn from_scan_to_put_back() {
     assert!(ask(&app, "get_candidates", Value::Null).is_null());
     let back = ask(&app, "restore_items", json!({ "run": job["run"] }));
     assert_eq!((&back["returned"], &back["stayed"]), (&plan["files"], &json!([])));
-    assert_eq!(files(app.practice.home()), before);
+    assert_eq!(files(app.practice().home()), before);
     assert_eq!(ask(&app, "get_history", Value::Null).as_array().unwrap().len(), 1);
     assert_eq!(code(&app, "restore_items", json!({ "run": job["run"] })), "NOTHING_CHOSEN");
 }
@@ -101,16 +101,16 @@ fn a_file_that_changed_stays_and_is_named() {
 #[test]
 fn a_refusing_trash_leaves_everything() {
     let app = app();
-    let before = files(app.practice.home());
+    let before = files(app.practice().home());
     let found = scan(&app);
     let rows: Vec<_> = found["rows"].as_array().unwrap().iter().filter(|r| r["locked"].is_null()).map(|r| r["id"].clone()).collect();
-    app.practice.trash_refuses(true);
+    app.practice().trash_refuses(true);
     let plan = ask(&app, "create_plan", json!({ "scan": found["scan"], "tool": "rules", "rows": rows, "method": "trash" }));
     ask(&app, "execute_plan", json!({ "plan": plan["id"] }));
     let job = wait(&app);
     let run = ask(&app, "get_run", json!({ "run": job["run"] }));
     assert_eq!((&run["state"], &run["cleaned"]), (&json!("returned"), &json!(0)), "{run}");
-    assert_eq!(files(app.practice.home()), before);
+    assert_eq!(files(app.practice().home()), before);
 }
 
 #[test]
@@ -137,7 +137,8 @@ fn strange_input_is_refused() {
     assert_eq!(code(&app, "create_plan", json!({ "scan": 1, "tool": "rules", "path": "/", "method": "trash" })), "BAD_INPUT", "unknown field");
     let open: Vec<_> = found["rows"].as_array().unwrap().iter().filter(|r| r["locked"].is_null()).map(|r| r["id"].clone()).collect();
     if let Ok(p) = app.call("create_plan", plan(json!(open), "delete")) {
-        assert_eq!(p["files"], 0, "no rule may delete for good");
+        let lines = p["lines"].as_array().unwrap();
+        assert!(lines.iter().all(|l| l["class"] == "safe" || l["files"] == 0), "only safe rules may delete for good: {lines:?}");
         assert_eq!(code(&app, "execute_plan", json!({ "plan": p["id"] })), "NOT_CONFIRMED");
     }
     assert_eq!(code(&app, "create_plan", json!({ "scan": found["scan"], "tool": "large_files", "items": [1], "method": "trash" })), "OLD_SCAN");

@@ -35,6 +35,8 @@ pub struct Places {
     pub downloads: Vec<PathBuf>,
     /// Folders of Windows and of installed programs. Empty on other systems, where the policy knows them by name.
     pub system: Vec<PathBuf>,
+    /// Programs that belong to this user only. They are inside the home folder.
+    pub programs: Vec<PathBuf>,
     /// PhClean's own folder.
     pub own: PathBuf,
 }
@@ -100,16 +102,10 @@ fn system() -> Option<Places> {
         bases,
         personal,
         downloads: all(&[FOLDERID_Downloads]),
-        system: all(&[
-            FOLDERID_Windows,
-            FOLDERID_ProgramFiles,
-            FOLDERID_ProgramFilesX64,
-            FOLDERID_ProgramFilesX86,
-            FOLDERID_ProgramData,
-            FOLDERID_UserProgramFiles,
-            FOLDERID_Public,
-        ]),
-        own: local.join("PhClean"),
+        system: all(&[FOLDERID_Windows, FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX64, FOLDERID_ProgramFilesX86, FOLDERID_ProgramData, FOLDERID_Public]),
+        programs: all(&[FOLDERID_UserProgramFiles]),
+        // Windows installs the program into "PhClean" beside it, and removes that folder with the program.
+        own: local.join("PhClean Data"),
         home,
     })
 }
@@ -131,6 +127,7 @@ fn system() -> Option<Places> {
         personal: vec![library.join("Mobile Documents"), library.join("CloudStorage")],
         downloads: Vec::new(),
         system: Vec::new(),
+        programs: Vec::new(),
         own: library.join("Application Support/PhClean"),
         home,
     })
@@ -175,6 +172,7 @@ fn system() -> Option<Places> {
         downloads: personal.iter().filter(|(k, _)| k == "XDG_DOWNLOAD_DIR").map(|(_, p)| p.clone()).collect(),
         personal: personal.into_iter().map(|(_, p)| p).collect(),
         system: Vec::new(),
+        programs: Vec::new(),
         own: xdg("XDG_DATA_HOME", ".local/share").join("phclean"),
         home,
     })
@@ -206,6 +204,8 @@ mod tests {
         assert!(p.home.is_absolute() && p.own.starts_with(&p.home));
         assert!(p.bases.contains_key(&Base::Temp));
         assert!(p.personal.contains(&p.home.join("Documents")));
+        // The policy trusts no home folder that holds a part of the system, and then nothing can be cleaned.
+        assert!(p.system.iter().all(|s| !s.starts_with(&p.home)), "{:?}", p.system);
     }
 
     #[cfg(unix)]

@@ -44,7 +44,7 @@ impl World {
                 (Base::Temp, data.join("Local").join("Temp")),
             ];
             let system = ["Windows", "Program Files", "Program Files (x86)", "ProgramData"].map(|n| root.join(n)).to_vec();
-            (bases, system, data.join("Local").join("PhClean"))
+            (bases, system, data.join("Local").join("PhClean Data"))
         } else if cfg!(target_os = "macos") {
             let library = home.join("Library");
             let bases = vec![
@@ -70,7 +70,8 @@ impl World {
         for folder in bases.values().chain(&personal).chain(&system).chain([&own, &people.join("other")]) {
             area.dir(folder).unwrap();
         }
-        let places = Places { root, downloads: vec![home.join("Downloads")], home, bases, personal, system, own };
+        let programs = vec![home.join("My programs")];
+        let places = Places { root, downloads: vec![home.join("Downloads")], home, bases, personal, system, programs, own };
         World { area, places }
     }
 

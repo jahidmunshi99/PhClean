@@ -11,6 +11,7 @@ import { has, t } from '../text'
 
 function status(run: Run) {
   if (run.cleaned === 0 && run.state !== 'returned') return t('history.status.empty')
+  if (run.method === 'delete' && run.state === 'done') return t('history.status.deleted')
   const key = `history.status.${run.state}`
   return has(key) ? t(key) : run.state
 }

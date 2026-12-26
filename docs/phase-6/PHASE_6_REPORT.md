@@ -35,7 +35,7 @@ The [test report](../project/test-reports/2026-12-25-interface.md) has the detai
 ## Remaining
 
 - **3 to 5 people must try the main tasks.** This is a condition for leaving this phase, and only people can do it. The practice version and the tasks are ready. The Phase 5 report planned this test after the first three screens. All screens were built first, because they share their parts, so a finding may now change more than one page.
-- The speed test on macOS 26 for this change, because GitHub had no free Mac. It last passed for pull request 2.
+- The speed test on macOS 26 did not run before the approval, because GitHub had no free Mac. It passed on 2026-12-26, before pull request 3 was merged.
 - Installing the packages on a clean system.
 - Screen readers, large text and high contrast need a person. Planned for Phase 7.
 - Left out for now: check for updates, logs, the license list inside the app, and "Delete permanently". [Decision 0014](../decisions/0014-details-from-the-interface.md#left-out-for-now) says when each one follows.

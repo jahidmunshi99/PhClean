@@ -11,7 +11,9 @@ use phclean_core::duplicates::{self as dup, Keep};
 use phclean_core::export::{Table, path_cell};
 use phclean_core::preview::{Preview, preview};
 use phclean_core::tree::{Id, Tree, display, display_path};
-use phclean_platform::{Kind as Node, Problem};
+use phclean_platform::Kind as Node;
+#[cfg(debug_assertions)]
+use phclean_platform::Problem;
 use phclean_safety::{Method as How, Tool as Picked};
 use std::cmp::Reverse;
 use std::collections::HashSet;
@@ -238,19 +240,22 @@ impl App {
 
     /// In the practice version, only made-up folders can be chosen.
     pub(crate) fn allowed_choice(&self, path: PathBuf) -> Reply<PathBuf> {
-        let real = path.canonicalize().map_err(|e| EngineError::from(Problem::from(e)))?;
-        let area = self.practice.root().canonicalize().map_err(|e| EngineError::from(Problem::from(e)))?;
-        if real.starts_with(area) { Ok(path) } else { Err(Failure::new("ONLY_PRACTICE")) }
+        #[cfg(debug_assertions)]
+        if let crate::Computer::Practice(practice) = &self.computer {
+            let real = path.canonicalize().map_err(|e| EngineError::from(Problem::from(e)))?;
+            let area = practice.root().canonicalize().map_err(|e| EngineError::from(Problem::from(e)))?;
+            return if real.starts_with(area) { Ok(path) } else { Err(Failure::new("ONLY_PRACTICE")) };
+        }
+        Ok(path)
     }
 
     /// Opens the folder dialog. Returns the new list of places, also if the user chose nothing.
     pub fn choose_folder(&self) -> Reply<Vec<ScanPlace>> {
-        if let Some(folder) = self.shared.desktop.choose_folder(self.practice.home()) {
+        if let Some(folder) = self.shared.desktop.choose_folder(&self.shared.engine.places().home) {
             let folder = self.allowed_choice(folder)?;
-            let mut session = lock(&self.shared.session);
-            if !session.chosen.contains(&folder) {
-                session.chosen.push(folder);
-            }
+            // The numbers of the drives come first.
+            self.get_places()?;
+            lock(&self.shared.session).add(folder, "chosen");
         }
         self.get_places()
     }

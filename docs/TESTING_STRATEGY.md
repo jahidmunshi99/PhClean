@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** the levels Unit, Integration, Security without `cargo-fuzz`, and Speed run since Phase 5. The levels Interface and Whole app run since Phase 6.
+**Status:** the levels Unit, Integration, Security without `cargo-fuzz`, and Speed run since Phase 5. The levels Interface and Whole app run since Phase 6, Real apps and Packages since Phase 7.
 
 **The most important test question is not "does it clean?" but "can it ever remove the wrong file?"**
 
@@ -25,6 +25,8 @@ A test that breaks one of these rules is treated as a safety bug.
 | Security | Own programs, `cargo-fuzz` | See below | Short on every change, long each week |
 | Interface | Vitest, Playwright, axe-core | All screens and states, keyboard, both themes, 800 by 560 | Every change from Phase 6 |
 | Whole app | Own program inside the real window, with axe-core | Main tasks from scan to put back, each page | Every change from Phase 6, seven computers |
+| Real apps | [Own program](../tools/test/real-apps.py) with real browsers and tools | Use the app, clean, compare every other file, put back, clean again, use it again | Every change to engine or rules from Phase 7, six computers, thrown away afterwards |
+| Packages | [Linux and macOS](../tools/test/install.sh), [Windows](../tools/test/install-windows.ps1) | Install, start, remove, look for leftovers | Every change to the app from Phase 7 |
 | Speed | Own program | [Targets](PERFORMANCE_BENCHMARKS.md) | Every change to the engine |
 | By hand | Checklist | Real Windows 11, screen readers, drives removed, sleep, updates | Before a release |
 
