@@ -1,6 +1,6 @@
 # Phase 7 report: the platforms
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-26
+**Status:** APPROVED, 2026-12-26 · **Date:** 2026-12-26
 
 PhClean now works with the real folders, the real Recycle Bin and Trash, and real apps. On GitHub's throwaway computers it cleaned Chrome, Edge, Firefox, Safari, VS Code and developer tools, and none of them lost anything but its cache.
 

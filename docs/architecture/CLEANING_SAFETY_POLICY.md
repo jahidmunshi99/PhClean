@@ -1,8 +1,8 @@
 # Cleaning safety policy
 
-**Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Policy version:** 2 · **Date:** 2026-12-26
+**Status:** APPROVED by the owner, version 1 on 2026-12-25 and version 2 on 2026-12-26 · **Phase:** 1 · **Policy version:** 2 · **Date:** 2026-12-26
 
-> Version 2 adds [the exception for packed apps](#the-exception-for-packed-apps) and the folder of PhClean's notes on Windows. Both are **PROPOSED** in [decision 0015](../decisions/0015-details-from-the-platforms.md). The rest is as approved.
+> Version 2 adds [the exception for packed apps](#the-exception-for-packed-apps) and the folder of PhClean's notes on Windows. Both were approved on 2026-12-26 with [decision 0015](../decisions/0015-details-from-the-platforms.md).
 
 **The default answer is refuse.** An item can be removed only if a tool is allowed to touch that kind of place and no protection applies. This file is the single written source. `phclean-safety` implements it, and tests compare the two.
 

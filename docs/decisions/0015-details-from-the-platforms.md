@@ -1,6 +1,6 @@
 # 0015: Details that the real systems settled
 
-**Status:** PROPOSED for approval with Phase 7
+**Status:** APPROVED with Phase 7, 2026-12-26
 
 ## Problem
 
