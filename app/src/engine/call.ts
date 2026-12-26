@@ -38,6 +38,7 @@ type Commands = {
   remove_exclusion: [T.RemoveExclusion, T.Exclusion[]]
   get_access: [null, T.Access[]]
   open_privacy_settings: [null, null]
+  open_page: [T.OpenPage, null]
   get_stored: [null, T.Stored]
   forget_scan: [null, null]
   clear_history: [null, T.Run[]]

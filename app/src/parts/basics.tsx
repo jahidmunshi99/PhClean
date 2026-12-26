@@ -52,12 +52,13 @@ type ButtonProps = {
   look?: 'primary' | 'quiet' | 'danger'
   disabled?: boolean
   name?: string
+  about?: string
   /** Finds this button again when the user comes back to the page. */
   id?: string
 }
 
-export const Button = ({ children, onClick, look, disabled, name, id }: ButtonProps) => (
-  <button type="button" className={`btn ${look ?? ''}`} onClick={onClick} disabled={disabled} aria-label={name} data-key={id}>
+export const Button = ({ children, onClick, look, disabled, name, about, id }: ButtonProps) => (
+  <button type="button" className={`btn ${look ?? ''}`} onClick={onClick} disabled={disabled} aria-label={name} aria-describedby={about} data-key={id}>
     {children}
   </button>
 )

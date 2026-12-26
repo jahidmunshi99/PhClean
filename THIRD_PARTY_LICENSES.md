@@ -2,7 +2,7 @@
 
 **PhClean's own code is under the [MIT License](LICENSE). That license does not cover the work of others.** Each library keeps its own license, and its notices must travel with every release.
 
-> **Checked on 2026-12-25.** Nothing is released yet, only a practice version for tests. The only third-party work inside this repository is the set of icons in the mockup.
+> **Checked on 2026-12-26.** Nothing is released yet. This repository holds two things of others: the icons in the mockup, and one license text.
 
 ## In this repository now
 
@@ -48,4 +48,9 @@ The numbers come from throwaway lock files made on 2026-12-25 with `cargo audit`
 
 ## At release
 
-The build makes the full list with every license text and puts it into the app (About, "Show licenses") and into the release. An automatic check stops licenses that are not on the [allowed list](docs/architecture/TECH_STACK.md#rules-for-dependencies). WebView2 and WebKitGTK have their own terms, which are reviewed in Phase 9, mainly for AppImage.
+The build collects every license text, puts the list into the app (About, "Show licenses") and into the release as `LICENSES-OF-OTHERS.txt`. It stops if a text is missing. An automatic check stops licenses that are not on the [allowed list](docs/architecture/TECH_STACK.md#rules-for-dependencies).
+
+| Part | In which package | License |
+|---|---|---|
+| WebView2 loader of Microsoft, a small library | Windows | BSD-3-Clause. WebView2 itself is part of Windows and not in the package |
+| WebKitGTK, GTK and other libraries of Ubuntu | Only AppImage | Mostly LGPL-2.1 or later. They are separate files with their licenses beside them. DEB and RPM use the ones of the system |

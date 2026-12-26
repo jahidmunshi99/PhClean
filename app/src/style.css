@@ -252,3 +252,6 @@ h1{font-size:20px;line-height:28px}
 }
 @media (forced-colors:active){.disk i,.lens i,.prog i{forced-color-adjust:none}}
 @media (prefers-reduced-motion:no-preference){.ledger i,.prog i{transition:width .15s ease-out,flex-grow .15s ease-out}}
+.licenses{list-style:none;padding:0;max-height:60vh;overflow:auto}
+.licenses summary{padding:8px 0;cursor:pointer}
+.licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:16px;user-select:text;margin:0 0 16px}

@@ -18,9 +18,11 @@ File contents are read only to compare possible duplicates and to show a preview
 
 ## Network
 
-PhClean makes one kind of connection: the update check. **It is off until you agree.** It contacts GitHub, which sees your internet address as with any website. PhClean adds no information about you or your files. [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies there.
+**PhClean makes no connection at all**, not even to look for updates. A [test](.github/workflows/security.yml) watches every connection on Windows, macOS and Linux for each change.
 
-Links such as "Source code" open in your browser only when you click them.
+"Show new versions", "Source code" and "Report a problem" open a page of GitHub in your browser, only when you click them. GitHub then sees your internet address, as with any website. PhClean adds nothing about you or your files. [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies there.
+
+The installer for Windows can download WebView2 from Microsoft if your Windows does not have it. Windows 11 has it.
 
 ## Reports you save
 

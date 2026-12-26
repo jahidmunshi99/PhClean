@@ -8,6 +8,7 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Added
 
+- Phase 9: packages for Windows x64 and ARM with a ZIP that needs no installation, one DMG for both kinds of Mac, AppImage, DEB and RPM. A tag builds a draft of a release with checksums, licenses and a proof of origin. Buttons open the pages of PhClean in the browser, and the app shows the licenses of others.
 - Phase 8: full test. Attacks with random commands and files, a second reading of the safety policy, a watch over all connections, and the speed of the window while a whole drive is scanned. See the [test report](docs/project/test-reports/2026-12-26-full-test.md).
 - Phase 7: PhClean works with real folders, the real Trash and real apps. A [look version](docs/phase-7/LOOK_VERSION.md) shows real files and cannot change them. Caches of browsers and VS Code are safe to clean where the test with the real app passed, and only these can be deleted for good. Firefox from Snap and Flatpak, and Chrome from Flatpak, are supported. See the [test report](docs/project/test-reports/2026-12-26-platforms.md).
 - Phase 6: the interface. All 26 screens in a real window on Windows, macOS and Linux, as a [practice version](docs/phase-6/TRY_IT.md) with made-up files, and the [test report](docs/project/test-reports/2026-12-25-interface.md).
@@ -20,6 +21,7 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Changed
 
+- PhClean will not check for updates itself. It connects to nothing at all ([decision 0016](docs/decisions/0016-details-from-the-packages.md), proposed).
 - Files that an earlier cleaning had set aside are never forgotten, also if the notes of PhClean were damaged. Fixed.
 - Deleting a folder from the Trash with thousands of folders inside each other ended PhClean. Fixed: it stays, and the result says so.
 - Pictures of more than 100 million points are not shown in the preview.

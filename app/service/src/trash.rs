@@ -11,6 +11,13 @@ use std::path::{Path, PathBuf};
 
 const KINDS: [&str; 2] = ["path", "keep"];
 
+/// The only addresses in the program.
+const PAGES: [(&str, &str); 3] = [
+    ("releases", "https://github.com/jahidmunshi99/PhClean/releases"),
+    ("source", "https://github.com/jahidmunshi99/PhClean"),
+    ("problems", "https://github.com/jahidmunshi99/PhClean/issues"),
+];
+
 impl App {
     pub fn get_trash(&self) -> Reply<TrashList> {
         let engine = &self.shared.engine;
@@ -146,6 +153,12 @@ impl App {
 
     pub fn open_privacy_settings(&self) -> Reply<()> {
         if self.shared.desktop.open_privacy_settings() { Ok(()) } else { Err(Failure::new("NOT_SHOWN")) }
+    }
+
+    /// PhClean itself connects to nothing. The browser of the user opens the page.
+    pub fn open_page(&self, args: OpenPage) -> Reply<()> {
+        let address = PAGES.iter().find(|(name, _)| *name == args.page).ok_or(Failure::new("BAD_INPUT"))?.1;
+        if self.shared.desktop.open_page(address) { Ok(()) } else { Err(Failure::new("NOT_SHOWN")) }
     }
 
     pub fn get_stored(&self) -> Reply<Stored> {

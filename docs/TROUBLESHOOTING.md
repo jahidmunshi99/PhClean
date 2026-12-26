@@ -1,6 +1,13 @@
 # Troubleshooting
 
-These answers follow the design. They are checked against the full version in Phase 8, before the first release.
+
+## The system does not start PhClean
+
+PhClean has no paid signature yet. The [installation page](INSTALLATION.md#what-your-system-says-at-the-first-start) says what each system shows.
+
+## On Linux, the window opens only after half a minute
+
+A service of the desktop, the "portal", does not answer. GTK, which draws the window, waits 25 seconds for it, also in other programs. This often helps: `systemctl --user restart xdg-desktop-portal`.
 
 ## A file is missing after a cleaning
 
@@ -43,4 +50,4 @@ PhClean shows space on the disk, counts hard links once, and leaves out what it 
 
 ## Report a problem
 
-Open an [issue](https://github.com/jahidmunshi99/PhClean/issues). **Settings, About, Copy these details** gives version and system without names. If PhClean offered or removed something it should protect, [report it privately](../SECURITY.md).
+Open an [issue](https://github.com/jahidmunshi99/PhClean/issues). **Settings, About** shows your version and system. Copy nothing with names of files or people into an issue. If PhClean offered or removed something it should protect, [report it privately](../SECURITY.md).

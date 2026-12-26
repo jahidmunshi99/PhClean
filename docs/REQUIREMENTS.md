@@ -104,7 +104,7 @@ PhClean helps people see what fills their disk and remove what they no longer ne
 | HIS-02 | Export history. Offer to hide personal paths in the export | 3.8, 8 | 1.0 |
 | HIS-03 | Keep records locally, for a time the user chooses, with one action to delete them | 3.8, 8 | 1.0 |
 | SET-01 | Theme, language, default locations, exclusions, scan depth and size filters | 3.9 | 1.0 |
-| SET-02 | Confirmation, privacy, log retention and update preferences | 3.9 | 1.0 |
+| SET-02 | Confirmation, privacy, log retention and update preferences. Updates: a button that opens the releases page ([proposed](decisions/0016-details-from-the-packages.md)) | 3.9 | 1.0 |
 | SET-03 | No setting can switch off the preview, the confirmation or the protected-path rules | 4, Research | 1.0 |
 
 ## Safety requirements
@@ -150,7 +150,7 @@ Numbers are **proposed targets**. None is measured yet. Phase 4 tests them and c
 | NFR-03 | Response | The interface answers input within 100 ms during a scan. Cancel takes effect within 1 second |
 | NFR-04 | Hashing | Read files in fixed-size blocks. Memory use does not grow with file size |
 | NFR-05 | Reliability | After a crash during cleaning, the next start reports exactly what was and was not removed |
-| NFR-06 | Privacy | No account, telemetry, advertising or upload. The update check is off until the user agrees |
+| NFR-06 | Privacy | No account, telemetry, advertising or upload. No connection at all in 1.0 ([proposed](decisions/0016-details-from-the-packages.md)). A later update check would be off until the user agrees |
 | NFR-07 | Accessibility | WCAG 2.2 AA contrast, full keyboard use, and named controls for NVDA, VoiceOver and Orca |
 | NFR-08 | Compatibility | The platforms chosen in the Phase 0 decisions. Nothing else is claimed |
 | NFR-09 | Maintenance | Platform code sits behind one interface. Rules are data with tests |

@@ -107,6 +107,7 @@ commands! {
     remove_exclusion(types::RemoveExclusion),
     get_access(),
     open_privacy_settings(),
+    open_page(types::OpenPage),
     get_stored(),
     forget_scan(),
     clear_history(),
