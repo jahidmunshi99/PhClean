@@ -219,6 +219,9 @@ fn the_rules_of_all_systems_are_valid() {
 fn bad_rules_are_refused() {
     let good = "[rule]\nid='a'\nname='A'\ncategory='logs'\nclass='SAFE'\nreason='r'\neffect='e'\nsource='https://x'\n[[location]]\nbase='Home'\npath='a/b'\n";
     assert!(Rule::parse("x", good).is_ok());
+    let temporary = good.replace("base='Home'\npath='a/b'", "base='Temp'\npath=''");
+    assert!(Rule::parse("x", &format!("{temporary}min_age_hours=24\n")).is_ok());
+    assert!(Rule::parse("x", &format!("{temporary}min_age_hours=23\n")).is_err());
     for (from, to) in [
         ("path='a/b'", "path=''"),
         ("path='a/b'", "path='../x'"),
@@ -271,12 +274,14 @@ fn exclusions_apply_to_rules() {
     let world = World::new();
     let file = make(&world, "Temp:a/b/old");
     make(&world, "Temp:old");
+    make(&world, "Temp:new");
     let rules = built_in().unwrap();
     let temp = rules.iter().find(|r| r.id.ends_with(".temp")).unwrap();
     let policy = Policy::new(&world.places, false).with_running(&["x"]);
     let except = Exclusions::new([file.parent().unwrap().to_path_buf()], []);
     let quick = quick_scan(&[temp], &world.places, &policy, &except, &Control::default());
     assert_eq!(quick.found.iter().map(|f| f.items.len()).sum::<usize>(), 1);
+    assert_eq!(quick.found.iter().map(|f| f.recent).sum::<u64>(), 1, "new files are counted and stay");
 }
 
 /// SAF-01: every kind of look leaves each file, its content and its times as they were.

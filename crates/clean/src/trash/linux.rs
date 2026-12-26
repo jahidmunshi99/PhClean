@@ -194,7 +194,8 @@ fn from_date(text: &str) -> Option<i64> {
     let mut n = text.trim().split(['-', 'T', ':']).map(|p| p.get(..2.max(p.len())).and_then(|p| p.parse::<i64>().ok()));
     let mut next = || n.next().flatten();
     let (y, m, d, h, min, s) = (next()?, next()?, next()?, next()?, next()?, next()?);
-    if !(1970..=9999).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+    let is_time = (0..24).contains(&h) && (0..60).contains(&min) && (0..=60).contains(&s);
+    if !(1970..=9999).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&d) || !is_time {
         return None;
     }
     // A date to days: https://howardhinnant.github.io/date_algorithms.html#days_from_civil
@@ -219,6 +220,28 @@ mod tests {
     #[test]
     fn long_names_are_cut_between_letters() {
         assert_eq!(short(OsStr::new(&"é".repeat(127))).to_str().unwrap().chars().count(), 120);
+        assert_eq!(short(OsStr::new(&format!("a{}", "é".repeat(127)))).len(), 239);
+        assert_eq!(short(OsStr::new(&"a".repeat(240))).len(), 240);
+    }
+
+    #[test]
+    fn a_shared_trash_must_be_a_real_folder_with_the_sticky_bit() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let area = phclean_testkit::Area::new(None).unwrap();
+        let top = area.dir("top").unwrap();
+        let bin = SystemBin { home: top.join("home"), user: 7, tops: None };
+        let (shared, own) = (top.join(".Trash"), top.join(".Trash-7"));
+        assert_eq!(bin.on_volume(&top), own);
+        std::fs::create_dir(&shared).unwrap();
+        let mode = |m| std::fs::set_permissions(&shared, std::fs::Permissions::from_mode(m)).unwrap();
+        mode(0o777);
+        assert_eq!(bin.on_volume(&top), own);
+        mode(0o1777);
+        assert_eq!(bin.on_volume(&top), shared.join("7"));
+        let real = top.join("real");
+        std::fs::rename(&shared, &real).unwrap();
+        symlink(&real, &shared).unwrap();
+        assert_eq!(bin.on_volume(&top), own);
     }
 
     #[test]
@@ -227,7 +250,11 @@ mod tests {
         let d = time::local(now);
         let text = format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}", d.year, d.month, d.day, d.hour, d.minute, d.second);
         assert_eq!(from_date(&text), Some(now));
-        for bad in ["", "yesterday", "2026-13-01T00:00:00", "2026-12-25"] {
+        for (text, seconds) in [("2000-01-31T00:00:00", 949_276_800), ("2000-02-29T01:02:03", 951_786_123), ("2000-03-01T00:00:00", 951_868_800)] {
+            assert_eq!(from_date(text), Some(time::from_local(seconds)), "{text}");
+        }
+        for bad in ["", "yesterday", "2026-13-01T00:00:00", "2026-12-25", "2026-12-25T9223372036854775807:00:00", "2026-12-25T24:00:00", "2026-12-25T10:60:00"]
+        {
             assert_eq!(from_date(bad), None, "{bad}");
         }
     }

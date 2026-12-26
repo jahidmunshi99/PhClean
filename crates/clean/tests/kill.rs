@@ -199,3 +199,26 @@ fn deleting() {
 fn single_files_to_the_trash() {
     every_step("single");
 }
+
+/// A power cut can leave a moved file under both names. Only the second name may go.
+#[cfg(unix)]
+#[test]
+fn a_file_with_two_names() {
+    let mut linked = 0;
+    for step in 1.. {
+        let decisions = [Decision::PutBack, Decision::Finish];
+        for decision in decisions {
+            let world = world();
+            if !killed_at(&world, "trash", step) {
+                assert!(linked > 5, "no file was in between");
+                return;
+            }
+            for (path, content) in files(&world.places.own.join("staging")) {
+                let name = NAMES.iter().find(|n| n.as_bytes() == content).unwrap();
+                std::fs::hard_link(path, world.cache().join("App/Cache").join(name)).unwrap();
+                linked += 1;
+            }
+            check(world, "trash", decision, &format!("two names, step {step}, {decision:?}"));
+        }
+    }
+}

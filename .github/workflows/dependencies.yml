@@ -22,7 +22,7 @@ jobs:
       - run: cargo install cargo-deny --version 0.22.3 --locked
       - name: Rust licenses, known weaknesses and sources
         run: |
-          for part in . poc/files poc/window; do
+          for part in . fuzz poc/files poc/window; do
             cargo deny --locked --manifest-path "$part/Cargo.toml" --config "$PWD/deny.toml" check
           done
       - name: Known weaknesses of npm packages

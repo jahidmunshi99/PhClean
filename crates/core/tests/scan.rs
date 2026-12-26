@@ -229,7 +229,9 @@ fn exact_duplicates_only() {
     let names = result.groups[0].copies.iter().find(|c| c.path == a).unwrap().names;
     assert_eq!(names, 2);
     let small = duplicates::find(&found.tree, &policy(&world), &Options { min_size: 1000, ..options(&world) }, &Control::default());
-    assert_eq!(small.groups.len(), 1);
+    assert_eq!((small.groups.len(), small.skipped.small), (1, 5));
+    let exact = duplicates::find(&found.tree, &policy(&world), &Options { min_size: 5, ..options(&world) }, &Control::default());
+    assert_eq!((exact.groups.len(), exact.skipped.small), (2, 2), "a file of exactly this size counts");
 }
 
 #[test]
@@ -319,10 +321,47 @@ fn previews() {
     for active in ["e.svg", "e.html", "e.pdf", "e.docx", "e"] {
         assert_eq!(see(active, b"<svg onload='x'>"), Preview::Facts);
     }
-    let png = [b"\x89PNG\r\n\x1a\n".as_slice(), &[7; 100_000]].concat();
+    let png = |width: u32, height: u32| [b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".as_slice(), &width.to_be_bytes(), &height.to_be_bytes(), &[7; 100_000]].concat();
+    // A small file whose picture would need 40 GB of memory.
+    assert_eq!(see("bomb.png", &png(100_000, 100_000)), Preview::Facts);
+    assert_eq!(see("empty.png", &png(0, 9)), Preview::Facts);
+    let png = png(640, 480);
+    let large = std::fs::File::options().write(true).open(area.file("large.png", &png).unwrap()).unwrap();
+    large.set_len(20_000_000).unwrap();
+    assert!(matches!(preview(&area.path("large.png").unwrap()).unwrap(), Preview::Picture { bytes, .. } if bytes.len() == 20_000_000));
+    large.set_len(20_000_001).unwrap();
+    assert_eq!(preview(&area.path("large.png").unwrap()).unwrap(), Preview::Facts);
     assert_eq!(see("wrong name.txt", &png), Preview::Picture { kind: "image/png", bytes: png.clone() });
     link_dir(area.root(), &area.path("link").unwrap()).unwrap();
     assert_eq!(preview(&area.path("link/a.txt").unwrap()), Err(Problem::Link));
+}
+
+/// The starts of real pictures of 300 x 200 points, and the same with the greatest measures.
+#[test]
+fn only_pictures_of_a_usual_size_are_shown() {
+    let area = Area::new(None).unwrap();
+    let jpeg = |tables: &[u8], measures: [u8; 4]| {
+        [b"\xff\xd8\xff\xe0\0\x10JFIF\0\x01\x01\0\0\x01\0\x01\0\0".as_slice(), tables, b"\xff\xc2\0\x11\x08", &measures, b"\x03\x01"].concat()
+    };
+    let webp = |rest: &[u8]| [b"RIFF\0\0\0\0WEBP".as_slice(), rest].concat();
+    let cases = [
+        (jpeg(b"\xff\xff\xdb\0\x04\xff\xc0", [0, 200, 1, 44]), true),
+        (jpeg(b"", [0xff; 4]), false),
+        (jpeg(b"\xff\xdb\xff\xff", [0, 200, 1, 44]), false),
+        (b"GIF89a\x2c\x01\xc8\0\0".to_vec(), true),
+        (b"GIF89a\xff\xff\xff\xff\0".to_vec(), false),
+        (webp(b"VP8X\x0a\0\0\0\0\0\0\0\x2b\x01\0\xc7\0\0"), true),
+        (webp(b"VP8X\x0a\0\0\0\0\0\0\0\xff\xff\xff\xff\xff\xff"), false),
+        (webp(b"VP8L\0\0\0\0\x2f\x2b\xc1\x31\0"), true),
+        (webp(b"VP8L\0\0\0\0\x2f\xff\xff\xff\xff"), false),
+        (webp(b"VP8 \0\0\0\0\0\0\0\x9d\x01\x2a\x2c\x01\xc8\0"), true),
+        (webp(b"VP8 \0\0\0\0\0\0\0\x9d\x01\x2a\xff\xff\xff\xff"), false),
+        (webp(b"VP9 "), false),
+    ];
+    for (i, (content, shown)) in cases.iter().enumerate() {
+        let result = preview(&area.file(i.to_string(), content).unwrap()).unwrap();
+        assert_eq!(matches!(result, Preview::Picture { .. }), *shown, "{i}");
+    }
 }
 
 proptest! {

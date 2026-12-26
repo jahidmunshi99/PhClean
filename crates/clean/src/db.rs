@@ -293,6 +293,12 @@ impl Db {
         self.db.prepare("SELECT * FROM bundle WHERE run_id = ?1 ORDER BY number")?.query_map([run], read)?.collect()
     }
 
+    /// What the records know in the staging folders: every bundle, and files that another program had swapped in.
+    pub fn staged(&self) -> Result<Vec<PathBuf>> {
+        let known = "SELECT staged_at FROM bundle UNION ALL SELECT new_place FROM run_item WHERE error_code = 'SWAPPED_KEPT' AND new_place IS NOT NULL";
+        self.db.prepare(known)?.query_map((), |r| r.get(0).map(path))?.collect()
+    }
+
     /// Forgets finished runs that are older than this, or all with `None`. Files in the quarantine keep their record.
     pub fn clear_history(&self, before: Option<i64>) -> Result<usize> {
         self.db.execute(

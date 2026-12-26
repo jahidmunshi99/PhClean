@@ -5,6 +5,9 @@ node_modules/
 /app/src-tauri/gen/
 
 # Test output
+/mutants.out*/
+/fuzz/corpus/
+/fuzz/artifacts/
 /coverage/
 /playwright-report/
 /test-results/

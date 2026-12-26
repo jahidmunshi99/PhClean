@@ -34,7 +34,7 @@
 
 ## Used only to build and test
 
-Not part of the app: TypeScript 7.1.2 (Apache-2.0), Vite 8.4.6, Vitest 5.1.2, Oxlint 1.99.0 with oxlint-tsgolint 7.1.2000 (all MIT), Playwright 1.66.1 (Apache-2.0), axe-core with its Playwright package (MPL-2.0), proptest and tempfile (MIT or Apache-2.0).
+Not part of the app: TypeScript 7.1.2 (Apache-2.0), Vite 8.4.6, Vitest 5.1.2, Oxlint 1.99.0 with oxlint-tsgolint 7.1.2000 (all MIT), Playwright 1.66.1 (Apache-2.0), axe-core with its Playwright package (MPL-2.0), proptest and tempfile (MIT or Apache-2.0), libfuzzer-sys 0.4.13 (MIT or Apache-2.0, and NCSA), and the programs cargo-fuzz, cargo-mutants and cargo-deny (MIT or Apache-2.0).
 
 ## What the check found
 

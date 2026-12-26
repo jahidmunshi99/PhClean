@@ -92,4 +92,19 @@ mod tests {
         assert_eq!(text(1_798_199_999), "2026-12-25 11:59:59");
         assert!(offset(1_798_199_999).abs() <= 14 * 3600);
     }
+
+    /// The test starts itself again with another time zone, because a program must not change its own while it runs.
+    #[cfg(unix)]
+    #[test]
+    fn time_zones() {
+        if std::env::var("TZ").as_deref() == Ok("PHC-6") {
+            let d = local(0);
+            assert_eq!((d.day, d.hour, from_local(6 * 3600)), (1, 6, 0));
+            println!("six hours ahead");
+            return;
+        }
+        let mut again = std::process::Command::new(std::env::current_exe().unwrap());
+        let out = again.args(["--exact", "time::tests::time_zones", "--nocapture"]).env("TZ", "PHC-6").output().unwrap();
+        assert!(out.status.success() && String::from_utf8_lossy(&out.stdout).contains("six hours ahead"), "{out:?}");
+    }
 }

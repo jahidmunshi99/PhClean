@@ -11,7 +11,7 @@
 | 5 Engine | APPROVED, 2026-12-25 | [Report](../phase-5/PHASE_5_REPORT.md), [test results](test-reports/2026-12-25-engine.md) |
 | 6 Interface | APPROVED, 2026-12-26. The test with 3 to 5 people is still open | [Report](../phase-6/PHASE_6_REPORT.md), [test results](test-reports/2026-12-25-interface.md) |
 | 7 Platforms | APPROVED, 2026-12-26 | [Report](../phase-7/PHASE_7_REPORT.md), [test results](test-reports/2026-12-26-platforms.md) |
-| 8 Testing | IN PROGRESS | |
+| 8 Testing | READY FOR REVIEW | [Report](../phase-8/PHASE_8_REPORT.md), [test results](test-reports/2026-12-26-full-test.md) |
 | 9 Packaging | NOT STARTED | |
 | 10 Audit and release | NOT STARTED | |
 
@@ -34,13 +34,13 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 
 | Item | Needed by |
 |---|---|
-| The owner can test by hand on a Windows 11 computer and has a Mac (2026-12-25). Still open: the chip and macOS version of the Mac, and a computer with Linux. The [open tests](test-reports/2026-12-25-proof-of-concept.md#not-run) need a Mac with macOS 27.3, a Windows 11 computer with a USB drive, and a Linux desktop | Phase 8 |
-| Change PhUninstaller's Cleanup plan to match D-2. It is another repository, so it waits for the owner's word | Phase 7 |
+| The owner can test by hand on a Windows 11 computer and has a Mac (2026-12-25). Still open: the chip and macOS version of the Mac, and a computer with Linux. The [open tests](test-reports/2026-12-26-full-test.md#not-run) need them | Before 1.0 |
+| Change PhUninstaller's Cleanup plan to match D-2. It is another repository, so it waits for the owner's word | Before 1.0 |
 | 3 to 5 people try the main tasks with the [practice version](../phase-6/TRY_IT.md) | Before Phase 6 is COMPLETED |
-| Screen readers: NVDA, VoiceOver and Orca. Needs a person | Phase 8 |
-| The owner looks at the own computers with the [look version](../phase-7/LOOK_VERSION.md) | Phase 8 |
-| Protect `main` on GitHub. Only the owner can switch it on | Phase 8 |
-| Switch on private vulnerability reporting. Only the owner can | Phase 8 |
-| Measure a scan on a real hard disk. A slow, busy network disk needed up to 110 seconds for 1 million files | Phase 8 |
-| Test the rules for thumbnails and crash reports with real apps. The others are tested, 13 are SAFE | Phase 8 |
-| Cover the last branches of the safety package | Phase 8 |
+| Screen readers: NVDA, VoiceOver and Orca. Needs a person | Before 1.0 |
+| The owner looks at the own computers with the [look version](../phase-7/LOOK_VERSION.md) | Before 1.0 |
+| Protect `main` on GitHub. Only the owner can switch it on | Phase 9 |
+| Switch on private vulnerability reporting. Only the owner can | Phase 9 |
+| Measure a scan on a real hard disk. A slow, busy network disk needed up to 110 seconds for 1 million files | Before 1.0 |
+| Test the rule for thumbnails on Windows. It needs a person at the desktop | Before 1.0 |
+| Decide how 1.0 is signed (D-8) | Before Phase 9 |

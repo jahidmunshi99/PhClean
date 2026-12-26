@@ -8,6 +8,7 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Added
 
+- Phase 8: full test. Attacks with random commands and files, a second reading of the safety policy, a watch over all connections, and the speed of the window while a whole drive is scanned. See the [test report](docs/project/test-reports/2026-12-26-full-test.md).
 - Phase 7: PhClean works with real folders, the real Trash and real apps. A [look version](docs/phase-7/LOOK_VERSION.md) shows real files and cannot change them. Caches of browsers and VS Code are safe to clean where the test with the real app passed, and only these can be deleted for good. Firefox from Snap and Flatpak, and Chrome from Flatpak, are supported. See the [test report](docs/project/test-reports/2026-12-26-platforms.md).
 - Phase 6: the interface. All 26 screens in a real window on Windows, macOS and Linux, as a [practice version](docs/phase-6/TRY_IT.md) with made-up files, and the [test report](docs/project/test-reports/2026-12-25-interface.md).
 - Phase 5: the engine. Safe file access, safety policy, scan, 35 cleaning rules, exact duplicates, storage analysis, cleaning, Trash, put back, history and recovery, with the [test report](docs/project/test-reports/2026-12-25-engine.md).
@@ -19,6 +20,10 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Changed
 
+- Files that an earlier cleaning had set aside are never forgotten, also if the notes of PhClean were damaged. Fixed.
+- Deleting a folder from the Trash with thousands of folders inside each other ended PhClean. Fixed: it stays, and the result says so.
+- Pictures of more than 100 million points are not shown in the preview.
+- On Windows, the web view may not look up any name or load updates of its own.
 - **Safety policy version 2**, proposed in [decision 0015](docs/decisions/0015-details-from-the-platforms.md): cache folders of Snap and Flatpak apps may be cleaned while the app is closed.
 - **Caches that are safe to clean are now selected at first**, as the design says. Until now, no rule was proven.
 - On Windows, PhClean cleaned nothing if programs were installed for one user only. Fixed.
