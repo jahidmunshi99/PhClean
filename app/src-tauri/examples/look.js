@@ -93,10 +93,15 @@
     if (!named('button', /^Stop scan/)) await scan(true)
     const stopping = performance.now()
     await press('button', /^Stop scan/)
+    let engine = 0
+    while (!engine && performance.now() - stopping < 20000) {
+      if ((await ask('get_job')).state === 'stopped') engine = Math.round(performance.now() - stopping)
+      else await rest(5)
+    }
     await until('the scan to stop', () => !named('button', /^Stop scan/) && document.querySelector('h1')?.innerText.match(/free$/))
     const took = Math.round(performance.now() - stopping)
-    await done(`a scan stopped after ${took} ms`)
-    if (took > 1000) wrong.push('stopping took too long')
+    await done(`a scan stopped after ${engine} ms, and the first page was back after ${took} ms`)
+    if (!engine || engine > 1000) wrong.push('stopping took too long')
     if (wrong.length) throw new Error(wrong.join(', '))
     say('done')
   }

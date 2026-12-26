@@ -191,6 +191,10 @@ pub fn scan_with(roots: &[PathBuf], exclusions: &Exclusions, control: &Control, 
         }
         drop(send);
         for message in receive {
+            // Nobody uses a scan that was stopped, so what still waits here is dropped, and the readers end.
+            if control.is_cancelled() {
+                break;
+            }
             // The item of a folder is always added before the message about its content was sent.
             match message {
                 Message::Unreadable(slot, problem) => {
@@ -215,7 +219,9 @@ pub fn scan_with(roots: &[PathBuf], exclusions: &Exclusions, control: &Control, 
             }
         }
     });
-    tree.mark_other_names();
+    if !control.is_cancelled() {
+        tree.mark_other_names();
+    }
     Scan { id: NEXT.fetch_add(1, Relaxed), tree, cancelled: control.is_cancelled(), missing }
 }
 

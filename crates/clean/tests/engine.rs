@@ -158,6 +158,22 @@ fn deleting_needs_the_safe_class_and_a_confirmation() {
 }
 
 #[test]
+fn without_the_private_folder_nothing_is_deleted() {
+    let lab = Lab::new();
+    let paths = ["a", "b"].map(|n| lab.cached(n));
+    fs::write(lab.world.places.own.join("staging"), "in the way").unwrap();
+    let plan = lab.plan("SAFE", Method::Delete).unwrap();
+    let result = lab.engine.execute(plan.id, Some(Confirmation::from_system_dialog()), IfRefused::PutBack, &Control::default()).unwrap();
+    assert_eq!(states(&result), [ItemState::Failed; 2]);
+    assert!(paths.iter().all(|p| p.exists()));
+    assert_eq!(lab.engine.trash().unwrap(), []);
+    // The Trash takes them one by one.
+    let result = lab.clean();
+    assert_eq!(states(&result), [ItemState::Trashed; 2]);
+    assert_eq!(lab.engine.trash().unwrap().len(), 2);
+}
+
+#[test]
 fn stops_between_two_files() {
     let lab = Lab::new();
     let a = lab.cached("a");
@@ -189,6 +205,43 @@ fn putting_back_never_overwrites() {
     let other = lab.world.home("Documents/back");
     assert_eq!(lab.engine.restore(&run, &BTreeSet::from([0]), Some(&other)).unwrap()[0].result, Ok(other.join("a")));
     assert_eq!(fs::read(other.join("a")).unwrap(), b"a");
+}
+
+#[test]
+fn only_what_phclean_put_into_the_trash_goes_back() {
+    let lab = Lab::new();
+    let [a, b] = ["a", "b"].map(|n| lab.cached(n));
+    let plan = lab.plan("REVIEW", Method::Trash).unwrap();
+    assert_eq!((plan.up_to(), plan.items[0].rule.as_deref()), (plan.items.iter().map(|i| i.frees).sum(), Some("test.app")));
+    let result = trash(&plan, &lab).unwrap();
+    let run = &result.record.id;
+    assert_eq!(lab.engine.can_return(run).unwrap(), all(&result));
+    let bundle = lab.engine.trash().unwrap().remove(0);
+    assert_eq!(lab.engine.trashed_bundles().unwrap(), BTreeSet::from([bundle.place.clone()]));
+    // Another program changes one file there.
+    let place = files(&bundle.place).into_iter().find(|(_, content)| content == b"a").unwrap().0;
+    fs::write(&place, "something else").unwrap();
+    let back = lab.engine.restore(run, &all(&result), None).unwrap();
+    assert_eq!(back[0].result.as_ref().unwrap_err().code(), "CHANGED");
+    assert_eq!(back[1].result, Ok(b));
+    assert!(!a.exists() && place.exists());
+    // The number of an entry with another old place is not an entry of the Trash.
+    let wrong = phclean_clean::trash::Trashed { from: Some(lab.world.home("Documents/x")), ..bundle.clone() };
+    assert!(lab.engine.restore_from_trash(&wrong, None).is_err());
+    assert!(lab.engine.delete_from_trash(&[wrong], Confirmation::from_system_dialog()).is_err());
+    assert!(bundle.place.exists());
+}
+
+#[test]
+fn says_what_could_not_be_deleted_from_the_trash() {
+    let lab = Lab::new();
+    lab.cached("a");
+    lab.clean();
+    let listed = lab.engine.trash().unwrap();
+    // Too deep, on purpose. Names of one letter keep the path short enough for Windows.
+    fs::create_dir_all((0..260).fold(listed[0].place.clone(), |p, _| p.join("d"))).unwrap();
+    assert_eq!(lab.engine.delete_from_trash(&listed, Confirmation::from_system_dialog()).unwrap(), 1);
+    assert!(listed[0].place.exists());
 }
 
 #[test]
@@ -364,6 +417,11 @@ fn the_history_can_be_read_exported_and_forgotten() {
     let text = |hide| shown(hide).to_csv();
     assert!(text(false).contains(&home) && !text(true).contains(&home) && text(true).contains('~'));
     assert_eq!(lab.engine.tidy_history().unwrap(), 0, "it is not old");
+    let report = lab.world.home("report.csv");
+    save_report(&report, &text(true)).unwrap();
+    assert_eq!(fs::read_to_string(&report).unwrap(), text(true));
+    assert!(save_report(&report, "other").is_err());
+    assert_eq!(fs::read_to_string(&report).unwrap(), text(true), "a file is never replaced");
     assert_eq!(lab.engine.db().clear_history(None).unwrap(), 1);
     assert!(lab.engine.db().runs().unwrap().is_empty());
     assert_eq!(lab.engine.trash().unwrap().len(), 1, "forgetting does not touch files");

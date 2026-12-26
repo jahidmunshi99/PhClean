@@ -85,7 +85,8 @@ jobs:
       - name: Network, Windows
         if: runner.os == 'Windows' && !cancelled()
         shell: pwsh
-        run: tools/test/network-windows.ps1 .\target\checked\examples\walk.exe 20 | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+        run: |
+          tools/test/network-windows.ps1 .\target\checked\examples\walk.exe 20 | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # The test itself is tested with a program that does call another computer.
           $control = tools/test/network-windows.ps1 cmd.exe '/c "curl -s -m 5 http://1.1.1.1/ & ping -n 3 127.0.0.1 & exit 0"'
