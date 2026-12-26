@@ -9,8 +9,8 @@ The **look version** of PhClean shows your real files, folders and caches. It ca
 
 | Computer | File | At the first start |
 |---|---|---|
-| Windows 11 | `phclean-look-windows-2025` | Windows warns, because the program has no paid signature yet. Choose **More info**, then **Run anyway** |
-| Mac with Apple or Intel chip, macOS 15 or later | `phclean-look-macos-26` | macOS refuses at first. Open **System Settings**, **Privacy & Security**, and choose **Open Anyway** |
+| Windows 11 | `phclean-look-windows-2025` | Windows warns, because the program has no paid signature yet. Choose **More info**, then **Run anyway**. If Windows says that Smart App Control blocked it, it cannot run there |
+| Mac with Apple or Intel chip, macOS 15 or later | `phclean-look-macos-26` | macOS refuses at first. Close its message, open **System Settings**, **Privacy & Security**, and choose **Open Anyway** |
 | Ubuntu, Fedora | `phclean-look-ubuntu-24.04` | Install the `.deb` or `.rpm` file, or start the `.AppImage` |
 
 If you do not want to allow a program without a signature, do not do it.

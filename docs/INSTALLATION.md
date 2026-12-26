@@ -4,19 +4,22 @@
 
 Releases will appear only on the [releases page](https://github.com/jahidmunshi99/PhClean/releases) of this repository.
 
-## Planned needs
+## Which file
 
-| System | Needed |
-|---|---|
-| Windows | Windows 11 x64. Windows 10 22H2 may work |
-| macOS | macOS 15 or later. Apple silicon, or Intel up to macOS 26 |
-| Linux | Ubuntu 24.04 or 26.04, or current Fedora, with a desktop |
+| System | File | Needs an administrator |
+|---|---|---|
+| Windows 11 | `PhClean_…_x64-setup.exe`. On a computer with an ARM chip, such as Snapdragon, `…_arm64-setup.exe` | No |
+| Windows 11, without installing | `PhClean_…_x64-portable.zip`. Unpack it and start `phclean.exe` | No |
+| macOS 15 or later, Apple or Intel chip | `PhClean_…_universal.dmg`. Drag PhClean into Applications | Only if you may not change that folder |
+| Ubuntu 24.04 and 26.04 | `PhClean_…_amd64.deb`: `sudo apt install ./PhClean_…_amd64.deb` | Yes, because the system installs it for everybody |
+| Fedora | `PhClean-…x86_64.rpm`: `sudo dnf install ./PhClean-…x86_64.rpm` | Yes, the same |
+| Linux without installing | `PhClean_…_amd64.AppImage`. Allow it to run in its properties, then start it | No |
 
-PhClean will install for one user and never ask for an administrator. Only DEB and RPM packages need one, because the system installs them for everybody.
+Windows 10 22H2 may work, but was not tested. The installer then downloads WebView2 from Microsoft if it is missing. The ZIP does not.
 
-## Check a download, once releases exist
+## Check your download
 
-Compare the SHA-256 checksum with the one on the releases page:
+Compare the SHA-256 checksum with the one in `SHA256SUMS` on the releases page:
 
 | System | Command |
 |---|---|
@@ -24,9 +27,30 @@ Compare the SHA-256 checksum with the one on the releases page:
 | macOS | `shasum -a 256 file.dmg` |
 | Linux | `sha256sum file.AppImage` |
 
+With the [program of GitHub](https://cli.github.com), you can also check that the file was built by the public workflow of this repository:
+
+```text
+gh attestation verify file --repo jahidmunshi99/PhClean
+```
+
+## What your system says at the first start
+
+**PhClean has no paid signature.** Windows and macOS cannot tell who made it, and say so. Allow it only if you downloaded it from the releases page and the checksum is right.
+
+| System | What it shows | What you can do |
+|---|---|---|
+| Windows | "Windows protected your PC" | **More info**, then **Run anyway** |
+| Windows with Smart App Control on | It blocks PhClean, and [has no exception for one program](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) | Wait for a signed version. We do not advise turning this protection off for PhClean |
+| macOS | It cannot check PhClean, and offers the Trash | Close the message. Open **System Settings, Privacy & Security**, and choose [**Open Anyway**](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac) within an hour |
+| Linux | Nothing | |
+
+## Update
+
+PhClean does not look for new versions, because it never connects to the internet. **Settings, About, New versions** opens the releases page in your browser. Install the new version over the old one. Your settings and history stay.
+
 ## Uninstall
 
-Uninstall PhClean like any other program. On a Mac, move it to the Trash. **Your history and settings stay.** Delete their folder yourself if you want them gone:
+Uninstall PhClean like any other program. On a Mac, move it to the Trash. Linux knows the package as `ph-clean`: `sudo apt remove ph-clean` or `sudo dnf remove ph-clean`. For the ZIP and the AppImage, delete the files. **Your history and settings stay.** Delete their folder yourself if you want them gone:
 
 | System | History and settings | Folder of the web view, without content about you |
 |---|---|---|

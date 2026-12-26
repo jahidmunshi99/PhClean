@@ -1,6 +1,6 @@
 # Build and release
 
-**Status:** plan for releases. A practice version is built for each change, see [Try it](phase-6/TRY_IT.md). Phase 4 [built, installed and started](project/test-reports/2026-12-25-proof-of-concept.md#p4-12) packages of a small test window. Phase 9 completes this page.
+**Status:** the packages and the way to a release are built and [tested](phase-9/PHASE_9_REPORT.md). There is no release yet.
 
 ## Tools
 
@@ -35,25 +35,30 @@ One source gives three versions ([decision 0015](decisions/0015-details-from-the
 
 ## Packages
 
-| System | Package | Signed in 1.0 |
+| System | Package | Signature |
 |---|---|---|
-| Windows x64 | Installer for the current user (NSIS), portable ZIP if it works | Open |
-| macOS | One DMG for Apple and Intel chips | Open |
-| Linux x64 | AppImage, DEB, RPM | Checksums. Package signature open |
+| Windows x64 and ARM | Installer for the current user (NSIS), ZIP without installation | None |
+| macOS | One DMG for Apple and Intel chips | Without a name ("ad hoc"), which Apple chips need to start it. Not signed by Apple, not notarized |
+| Linux x64 | AppImage, DEB, RPM | None |
 
-**Signing is not decided** (decision D-8, needed before Phase 9). Without it, Windows shows a strong warning, and macOS users must allow the app in System Settings. A package is called signed or notarized only if it really is.
+A package is called signed or notarized only if it really is. The [installation page](INSTALLATION.md#what-your-system-says-at-the-first-start) says what the systems show.
 
-Sizes of the test window, which has no features: 1.9 MB for Windows, 2.6 MB for DEB and RPM, 2.3 MB for macOS, 81 to 86 MB for the AppImage, because it brings its own web view.
+`tools/collect-packages.sh release <folder>` collects them after the build and makes the ZIP.
 
 ## Making a release
 
 1. All conditions of the phase in the [roadmap](ROADMAP.md#what-must-be-true-to-go-on) are met.
-2. The version is raised, and the changelog gets a date.
-3. The owner creates the tag `vX.Y.Z`.
-4. The public workflow builds all packages on clean runners from lock files. Nobody uploads a package from a private computer.
-5. It adds SHA-256 checksums, the full license list, and a [build attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) that proves where each file came from.
-6. Packages are tested on clean systems: install, start, scan, clean made-up files, put back, update, uninstall.
-7. The owner publishes the draft.
+2. `version` in `Cargo.toml` is raised. It is the only place: the app and the packages read it. The part "Unreleased" in the changelog becomes `## [X.Y.Z] - date`.
+3. The owner creates the tag `vX.Y.Z` on `main`.
+4. The [public workflow](../.github/workflows/packages.yml) builds all packages on clean computers from lock files, and installs, starts, updates and removes each. Nobody uploads a package from a private computer.
+5. It checks that no package is missing, and adds `SHA256SUMS`, `LICENSES-OF-OTHERS.txt` and a [proof of origin](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) for each file.
+6. It ends as a **draft**, which only the owner can see and publish.
+
+Steps 4 and 5 also run for every change, with the version that only looks, and without the proof. The draft and the proof run for the first time with the first tag.
+
+## Licenses in the packages
+
+`tools/licenses.mjs` collects the license texts of everything inside the program. The build puts them into the app and stops if one is missing. The AppImage also brings WebKitGTK and other libraries of Ubuntu, most of them under the LGPL. Their licenses are inside it, in `usr/share/doc`. Their source code is in the [archive of Ubuntu](https://packages.ubuntu.com/noble/), and anybody can replace them, because they are separate files.
 
 ## Versions
 

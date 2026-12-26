@@ -115,7 +115,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - run: |
-          dnf install -y -q git cargo rust clippy gcc >/dev/null
+          dnf install -y -q git cargo rust clippy gcc util-linux >/dev/null
           useradd -m me
           grep PRETTY /etc/os-release | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

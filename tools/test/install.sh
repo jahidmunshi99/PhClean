@@ -55,7 +55,6 @@ case $package in
     while read -r f; do gone "$f"; done <<<"$files" ;;
   *.AppImage)
     chmod +x "$package"
-    export APPIMAGE_EXTRACT_AND_RUN=1
     start "$package"
     # A newer AppImage is just another file.
     if [ -n "$next" ]; then update 'chmod +x' '' true "$next"; fi ;;

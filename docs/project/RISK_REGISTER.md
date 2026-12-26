@@ -17,7 +17,7 @@ Likelihood and impact are judgements. Each risk is reviewed at the end of every 
 | R-05 | Browser profile data is removed with the cache, because on Windows they share a folder | Medium | Severe | Critical | Exact folder names, skip running browsers, tests with a full synthetic profile. The folders of Chrome, Edge and Firefox are [confirmed](test-reports/2026-12-25-proof-of-concept.md#p4-10), Safari is not **Phase 5:** exact folders, closed browser and a full made-up profile are tested **Phase 7:** real Chrome, Edge, Firefox and Safari kept login, storage and all other files | Phase 7, with real browsers |
 | R-06 | A test run removes real files | Low | Severe | Critical | Tests accept only a marked temporary root. Removal tests run in CI or virtual machines | Phase 3 |
 | R-07 | A mounted drive or network share is cleaned by accident | Low | Severe | High | Stay on one volume. Network volumes are read-only for PhClean. Another volume and a mount point were refused in every [test](test-reports/2026-12-25-proof-of-concept.md#p4-01) **Phase 5:** network folders were refused | Proven in Phase 5 |
-| R-08 | A release or a dependency is tampered with | Low | Severe | High | Pinned dependencies and CI actions, few packages, checksums, signed updates, owner publishes | Phase 9 |
+| R-08 | A release or a dependency is tampered with | Low | Severe | High | Pinned dependencies and CI actions, few packages, checksums, proof of origin, owner publishes, no automatic updates | Phase 10 |
 | R-09 | A hostile file name runs code in the interface or a shell | Low | High | High | No shell. Names are shown as text. Strict content policy. **Phase 6:** in place, and signs that hide or turn text are made visible. **Phase 8:** random names and commands found nothing, three more hidden signs are shown | Proven in Phase 8 |
 | R-10 | An administrator helper gives other programs a way to gain rights | Medium | Severe | High | No helper in 1.0 (decided, D-4). Cleaning is off when started as administrator | Closed for 1.0 |
 
@@ -36,7 +36,7 @@ Likelihood and impact are judgements. Each risk is reviewed at the end of every 
 
 | ID | Risk | Likelihood | Impact | Rating | Planned treatment | Proven in |
 |---|---|---|---|---|---|---|
-| R-17 | Unsigned builds are blocked or frighten users | High | High | High | Decide on signing before Phase 9. Never claim a signature that does not exist | Phase 9 |
+| R-17 | Unsigned builds are blocked or frighten users | High | High | High | Never claim a signature that does not exist. The [installation page](../INSTALLATION.md) says what the systems show. **Phase 9:** 1.0 is prepared without a paid signature. Windows with Smart App Control on does not start such a program at all, and there is no exception for one program. After 1.0, SignPath Foundation can sign for free | After 1.0 |
 | R-18 | Microsoft Defender flags PhClean as unwanted software | Medium | High | High | No scores, no alarm wording, exact lists. Submit builds for review | Phase 8, 9 |
 | R-19 | Browser, system or app updates move cache folders | High | Medium | Medium | Rules are versioned data. An unknown layout means "skip" **Phase 5:** an unknown layout gives no result, tested **Phase 7:** the test with current versions of the apps runs for every change | Phase 7 |
 | R-20 | The scope is too large to finish well | High | High | High | Small 1.0, optional features later, approval at each phase | Phase 1 |

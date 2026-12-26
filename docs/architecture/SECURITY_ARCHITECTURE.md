@@ -65,7 +65,7 @@ There is no part with administrator rights and no network service.
 | Technical logs without paths | Local files | 30 days |
 | File content, hashes | Never stored, except hashes in an export the user makes | |
 
-**Network:** none, except the update check. It is off until the user agrees, contacts GitHub, and sends no information about the computer beyond a normal web request. Phase 9 designs it.
+**Network:** none. The user's browser opens one of three fixed pages when the user asks for it ([decision 0016](../decisions/0016-details-from-the-packages.md)).
 
 ## Supply chain
 
@@ -73,7 +73,7 @@ There is no part with administrator rights and no network service.
 2. Automatic license and weakness checks for every change and once a week.
 3. Automatic checks use actions pinned to a commit, with read-only rights by default.
 4. Releases are built by the public workflow, with SHA-256 checksums and a build attestation.
-5. The owner publishes each release. Update files carry their own signature.
+5. The owner publishes each release. PhClean never downloads or installs anything itself.
 
 ## Security tests planned
 

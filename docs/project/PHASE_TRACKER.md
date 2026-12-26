@@ -11,8 +11,8 @@
 | 5 Engine | APPROVED, 2026-12-25 | [Report](../phase-5/PHASE_5_REPORT.md), [test results](test-reports/2026-12-25-engine.md) |
 | 6 Interface | APPROVED, 2026-12-26. The test with 3 to 5 people is still open | [Report](../phase-6/PHASE_6_REPORT.md), [test results](test-reports/2026-12-25-interface.md) |
 | 7 Platforms | APPROVED, 2026-12-26 | [Report](../phase-7/PHASE_7_REPORT.md), [test results](test-reports/2026-12-26-platforms.md) |
-| 8 Testing | READY FOR REVIEW | [Report](../phase-8/PHASE_8_REPORT.md), [test results](test-reports/2026-12-26-full-test.md) |
-| 9 Packaging | NOT STARTED | |
+| 8 Testing | APPROVED, 2026-12-26 | [Report](../phase-8/PHASE_8_REPORT.md), [test results](test-reports/2026-12-26-full-test.md) |
+| 9 Packaging | IN PROGRESS | [Report](../phase-9/PHASE_9_REPORT.md) |
 | 10 Audit and release | NOT STARTED | |
 
 The [roadmap](../ROADMAP.md) says what each phase must deliver.
@@ -28,7 +28,7 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 | D-5 | Similar images and videos come after 1.0 | 2026-12-25 |
 | D-6 | Tauri 2, Rust, React, TypeScript. Kept after Phase 4. Avalonia stays the fallback until the first screens ran on real Linux graphics cards | 2026-12-25 |
 | D-7 | Duplicates and large files in personal folders: only files the user selects, only to the Trash | 2026-12-25 |
-| D-8 | No paid signing now. Decide before Phase 9 | 2026-12-25 |
+| D-8 | No paid signing now | 2026-12-25 |
 
 ## Outstanding
 
@@ -43,4 +43,4 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 | Switch on private vulnerability reporting. Only the owner can | Phase 9 |
 | Measure a scan on a real hard disk. A slow, busy network disk needed up to 110 seconds for 1 million files | Before 1.0 |
 | Test the rule for thumbnails on Windows. It needs a person at the desktop | Before 1.0 |
-| Decide how 1.0 is signed (D-8) | Before Phase 9 |
+| Decide how 1.0 is signed (D-8). Phase 9 prepares it without a paid signature | Before 1.0 |
