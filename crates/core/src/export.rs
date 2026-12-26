@@ -107,6 +107,7 @@ mod tests {
         assert!(json.contains("{\"path\": \"=HYPERLINK(\\\"x\\\")\", \"size\": 0}"), "{json}");
         assert!(json.contains("\"-1+1\\\\\""), "{json}");
         assert!(!table.to_csv().contains("me"));
+        assert_eq!(super::json("a\n\u{1f} b"), "\"a\\u000a\\u001f b\"");
         assert!(matches!(path_cell(home, None), Cell::Text(t) if t.ends_with("me")));
     }
 }

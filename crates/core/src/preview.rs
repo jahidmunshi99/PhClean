@@ -102,3 +102,29 @@ fn is_text_name(name: &str) -> bool {
     ["txt", "md", "log", "csv", "tsv", "json", "toml", "yaml", "yml", "ini", "cfg", "conf", "rs", "py", "js", "ts", "c", "h", "cpp", "java", "go", "sh", "sql"]
         .contains(&ending.as_str())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn measures_of_pictures() {
+        // 300 x 517 points, so that both bytes of each number count.
+        let jpeg = |parts: &[u8]| [b"\xff\xd8".as_slice(), parts, b"\xff\xc2\0\x11\x08\x02\x05\x01\x2c"].concat();
+        let cases: &[(&str, Vec<u8>)] = &[
+            ("image/png", b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR\0\0\x01\x2c\0\0\x02\x05".to_vec()),
+            ("image/gif", b"GIF89a\x2c\x01\x05\x02".to_vec()),
+            ("image/webp", b"RIFF....WEBPVP8X........\x2b\x01\0\x04\x02\0".to_vec()),
+            ("image/webp", b"RIFF....WEBPVP8L....\x2f\x2b\x01\x81\xf0".to_vec()),
+            ("image/webp", b"RIFF....WEBPVP8 .......\x9d\x01\x2a\x2c\xc1\x05\x82".to_vec()),
+            ("image/jpeg", jpeg(b"\xff\xe1\x01\x02".iter().chain(&[0xff; 256]).copied().collect::<Vec<_>>().as_slice())),
+            ("image/jpeg", jpeg(b"\xff\xd0\xff\x01\xff\xff\xfe\0\x03x")),
+        ];
+        for (i, (kind, bytes)) in cases.iter().enumerate() {
+            assert_eq!(pixels(kind, bytes), Some(300 * 517), "{i}");
+            for end in 0..bytes.len().min(24) {
+                assert_eq!(pixels(kind, &bytes[..end]), None, "{i}, cut after {end}");
+            }
+        }
+    }
+}

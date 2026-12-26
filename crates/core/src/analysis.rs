@@ -179,3 +179,14 @@ impl FileType {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn types_by_ending() {
+        let all = ["a.PDF", "a.b.jpg", "a.mp4", "a.mp3", "a.zip", "a.exe", "a.rs", "rs"].map(FileType::of);
+        assert_eq!(all, FileType::ALL);
+    }
+}

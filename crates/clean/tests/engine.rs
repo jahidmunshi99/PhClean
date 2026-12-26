@@ -347,6 +347,8 @@ fn settings_cannot_weaken_safety() {
         ("first_method", "delete"),
         ("welcome", "no"),
         ("rows", "x"),
+        ("language", "en us"),
+        ("language", "en-US-abcdefgh"),
     ] {
         assert!(matches!(lab.engine.set_setting(key, value), Err(EngineError::Setting)), "{key}={value}");
     }

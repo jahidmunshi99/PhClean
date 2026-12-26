@@ -2,7 +2,7 @@ name: Security
 
 on:
   push:
-    branches: [main, feat/phase-8-testing]
+    branches: [main]
     paths: ["app/**", "crates/**", "rules/**", "fuzz/**", "tools/test/network*", "Cargo.lock", ".cargo/**", ".github/workflows/security.yml"]
   pull_request:
     paths: ["app/**", "crates/**", "rules/**", "fuzz/**", "tools/test/network*", "Cargo.lock", ".cargo/**", ".github/workflows/security.yml"]
@@ -78,10 +78,20 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Linux ]; then show="xvfb-run -a"; fi
           ${show:-} tools/test/network.sh ./target/checked/examples/walk 20 | tee -a "$GITHUB_STEP_SUMMARY"
+          # The test itself is tested with a program that does call another computer.
+          cp "$(which curl)" /tmp/walk-curl
+          (tools/test/network.sh sh -c 'for n in 1 2 3 4; do /tmp/walk-curl -s -m 2 http://1.1.1.1/ >/dev/null; sleep 1; done; true' || true) | tee /tmp/control
+          grep -q 'connections to other computers' /tmp/control
       - name: Network, Windows
         if: runner.os == 'Windows' && !cancelled()
         shell: pwsh
         run: tools/test/network-windows.ps1 .\target\checked\examples\walk.exe 20 | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # The test itself is tested with a program that does call another computer.
+          $control = tools/test/network-windows.ps1 cmd.exe '/c "curl -s -m 5 http://1.1.1.1/ & ping -n 3 127.0.0.1 & exit 0"'
+          $control
+          if (-not ($control -match 'connections to other computers')) { exit 1 }
+          exit 0
 
   # Breaks the code in one place after another. Every week, because it takes hours.
   mutants:
@@ -101,6 +111,7 @@ jobs:
       - run: sudo sysctl kernel.core_pattern=core
       - run: |
           ulimit -c 0
-          cargo mutants -p phclean-safety -p phclean-clean -p phclean-core --shard ${{ matrix.part }}/8 -j2 --timeout 120 || [ $? -eq 2 ]
+          # 2 means that a change was missed, 3 that one made a test run forever. A test that hangs also notices.
+          cargo mutants -p phclean-safety -p phclean-clean -p phclean-core --shard ${{ matrix.part }}/8 -j2 --timeout 120 || [[ $? =~ ^[23]$ ]]
           echo "caught $(wc -l < mutants.out/caught.txt), missed $(wc -l < mutants.out/missed.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
           cat mutants.out/missed.txt mutants.out/timeout.txt | tee -a "$GITHUB_STEP_SUMMARY"

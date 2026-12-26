@@ -229,7 +229,9 @@ fn exact_duplicates_only() {
     let names = result.groups[0].copies.iter().find(|c| c.path == a).unwrap().names;
     assert_eq!(names, 2);
     let small = duplicates::find(&found.tree, &policy(&world), &Options { min_size: 1000, ..options(&world) }, &Control::default());
-    assert_eq!(small.groups.len(), 1);
+    assert_eq!((small.groups.len(), small.skipped.small), (1, 5));
+    let exact = duplicates::find(&found.tree, &policy(&world), &Options { min_size: 5, ..options(&world) }, &Control::default());
+    assert_eq!((exact.groups.len(), exact.skipped.small), (2, 2), "a file of exactly this size counts");
 }
 
 #[test]
@@ -324,6 +326,11 @@ fn previews() {
     assert_eq!(see("bomb.png", &png(100_000, 100_000)), Preview::Facts);
     assert_eq!(see("empty.png", &png(0, 9)), Preview::Facts);
     let png = png(640, 480);
+    let large = std::fs::File::options().write(true).open(area.file("large.png", &png).unwrap()).unwrap();
+    large.set_len(20_000_000).unwrap();
+    assert!(matches!(preview(&area.path("large.png").unwrap()).unwrap(), Preview::Picture { bytes, .. } if bytes.len() == 20_000_000));
+    large.set_len(20_000_001).unwrap();
+    assert_eq!(preview(&area.path("large.png").unwrap()).unwrap(), Preview::Facts);
     assert_eq!(see("wrong name.txt", &png), Preview::Picture { kind: "image/png", bytes: png.clone() });
     link_dir(area.root(), &area.path("link").unwrap()).unwrap();
     assert_eq!(preview(&area.path("link/a.txt").unwrap()), Err(Problem::Link));
