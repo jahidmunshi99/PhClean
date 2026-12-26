@@ -19,7 +19,7 @@ use phclean_testkit::Area;
 pub enum Computer {
     /// Removes its files when it is dropped.
     #[cfg(debug_assertions)]
-    Practice(Practice),
+    Practice(Box<Practice>),
     /// The marked folder holds PhClean's own notes for as long as the program runs.
     #[cfg(debug_assertions)]
     Look(Area),
@@ -65,6 +65,6 @@ impl Computer {
 #[cfg(debug_assertions)]
 impl From<Practice> for Computer {
     fn from(p: Practice) -> Computer {
-        Computer::Practice(p)
+        Computer::Practice(Box::new(p))
     }
 }

@@ -67,6 +67,7 @@ fn protected_places_refuse_every_tool() {
     add(&home, &[".ssh", ".gnupg", "sub/.ssh", "Library/Keychains", ".local/share/keyrings", ".password-store"], Reason::Credentials);
     add(&home, &[".Trash", ".Trash-1000", "$RECYCLE.BIN"], Reason::Trash);
     add(&home, &[".phclean-staging-1"], Reason::PhClean);
+    add(&t.world.places.programs[0], &["", "An app"], Reason::Programs);
     add(&t.world.places.own, &["", "staging"], Reason::PhClean);
     add(home.parent().unwrap(), &["other/Documents", "Shared"], Reason::OtherPerson);
     add(&chrome(&t.world), &["", "Cache", "Local Storage"], Reason::Profile);

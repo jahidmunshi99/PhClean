@@ -2,7 +2,7 @@
 id = "linux.chrome.cache"
 name = "Google Chrome cache"
 category = "browser-cache"
-class = "REVIEW"
+class = "SAFE"
 reason = "Copies of web pages, pictures and scripts. Google Chrome loads them again when needed."
 effect = "Pages may open more slowly the first time."
 source = "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"

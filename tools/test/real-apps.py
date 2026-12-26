@@ -155,7 +155,11 @@ def close(names, quit_name=None, started=None):
             subprocess.run(["osascript", "-e", f'quit app "{quit_name}"'], capture_output=True, timeout=20)
         elif step == 0 and started:
             # Only the main program. If its helpers ended at the same moment, they could not save their data.
-            started.terminate()
+            if "flatpak" in str(started.args[0]):
+                # A signal to flatpak ends everything inside at once. The oldest program of that name is the main one.
+                subprocess.run(["pkill", "-TERM", "-o", "-x", names[0]], capture_output=True)
+            else:
+                started.terminate()
         elif step >= 20:
             for n in names:
                 subprocess.run(["pkill", "-KILL" if force else "-TERM", "-x", n[:15] if LINUX else n], capture_output=True)
@@ -248,6 +252,8 @@ def visit(browser, query):
     time.sleep(4)
     close(browser["programs"], browser.get("quit"), started)
     if Site.report is None:
+        log.close()
+        print(pathlib.Path(log.name).read_text(errors="replace")[-1500:], flush=True)
         raise Missing("the browser did not open the page")
     return Site.report, len(Site.asked)
 
@@ -371,6 +377,9 @@ def tool(phclean, rule, work, data, caches, use, check=None, days=0):
 
 
 def npm(phclean, work):
+    if WINDOWS:
+        # GitHub's computers put it somewhere else for everybody. This is npm's own choice.
+        os.environ["npm_config_cache"] = os.environ["LOCALAPPDATA"] + r"\npm-cache"
     cache = pathlib.Path(command("npm", "config", "get", "cache").stdout.strip())
 
     def use(folder):

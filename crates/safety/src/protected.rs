@@ -62,6 +62,7 @@ pub fn by_name(name: &OsStr) -> Option<Reason> {
 /// All protected folders of this system.
 pub fn list(places: &Places) -> Vec<Guarded> {
     let mut all: Vec<Guarded> = places.system.iter().map(|p| Guarded::new(p, Reason::System)).collect();
+    all.extend(places.programs.iter().map(|p| Guarded::new(p, Reason::Programs)));
     let mut add = |base: &Path, names: &[&str], reason: Reason| all.extend(names.iter().map(|n| Guarded::new(&base.join(n), reason.clone())));
     let (root, home) = (&places.root, &places.home);
     add(home, &[".ssh", ".gnupg"], Reason::Credentials);

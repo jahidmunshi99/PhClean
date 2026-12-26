@@ -39,7 +39,8 @@ jobs:
           sudo apt-get update -q >/dev/null
           sudo apt-get install -y -q xvfb dbus-x11 flatpak >/dev/null
           sudo snap install firefox || true
-          sudo snap install code --classic || true
+          curl -sL 'https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64' -o /tmp/code.deb
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q /tmp/code.deb >/dev/null || true
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           timeout 600 flatpak install --user -y --noninteractive flathub org.mozilla.firefox com.google.Chrome | tail -3
       - if: runner.os == 'macOS'
@@ -53,7 +54,11 @@ jobs:
           # Chrome is already on these computers.
           choco install -y --no-progress vscode firefox | Select-Object -Last 5
       - if: runner.os == 'Linux'
-        run: dbus-run-session -- xvfb-run -a python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
+        # Snap asks the systemd of the user, as on a real desktop.
+        run: |
+          sudo loginctl enable-linger "$USER"
+          export XDG_RUNTIME_DIR="/run/user/$UID" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID/bus"
+          xvfb-run -a python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
       - if: runner.os == 'macOS'
         run: python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
       - if: runner.os == 'Windows'

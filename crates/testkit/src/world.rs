@@ -70,7 +70,8 @@ impl World {
         for folder in bases.values().chain(&personal).chain(&system).chain([&own, &people.join("other")]) {
             area.dir(folder).unwrap();
         }
-        let places = Places { root, downloads: vec![home.join("Downloads")], home, bases, personal, system, own };
+        let programs = vec![home.join("My programs")];
+        let places = Places { root, downloads: vec![home.join("Downloads")], home, bases, personal, system, programs, own };
         World { area, places }
     }
 
