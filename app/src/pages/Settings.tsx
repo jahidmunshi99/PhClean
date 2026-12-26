@@ -1,4 +1,4 @@
-import { CircleCheck, FolderX, Lock, Plus } from 'lucide-react'
+import { CircleCheck, ExternalLink, FolderX, Lock, Plus } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useState } from 'react'
 import { choose, go, refresh } from '../actions'
 import { call, failure } from '../engine/call'
@@ -6,8 +6,10 @@ import type { Access as Place, Exclusion, Failure, Stored } from '../engine/type
 import { honest, size } from '../format'
 import { Ask } from '../parts/Ask'
 import { Button, Empty, Head, Icon, Loading, Note, Page, ProblemNote, Rich, Select, Table } from '../parts/basics'
+import { Sheet } from '../parts/Sheet'
 import { Tabs } from '../parts/Tabs'
 import { type PageName, set, useApp } from '../state'
+import type { LicenseList } from '../../../tools/licenses.mjs'
 import { t } from '../text'
 import { copySizes } from '../text/names'
 
@@ -21,6 +23,34 @@ function SettingsPage({ at, text, children, act }: { at: At; text: string; child
 function Line({ title, text, children }: { title: string; text: string; children: (id: string) => ReactNode }) {
   const id = useId()
   return <div className="set"><div><h3>{title}</h3><p id={id}>{text}</p></div><div>{children(id)}</div></div>
+}
+
+/** Asks the system to open one of the fixed pages of PhClean in the browser. */
+function Browser({ page, about, onProblem, children }: { page: string; about?: string; onProblem: (p: Failure | null) => void; children: string }) {
+  const open = () => {
+    onProblem(null)
+    call('open_page', { page }).catch((e: unknown) => onProblem(failure(e)))
+  }
+  return <Button name={`${children}, ${t('about.browser')}`} about={about} onClick={open}>{children}<Icon as={ExternalLink} /></Button>
+}
+
+/** The list is large, so it is a file of its own that loads when someone asks for it. */
+function Licenses({ onClose }: { onClose: () => void }) {
+  const [all, setAll] = useState<LicenseList | null>(null)
+  useEffect(() => {
+    void import('virtual:licenses').then((m) => setAll(m.default))
+  }, [])
+  return (
+    <Sheet title={t('about.licenses')} onClose={onClose}>
+      {!all ? <Loading title={t('files.loading')} /> : (
+        <ul className="licenses" aria-label={t('about.licenses.list')}>
+          {all.works.map((w) => (
+            <li key={`${w.name} ${w.version}`}><details><summary>{w.name} {w.version}<span className="sub"> {w.license}</span></summary>{w.texts.map((n) => <pre key={n}>{all.texts[n]}</pre>)}</details></li>
+          ))}
+        </ul>
+      )}
+    </Sheet>
+  )
 }
 
 export function Settings() {
@@ -145,7 +175,7 @@ export function Privacy() {
       <div className="btns gap"><Button onClick={() => void report()}>{t('privacy.report')}</Button></div>
       <p role="status" className="sub">{saved && t('report.saved')}</p>
       <h2 className="gap">{t('privacy.connections')}</h2>
-      <Line title={t('privacy.updates')} text={t('privacy.updates.text')}>{() => <b>{t('privacy.off')}</b>}</Line>
+      <Line title={t('privacy.updates')} text={t('privacy.updates.text')}>{(about) => <Browser page="releases" about={about} onProblem={setProblem}>{t('privacy.updates.act')}</Browser>}</Line>
       <Line title={t('privacy.statistics')} text={t('privacy.statistics.text')}>{() => <b>{t('privacy.none')}</b>}</Line>
       <Line title={t('privacy.logs')} text={t('privacy.logs.text')}>{() => <b>{t('privacy.none')}</b>}</Line>
       {asking && (
@@ -199,6 +229,8 @@ export function Access() {
 }
 
 export function About() {
+  const [problem, setProblem] = useState<Failure | null>(null)
+  const [shown, setShown] = useState(false)
   const { overview } = useApp()
   const drive = overview?.drives.find((d) => d.home)
   const facts = [[t('about.version'), overview?.version ?? ''], [t('about.system'), t(`about.${overview?.system ?? 'linux'}` as 'about.linux')], [t('about.drive'), drive ? `${drive.file_system}, ${size(drive.total)}` : ''], [t('about.practice'), t(`about.${overview?.mode ?? 'practice'}.text`)]] as const
@@ -209,9 +241,19 @@ export function About() {
         <div><h2>PhClean {overview?.version}</h2><p className="sub">{t('about.license')}</p><p className="sub">Copyright 2026 Proghive</p></div>
       </div>
       <dl className="facts">{facts.map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <h2 className="gap">{t('about.source')}</h2>
-      <p className="sub">{t('about.source.text')}</p>
+      {problem && <ProblemNote problem={problem} />}
+      <h2 className="gap">{t('about.pages')}</h2>
+      <p className="sub">{t('about.pages.text')}</p>
       <p className="path select">https://github.com/jahidmunshi99/PhClean</p>
+      <div className="btns gap">
+        <Browser page="releases" onProblem={setProblem}>{t('about.releases')}</Browser>
+        <Browser page="source" onProblem={setProblem}>{t('about.source')}</Browser>
+        <Browser page="problems" onProblem={setProblem}>{t('about.problems')}</Browser>
+      </div>
+      <h2 className="gap">{t('about.licenses')}</h2>
+      <p className="sub">{t('about.licenses.text')}</p>
+      <div className="btns gap"><Button onClick={() => setShown(true)}>{t('about.licenses.show')}</Button></div>
+      {shown && <Licenses onClose={() => setShown(false)} />}
       <div className="btns gap"><Button look="quiet" onClick={() => go({ page: 'welcome' })}>{t('about.welcome')}</Button></div>
     </SettingsPage>
   )

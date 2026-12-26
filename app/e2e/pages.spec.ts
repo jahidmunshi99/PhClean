@@ -174,6 +174,13 @@ test('settings apply at once, and nothing is deleted without a question', async 
   await check(page, 'access')
   await page.getByRole('link', { name: 'About' }).click()
   await check(page, 'about')
+  await page.getByRole('button', { name: 'New versions, opens in browser' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show licenses' }).click()
+  await page.getByText('serde_json', { exact: false }).first().click()
+  await expect(page.getByText('Permission is hereby granted').filter({ visible: true }).first()).toBeVisible()
+  await check(page, 'licenses')
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   void computer
 })
 

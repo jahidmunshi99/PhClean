@@ -226,6 +226,11 @@ export type Method = "trash" | "delete";
  */
 export type Mode = "practice" | "look" | "real";
 
+/**
+ * Names one of the fixed pages of PhClean on the internet. The interface cannot give an address.
+ */
+export type OpenPage = { page: string, };
+
 export type Overview = { 
 /**
  * `windows`, `macos` or `linux`.

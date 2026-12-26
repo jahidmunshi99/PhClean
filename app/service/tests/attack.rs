@@ -59,6 +59,9 @@ impl Desktop for Screen {
     fn open_privacy_settings(&self) -> bool {
         true
     }
+    fn open_page(&self, address: &'static str) -> bool {
+        address.starts_with("https://github.com/jahidmunshi99/PhClean")
+    }
 }
 
 fn read(folder: &Path, all: &mut BTreeMap<PathBuf, Vec<u8>>) {

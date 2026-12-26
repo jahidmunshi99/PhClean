@@ -521,6 +521,11 @@ struct SaveReport {
     pub hide: bool,
 }
 
+/// Names one of the fixed pages of PhClean on the internet. The interface cannot give an address.
+struct OpenPage {
+    pub page: String,
+}
+
 struct SetSetting {
     pub key: String,
     pub value: String,

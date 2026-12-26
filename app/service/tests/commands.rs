@@ -172,6 +172,17 @@ fn a_scan_can_wait_and_stop() {
 
 /// The window grants exactly the commands that exist, one by one.
 #[test]
+fn only_the_pages_of_phclean_can_be_opened() {
+    let app = app();
+    for page in ["releases", "source", "problems"] {
+        ask(&app, "open_page", json!({ "page": page }));
+    }
+    for page in ["", "https://example.com", "releases/../../x"] {
+        assert_eq!(code(&app, "open_page", json!({ "page": page })), "BAD_INPUT");
+    }
+}
+
+#[test]
 fn the_window_grants_nothing_else() {
     let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../src-tauri/capabilities/main.json")).unwrap();
     let main: Value = serde_json::from_str(&text).unwrap();

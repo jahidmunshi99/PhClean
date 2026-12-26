@@ -41,6 +41,7 @@
     "allow-remove-exclusion",
     "allow-get-access",
     "allow-open-privacy-settings",
+    "allow-open-page",
     "allow-get-stored",
     "allow-forget-scan",
     "allow-clear-history",
