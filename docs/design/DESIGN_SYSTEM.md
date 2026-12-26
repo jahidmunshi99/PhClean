@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 2
 
-The source of all values is [style.css](mockup/src/style.css). Phase 6 turns them into Tailwind theme values and React components.
+The source of all values is [style.css](mockup/src/style.css). The app uses the same values in [its style sheet](../../app/src/style.css).
 
 | Light | Dark |
 |---|---|
@@ -71,7 +71,7 @@ Numbers use figures of equal width, so columns line up and do not jump while cou
 
 ## Components
 
-Built on [React Aria Components](https://react-spectrum.adobe.com/react-aria/), which bring keyboard and screen reader behavior.
+Built on the web view's own dialogs, lists and check boxes, which bring keyboard and screen reader behavior.
 
 ### Buttons
 

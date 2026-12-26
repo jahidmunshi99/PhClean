@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PhClean Practice",
+  "version": "0.1.0",
+  "identifier": "org.phclean.practice",
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5199",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "label": "main", "create": false, "title": "PhClean", "width": 1200, "height": 800, "minWidth": 800, "minHeight": 560 }],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src ipc: http://ipc.localhost",
+      "capabilities": ["main"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "app", "dmg", "appimage", "deb"],
+    "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"],
+    "license": "MIT",
+    "category": "Utility",
+    "windows": { "nsis": { "installMode": "currentUser" } },
+    "macOS": { "minimumSystemVersion": "15.0", "signingIdentity": "-" }
+  }
+}

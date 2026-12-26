@@ -1,0 +1,215 @@
+import { CircleCheck, FolderX, Lock, Plus } from 'lucide-react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
+import { choose, go, refresh } from '../actions'
+import { call, failure } from '../engine/call'
+import type { Access as Place, Exclusion, Failure, Stored } from '../engine/types'
+import { honest, size } from '../format'
+import { Ask } from '../parts/Ask'
+import { Button, Empty, Head, Icon, Loading, Note, Page, ProblemNote, Rich, Select, Table } from '../parts/basics'
+import { Tabs } from '../parts/Tabs'
+import { type PageName, set, useApp } from '../state'
+import { t } from '../text'
+import { copySizes } from '../text/names'
+
+type At = Extract<PageName, 'settings' | 'exclusions' | 'privacy' | 'access' | 'about'>
+
+function SettingsPage({ at, text, children, act }: { at: At; text: string; children: ReactNode; act?: ReactNode }) {
+  const pages: [At, string][] = [['settings', t('settings.general')], ['exclusions', t('settings.exclusions')], ['privacy', t('settings.privacy')], ['access', t('settings.access')], ['about', t('settings.about')]]
+  return <Page head={<><Head title={t('nav.settings')} text={text}>{act}</Head><Tabs name={t('nav.settings')} at={at} pages={pages} /></>}>{children}</Page>
+}
+
+function Line({ title, text, children }: { title: string; text: string; children: (id: string) => ReactNode }) {
+  const id = useId()
+  return <div className="set"><div><h3>{title}</h3><p id={id}>{text}</p></div><div>{children(id)}</div></div>
+}
+
+export function Settings() {
+  const { settings } = useApp()
+  const [problem, setProblem] = useState<Failure | null>(null)
+  const save = (key: string) => (value: string) => {
+    setProblem(null)
+    choose(key, value).catch((e: unknown) => setProblem(failure(e)))
+  }
+  const list = (key: string, title: string, text: string, first: string, options: [string, string][]) => (
+    <Line title={title} text={text}>{(about) => <Select hidden label={title} about={about} value={settings[key] ?? first} options={options} onChange={save(key)} />}</Line>
+  )
+  return (
+    <SettingsPage at="settings" text={t('settings.text')}>
+      {problem && <ProblemNote problem={problem} />}
+      <section>
+        <h2>{t('settings.look')}</h2>
+        {list('theme', t('settings.theme'), t('settings.theme.text'), 'system', [['system', t('settings.theme.system')], ['light', t('settings.theme.light')], ['dark', t('settings.theme.dark')]])}
+        {list('language', t('settings.language'), t('settings.language.text'), 'en', [['en', 'English']])}
+        {list('rows', t('settings.rows'), t('settings.rows.text'), 'normal', [['normal', t('settings.rows.normal')], ['compact', t('settings.rows.compact')]])}
+      </section>
+      <section>
+        <h2 className="gap">{t('settings.scanning')}</h2>
+        <Line title={t('quick.developer')} text={t('settings.developer.text')}>{(about) => <input type="checkbox" aria-label={t('quick.developer')} aria-describedby={about} checked={settings['rule.developer'] === 'on'} onChange={(e) => save('rule.developer')(e.target.checked ? 'on' : 'off')} />}</Line>
+        {list('duplicate_min_size', t('settings.copies'), t('settings.copies.text'), copySizes[0]?.[0] ?? '', copySizes)}
+      </section>
+      <section>
+        <h2 className="gap">{t('settings.cleaning')}</h2>
+        <Line title={t('settings.first')} text={t('settings.first.text')}>{() => <b>{t('trash')}</b>}</Line>
+        {list('history_days', t('settings.history'), t('settings.history.text'), '90', [['30', t('settings.days', { days: 30 })], ['90', t('settings.days', { days: 90 })], ['365', t('settings.year')]])}
+      </section>
+    </SettingsPage>
+  )
+}
+
+export function Exclusions() {
+  const [all, setAll] = useState<Exclusion[] | null>(null)
+  const [problem, setProblem] = useState<Failure | null>(null)
+  const [asking, setAsking] = useState<Exclusion | null>(null)
+  useEffect(() => {
+    call('get_exclusions').then(setAll, (e: unknown) => setProblem(failure(e)))
+  }, [])
+  const add = (kind: string, file: boolean) => {
+    setProblem(null)
+    call('add_exclusion', { kind, file, item: null }).then(setAll, (e: unknown) => setProblem(failure(e)))
+  }
+  const remove = async (e: Exclusion) => {
+    try {
+      setAll(await call('remove_exclusion', { id: e.id }))
+    } catch (f) {
+      setProblem(failure(f))
+    }
+    setAsking(null)
+  }
+  return (
+    <SettingsPage at="exclusions" text={t('exclusions.text')}>
+      {problem && <ProblemNote problem={problem} />}
+      <div className="tools">
+        <Button look="primary" onClick={() => add('path', false)}><Icon as={Plus} />{t('exclusions.folder')}</Button>
+        <Button onClick={() => add('path', true)}><Icon as={Plus} />{t('exclusions.file')}</Button>
+        <Button onClick={() => add('keep', false)}><Icon as={Plus} />{t('exclusions.keep')}</Button>
+      </div>
+      {!all && !problem && <Loading title={t('files.loading')} />}
+      {all?.length === 0 && <Empty icon={FolderX} title={t('exclusions.none')} text={t('exclusions.none.text')} />}
+      {all && all.length > 0 && (
+        <Table name={t('settings.exclusions')} columns={[{ text: t('exclusions.excluded') }, { text: t('exclusions.applies') }, { text: <span className="vh">{t('dashboard.action')}</span>, look: 'num' }]}>
+          {all.map((e) => (
+            <tr key={`${e.kind}${e.value}`}>
+              <th scope="row">{honest(e.value)}{!e.found && <span className="path">{t('exclusions.missing')}</span>}</th>
+              <td>{t(e.kind === 'keep' ? 'exclusions.applies.keep' : 'exclusions.applies.path')}</td>
+              <td className="num"><Button look="quiet" name={`${t('exclusions.remove')} ${honest(e.value)}`} onClick={() => setAsking(e)}>{t('exclusions.remove')}</Button></td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      <h2 className="gap">{t('exclusions.always')}</h2>
+      <p className="sub">{t('exclusions.always.text')}</p>
+      <ul className="points">{(['exclusions.system', 'exclusions.secrets', 'exclusions.personal'] as const).map((k) => <li key={k}><Icon as={Lock} />{t(k)}</li>)}</ul>
+      {asking && <Ask question={t('exclusions.ask')} act={t('exclusions.remove')} acting={t('exclusions.remove')} onNo={() => setAsking(null)} onYes={() => remove(asking)}><p>{honest(asking.value)}</p><p className="sub">{t('exclusions.ask.text')}</p></Ask>}
+    </SettingsPage>
+  )
+}
+
+export function Privacy() {
+  const [stored, setStored] = useState<Stored | null>(null)
+  const [problem, setProblem] = useState<Failure | null>(null)
+  const [asking, setAsking] = useState<'scan' | 'history' | null>(null)
+  const [saved, setSaved] = useState(false)
+  useEffect(() => {
+    call('get_stored').then(setStored, (e: unknown) => setProblem(failure(e)))
+  }, [])
+  const forget = async (what: 'scan' | 'history') => {
+    try {
+      if (what === 'history') await call('clear_history')
+      else {
+        await call('forget_scan')
+        set({ found: null, picked: new Set(), without: new Map(), copies: new Map(), keep: new Map(), large: new Map(), plan: null })
+      }
+      await refresh()
+      setStored(await call('get_stored'))
+    } catch (e) {
+      setProblem(failure(e))
+    }
+    setAsking(null)
+  }
+  const report = () => call('save_report', { what: 'history', format: 'csv', hide: true }).then(setSaved, (e: unknown) => setProblem(failure(e)))
+  const lines = stored && ([
+    { what: 'scan', title: t('privacy.scan'), text: t('privacy.scan.text'), bytes: stored.scan },
+    { what: 'history', title: t('nav.history'), text: t('privacy.history.text', { cleanings: t('privacy.cleanings', { count: stored.cleanings }) }), bytes: stored.cleanings ? stored.history : 0 },
+  ] as const)
+  return (
+    <SettingsPage at="privacy" text={t('privacy.text')}>
+      {problem && <ProblemNote problem={problem} />}
+      <h2>{t('privacy.stored')}</h2>
+      {!lines ? <Loading title={t('privacy.measuring')} /> : (
+        <Table name={t('privacy.stored')} columns={[{ text: t('preview.what') }, { text: t('privacy.contains') }, { text: t('files.size'), look: 'num' }, { text: <span className="vh">{t('dashboard.action')}</span>, look: 'num' }]}>
+          {lines.map((l) => (
+            <tr key={l.what}><th scope="row">{l.title}</th><td className="sub">{l.text}</td><td className="num">{l.bytes ? size(l.bytes) : t('privacy.nothing')}</td><td className="num">{l.bytes > 0 && <Button look="quiet" name={`${t('privacy.delete')} ${l.title}`} onClick={() => setAsking(l.what)}>{t('privacy.delete')}</Button>}</td></tr>
+          ))}
+        </Table>
+      )}
+      <div className="btns gap"><Button onClick={() => void report()}>{t('privacy.report')}</Button></div>
+      <p role="status" className="sub">{saved && t('report.saved')}</p>
+      <h2 className="gap">{t('privacy.connections')}</h2>
+      <Line title={t('privacy.updates')} text={t('privacy.updates.text')}>{() => <b>{t('privacy.off')}</b>}</Line>
+      <Line title={t('privacy.statistics')} text={t('privacy.statistics.text')}>{() => <b>{t('privacy.none')}</b>}</Line>
+      <Line title={t('privacy.logs')} text={t('privacy.logs.text')}>{() => <b>{t('privacy.none')}</b>}</Line>
+      {asking && (
+        <Ask question={t(asking === 'scan' ? 'privacy.ask.scan' : 'privacy.ask.history')} look="danger" act={t('privacy.delete')} acting={t('privacy.delete')} onNo={() => setAsking(null)} onYes={() => forget(asking)}>
+          <p>{asking === 'scan' ? t('privacy.ask.scan.text') : t('privacy.ask.history.text', { files: t('files', { count: stored?.can_return ?? 0 }) })}</p>
+        </Ask>
+      )}
+    </SettingsPage>
+  )
+}
+
+export function Access() {
+  const [all, setAll] = useState<Place[] | null>(null)
+  const [problem, setProblem] = useState<Failure | null>(null)
+  useEffect(() => {
+    call('get_access').then(setAll, (e: unknown) => setProblem(failure(e)))
+  }, [])
+  const again = async () => {
+    setAll(null)
+    try {
+      setAll(await call('get_access'))
+    } catch (e) {
+      setProblem(failure(e))
+    }
+  }
+  const { overview } = useApp()
+  return (
+    <SettingsPage at="access" text={t('access.text')} act={<Button onClick={() => void again()}>{t('access.again')}</Button>}>
+      <Note><Rich text={t(overview?.administrator ? 'administrator' : 'access.rights')} /></Note>
+      {problem && <ProblemNote problem={problem} />}
+      {!all && !problem && <Loading title={t('access.checking')} />}
+      {all && (
+        <>
+          {all.every((p) => p.state === 'open') && <p className="field mark safe"><Icon as={CircleCheck} />{t('access.all')}</p>}
+          <Table name={t('settings.access')} columns={[{ text: t('access.place') }, { text: t('settings.access') }, { text: t('access.means'), look: 'opt' }]}>
+            {all.map((p) => (
+              <tr key={p.place + p.path}>
+                <th scope="row">{t(`access.${p.place}` as 'access.home')}<span className="path">{honest(p.path)}</span></th>
+                <td><span className={p.state === 'open' ? 'mark safe' : 'mark lock'}><Icon as={p.state === 'open' ? CircleCheck : Lock} />{t(p.state === 'open' ? 'access.open' : 'access.closed')}</span></td>
+                <td className="opt sub">{t(p.state !== 'open' ? 'access.means.closed' : p.place === 'system' ? 'access.means.system' : p.place === 'personal' ? 'access.means.personal' : 'access.means.open')}</td>
+              </tr>
+            ))}
+          </Table>
+        </>
+      )}
+    </SettingsPage>
+  )
+}
+
+export function About() {
+  const { overview } = useApp()
+  const drive = overview?.drives.find((d) => d.home)
+  const facts = [[t('about.version'), overview?.version ?? ''], [t('about.system'), t(`about.${overview?.system ?? 'linux'}` as 'about.linux')], [t('about.drive'), drive ? `${drive.file_system}, ${size(drive.total)}` : ''], [t('about.practice'), t('about.practice.text')]] as const
+  return (
+    <SettingsPage at="about" text={t('about.text')}>
+      <div className="field about">
+        <img src="/icon.svg" alt="" width="64" height="64" />
+        <div><h2>PhClean {overview?.version}</h2><p className="sub">{t('about.license')}</p><p className="sub">Copyright 2026 Proghive</p></div>
+      </div>
+      <dl className="facts">{facts.map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <h2 className="gap">{t('about.source')}</h2>
+      <p className="sub">{t('about.source.text')}</p>
+      <p className="path select">https://github.com/jahidmunshi99/PhClean</p>
+      <div className="btns gap"><Button look="quiet" onClick={() => go({ page: 'welcome' })}>{t('about.welcome')}</Button></div>
+    </SettingsPage>
+  )
+}

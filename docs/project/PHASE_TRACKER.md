@@ -8,9 +8,9 @@
 | Gate: architecture and design approved | APPROVED, 2026-12-25 | Both reports above |
 | 3 Documents and repository | APPROVED, 2026-12-25 | [Report](../phase-3/PHASE_3_REPORT.md) |
 | 4 Proof of concept | APPROVED, 2026-12-25 | [Report](../phase-4/PHASE_4_REPORT.md), [test results](test-reports/2026-12-25-proof-of-concept.md) |
-| 5 Engine | READY FOR REVIEW | [Report](../phase-5/PHASE_5_REPORT.md), [test results](test-reports/2026-12-25-engine.md) |
-| 6 Interface | NOT STARTED | |
-| 7 Platforms | NOT STARTED | |
+| 5 Engine | APPROVED, 2026-12-25 | [Report](../phase-5/PHASE_5_REPORT.md), [test results](test-reports/2026-12-25-engine.md) |
+| 6 Interface | APPROVED, 2026-12-26. The test with 3 to 5 people is still open | [Report](../phase-6/PHASE_6_REPORT.md), [test results](test-reports/2026-12-25-interface.md) |
+| 7 Platforms | IN PROGRESS | |
 | 8 Testing | NOT STARTED | |
 | 9 Packaging | NOT STARTED | |
 | 10 Audit and release | NOT STARTED | |
@@ -34,11 +34,12 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 
 | Item | Needed by |
 |---|---|
-| Which computers are available for hand tests. The owner has a Windows 11 computer (2026-12-25), its use for tests is not agreed yet. The [open tests](test-reports/2026-12-25-proof-of-concept.md#not-run) need a Mac with macOS 27.3, a Windows 11 computer with a USB drive, and a Linux desktop | Before the Mac rules are raised, otherwise Phase 6 and 7 |
-| Change PhUninstaller's Cleanup plan to match D-2. It is another repository, so it waits for the owner's word | Phase 6 |
-| Check WebdriverIO's known weaknesses again ([SF-02](SECURITY_FINDINGS.md)) | Phase 6 |
-| Protect `main` on GitHub. Only the owner can switch it on | Phase 6 |
-| Switch on private vulnerability reporting. Only the owner can | Phase 6 |
+| The owner can test by hand on a Windows 11 computer and has a Mac (2026-12-25). Still open: the chip and macOS version of the Mac, and a computer with Linux. The [open tests](test-reports/2026-12-25-proof-of-concept.md#not-run) need a Mac with macOS 27.3, a Windows 11 computer with a USB drive, and a Linux desktop | Phase 7 |
+| Change PhUninstaller's Cleanup plan to match D-2. It is another repository, so it waits for the owner's word | Phase 7 |
+| 3 to 5 people try the main tasks with the [practice version](../phase-6/TRY_IT.md) | Before Phase 6 is COMPLETED |
+| Screen readers: NVDA, VoiceOver and Orca | Phase 7 |
+| Protect `main` on GitHub. Only the owner can switch it on | Phase 7 |
+| Switch on private vulnerability reporting. Only the owner can | Phase 7 |
 | Measure a scan on a real hard disk. A slow, busy network disk needed up to 110 seconds for 1 million files | Phase 7 |
 | Test each cleaning rule with the real app, then decide which become SAFE | Phase 7 |
 | Cover the last branches of the safety package | Phase 8 |

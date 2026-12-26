@@ -377,3 +377,23 @@ fn cloud_files_are_not_read() {
     assert_eq!((found.groups.len(), found.skipped.cloud_only), (0, 1));
     assert_eq!(policy.judge(&a, &snapshot(&a), &phclean_safety::Tool::Picked, phclean_safety::Method::Trash).err(), Some(Reason::CloudOnly));
 }
+
+/// The progress of a scan counts places that are really finished.
+#[test]
+fn finished_places_are_told() {
+    let world = World::new();
+    let places: Vec<_> = ["Documents", "Pictures", "Downloads"].map(|n| world.home(n)).to_vec();
+    world.file(places[0].join("a/b/c"), b"x");
+    world.file(places[2].join("d"), b"x");
+    let control = Control::default();
+    scan(&places, &Exclusions::default(), &control);
+    let mut finished = control.finished();
+    finished.sort();
+    let mut expected = places.clone();
+    expected.sort();
+    assert_eq!(finished, expected);
+    let stopped = Control::default();
+    stopped.cancel();
+    scan(&places, &Exclusions::default(), &stopped);
+    assert!(stopped.finished().is_empty());
+}

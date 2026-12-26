@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-forget-scan"
+description = "Enables the forget_scan command without any pre-configured scope."
+commands.allow = ["forget_scan"]
+
+[[permission]]
+identifier = "deny-forget-scan"
+description = "Denies the forget_scan command without any pre-configured scope."
+commands.deny = ["forget_scan"]

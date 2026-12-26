@@ -52,15 +52,17 @@ fn no_other_package_can_change_files() {
         "removeItem",
         "Command::new",
     ];
-    for name in ["core", "platform", "safety"] {
+    for name in ["crates/core", "crates/platform", "crates/safety", "app/service", "app/src-tauri"] {
         let mut all = Vec::new();
-        sources(&crates().join(name).join("src"), &mut all);
+        sources(&crates().parent().unwrap().join(name).join("src"), &mut all);
         assert!(!all.is_empty());
         for path in all {
             let text = fs::read_to_string(&path).unwrap();
             let shipped = text.split("#[cfg(test)]").next().unwrap();
-            assert!(!shipped.contains("disallowed_methods"), "{}", path.display());
-            for call in system_calls {
+            // It starts the file manager of the system to show a folder, and nothing else.
+            let shows_folders = path.ends_with("app/src-tauri/src/desktop.rs");
+            assert!(shows_folders || !shipped.contains("disallowed_methods"), "{}", path.display());
+            for call in system_calls.iter().filter(|c| !shows_folders || **c != "Command::new") {
                 assert!(!shipped.contains(call), "{call} in {}", path.display());
             }
         }

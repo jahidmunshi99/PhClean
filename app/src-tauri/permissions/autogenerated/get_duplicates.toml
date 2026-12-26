@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-duplicates"
+description = "Enables the get_duplicates command without any pre-configured scope."
+commands.allow = ["get_duplicates"]
+
+[[permission]]
+identifier = "deny-get-duplicates"
+description = "Denies the get_duplicates command without any pre-configured scope."
+commands.deny = ["get_duplicates"]

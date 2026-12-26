@@ -135,6 +135,11 @@ pub struct Place<'a> {
 }
 
 impl Policy {
+    /// With administrator rights PhClean only looks.
+    pub fn is_administrator(&self) -> bool {
+        self.administrator
+    }
+
     /// `administrator` is the answer of `phclean_platform::is_administrator()`.
     pub fn new(places: &Places, administrator: bool) -> Policy {
         let real = Folder::open(&places.home).is_ok() && places.home.starts_with(&places.root) && places.home != places.root;

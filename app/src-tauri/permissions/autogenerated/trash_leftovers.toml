@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-trash-leftovers"
+description = "Enables the trash_leftovers command without any pre-configured scope."
+commands.allow = ["trash_leftovers"]
+
+[[permission]]
+identifier = "deny-trash-leftovers"
+description = "Denies the trash_leftovers command without any pre-configured scope."
+commands.deny = ["trash_leftovers"]

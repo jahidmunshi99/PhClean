@@ -1,14 +1,14 @@
 # Requirements traceability matrix
 
-Every requirement has a design or a recorded reason for waiting. **READY FOR REVIEW** means: the engine has a passing test, linked in the row, with the results in the [Phase 5 test report](test-reports/2026-12-25-engine.md). No requirement is COMPLETED, because there is no app yet. **PROPOSED** rows name the planned proof. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
+Every requirement has a design or a recorded reason for waiting. **READY FOR REVIEW** means: a passing test is linked in the row, with the results in the reports of [Phase 5](test-reports/2026-12-25-engine.md) and [Phase 6](test-reports/2026-12-25-interface.md). No requirement is COMPLETED, because nothing was tested with real files yet. **PROPOSED** rows name the planned proof. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
 
 | ID | Design | Proof, or planned proof | Status |
 |---|---|---|---|
-| DSH-01 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [platform/folder](../../crates/platform/tests/folder.rs). The screen follows in Phase 6 | READY FOR REVIEW |
-| DSH-02 | [DATA_MODEL](../architecture/DATA_MODEL.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [db](../../crates/clean/src/db.rs). The screen follows in Phase 6 | READY FOR REVIEW |
-| DSH-03 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | Interface test | PROPOSED |
-| DSH-04 | [DATA_MODEL](../architecture/DATA_MODEL.md) | Interface test | PROPOSED |
-| DSH-05 | [DATA_MODEL](../architecture/DATA_MODEL.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | Phase 2 design: no score, no alarm words | PROPOSED |
+| DSH-01 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [platform/folder](../../crates/platform/tests/folder.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| DSH-02 | [DATA_MODEL](../architecture/DATA_MODEL.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [db](../../crates/clean/src/db.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| DSH-03 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| DSH-04 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| DSH-05 | [DATA_MODEL](../architecture/DATA_MODEL.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | JNK-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
 | JNK-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
 | JNK-03 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/rules](../../crates/core/tests/rules.rs). Limited access of macOS 27.3 (P4-04) is untested | READY FOR REVIEW |
@@ -16,10 +16,10 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | JNK-05 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [safety/policy](../../crates/safety/tests/policy.rs), [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
 | JNK-06 | None in 1.0 | Later (D-4) | DEFERRED |
 | JNK-07 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | Later. Test that both folders are refused | DEFERRED |
-| CCH-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | Interface test | PROPOSED |
-| CCH-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [core/rules](../../crates/core/tests/rules.rs). The screen follows in Phase 6 | READY FOR REVIEW |
+| CCH-01 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| CCH-02 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [core/rules](../../crates/core/tests/rules.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | CCH-03 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
-| CCH-04 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [safety/policy](../../crates/safety/tests/policy.rs). The screen follows in Phase 6 | READY FOR REVIEW |
+| CCH-04 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs), [safety/policy](../../crates/safety/tests/policy.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | CCH-05 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
 | CCH-06 | None in 1.0 | Later (D-4) | DEFERRED |
 | DUP-01 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
@@ -27,43 +27,43 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | DUP-03 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | DUP-04 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
 | DUP-05 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/scan](../../crates/core/tests/scan.rs), on Windows with an attribute. Real cloud services in Phase 7 | READY FOR REVIEW |
-| DUP-06 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | Interface test | PROPOSED |
-| DUP-07 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | Interface test | PROPOSED |
-| DUP-08 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs). The screen follows in Phase 6 | READY FOR REVIEW |
+| DUP-06 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
+| DUP-07 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
+| DUP-08 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | DUP-09 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [clean/engine](../../crates/clean/tests/engine.rs), [clean/hostile](../../crates/clean/tests/hostile.rs) | READY FOR REVIEW |
-| DUP-10 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | Interface and export tests | PROPOSED |
+| DUP-10 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts), [commands](../../app/service/tests/commands.rs) | READY FOR REVIEW |
 | DUP-11 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | Later (D-5) | DEFERRED |
 | DUP-12 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | Later (D-5) | DEFERRED |
 | STO-01 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | Compared with system tools | PROPOSED |
 | STO-02 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
-| STO-03 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | P4-08, keyboard test | PROPOSED |
-| STO-04 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | Interface and export tests | PROPOSED |
+| STO-03 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
+| STO-04 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts), [commands](../../app/service/tests/commands.rs) | READY FOR REVIEW |
 | STO-05 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
-| STO-06 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md), [ARCHITECTURE](../architecture/ARCHITECTURE.md) | [core/scan](../../crates/core/tests/scan.rs). The screen follows in Phase 6 | READY FOR REVIEW |
+| STO-06 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md), [ARCHITECTURE](../architecture/ARCHITECTURE.md) | [core/scan](../../crates/core/tests/scan.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | LRG-01 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
-| LRG-02 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | Hostile preview files | PROPOSED |
-| LRG-03 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | Interface test | PROPOSED |
+| LRG-02 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs), [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
+| LRG-03 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | TRS-01 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/real_trash](../../crates/clean/tests/real_trash.rs) | READY FOR REVIEW |
 | TRS-02 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/real_trash](../../crates/clean/tests/real_trash.rs) | READY FOR REVIEW |
-| TRS-03 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | System dialog test | PROPOSED |
+| TRS-03 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [commands](../../app/service/tests/commands.rs), [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | TRS-04 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/real_trash](../../crates/clean/tests/real_trash.rs), [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | HIS-01 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | HIS-02 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
-| HIS-03 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs). The screen follows in Phase 6 | READY FOR REVIEW |
-| SET-01 | [DATA_MODEL](../architecture/DATA_MODEL.md) | Interface test | PROPOSED |
-| SET-02 | [DATA_MODEL](../architecture/DATA_MODEL.md) | Interface test | PROPOSED |
+| HIS-03 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| SET-01 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [pages](../../app/e2e/pages.spec.ts), [commands](../../app/service/tests/commands.rs) | READY FOR REVIEW |
+| SET-02 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | SET-03 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | SAF-01 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
-| SAF-02 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs). The screen follows in Phase 6 | READY FOR REVIEW |
+| SAF-02 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | SAF-03 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
 | SAF-04 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md), [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [clean/hostile](../../crates/clean/tests/hostile.rs) | READY FOR REVIEW |
 | SAF-05 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [safety/policy](../../crates/safety/tests/policy.rs), [platform/folder](../../crates/platform/tests/folder.rs), [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
 | SAF-06 | [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [core/scan](../../crates/core/tests/scan.rs), [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
 | SAF-07 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [clean/hostile](../../crates/clean/tests/hostile.rs) | READY FOR REVIEW |
 | SAF-08 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [clean/volume](../../crates/clean/tests/volume.rs) | READY FOR REVIEW |
-| SAF-09 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs). The screen follows in Phase 6 | READY FOR REVIEW |
+| SAF-09 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | SAF-10 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/kill](../../crates/clean/tests/kill.rs), [power cuts](../../tools/test/power-cut.sh) | READY FOR REVIEW |
-| SAF-11 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md) | [safety/policy](../../crates/safety/tests/policy.rs), [clean/engine](../../crates/clean/tests/engine.rs). The screen follows in Phase 6 | READY FOR REVIEW |
+| SAF-11 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md) | [safety/policy](../../crates/safety/tests/policy.rs), [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | SAF-12 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | SAF-13 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md), [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
 | SAF-14 | [CLEANING_SAFETY_POLICY](../architecture/CLEANING_SAFETY_POLICY.md) | [safety/policy](../../crates/safety/tests/policy.rs) | READY FOR REVIEW |
@@ -72,13 +72,13 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | NFR-03 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | P4-07, P4-08 | PROPOSED |
 | NFR-04 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [speed](../../crates/core/examples/speed.rs) | READY FOR REVIEW |
 | NFR-05 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/kill](../../crates/clean/tests/kill.rs), [clean/hostile](../../crates/clean/tests/hostile.rs) | READY FOR REVIEW |
-| NFR-06 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md) | Network watch during a full test | PROPOSED |
-| NFR-07 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | axe-core, NVDA, VoiceOver, Orca | PROPOSED |
+| NFR-06 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md) | The [window](../../app/src-tauri/examples/walk.js) refuses every connection. Watching the network follows in Phase 8 | READY FOR REVIEW |
+| NFR-07 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | axe-core on every page: [cleaning](../../app/e2e/clean.spec.ts), [pages](../../app/e2e/pages.spec.ts). Screen readers in Phase 7 | READY FOR REVIEW |
 | NFR-08 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | P4-12, hand tests | PROPOSED |
 | NFR-09 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [clean/packages](../../crates/clean/tests/packages.rs) | READY FOR REVIEW |
 | NFR-10 | [TECH_STACK](../architecture/TECH_STACK.md) | License and cost review | PROPOSED |
-| NFR-11 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | [core/scan](../../crates/core/tests/scan.rs), [clean/engine](../../crates/clean/tests/engine.rs). The screen follows in Phase 6 | READY FOR REVIEW |
-| NFR-12 | [TECH_STACK](../architecture/TECH_STACK.md) | No text outside translation files | PROPOSED |
+| NFR-11 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | [core/scan](../../crates/core/tests/scan.rs), [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
+| NFR-12 | [TECH_STACK](../architecture/TECH_STACK.md) | [texts](../../app/src/text/texts.test.ts) | READY FOR REVIEW |
 
 ## Requirements and screens
 

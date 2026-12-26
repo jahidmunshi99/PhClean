@@ -1,0 +1,4 @@
+# The types for the interface are written by `cargo test -p phclean-service`.
+[env]
+TS_RS_EXPORT_DIR = { value = "app/src/engine", relative = true }
+TS_RS_LARGE_INT = "number"

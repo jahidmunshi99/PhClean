@@ -1,6 +1,6 @@
 //! Putting items back, and the Trash screen.
 
-use crate::db::{Item, ItemState};
+use crate::db::{Bundle, Item, ItemState};
 use crate::dir::{Dir, has_lasting_numbers, is_still};
 use crate::engine::{Engine, EngineError};
 use crate::trash::{Trashed, holder};
@@ -27,7 +27,42 @@ pub struct Returned {
     pub result: Result<PathBuf, Reason>,
 }
 
+fn is_stray(item: &Item) -> bool {
+    item.error.as_deref() == Some("SWAPPED_KEPT")
+}
+
+/// Where a file of a cleaning is now, if it can be put back from there.
+fn now_at(item: &Item, bundles: &[Bundle]) -> Option<PathBuf> {
+    let in_bundle = || item.bundle.as_ref().and_then(|(n, name)| Some(bundles.iter().find(|b| b.number == *n)?.trashed_at.as_ref()?.join(name)));
+    match item.state {
+        ItemState::Trashed => item.new_place.clone().or_else(in_bundle),
+        ItemState::Quarantined => item.new_place.clone(),
+        ItemState::Failed if is_stray(item) => item.new_place.clone(),
+        _ => None,
+    }
+}
+
 impl Engine {
+    /// The files of a cleaning that are still where PhClean put them. Someone may have emptied the Trash since then.
+    pub fn can_return(&self, run: &str) -> Result<BTreeSet<u32>, EngineError> {
+        let (items, bundles) = {
+            let db = self.db();
+            (db.items(run)?, db.bundles(run)?)
+        };
+        let is_there = |i: &&Item| now_at(i, &bundles).is_some_and(|p| p.symlink_metadata().is_ok());
+        Ok(items.iter().filter(is_there).map(|i| i.position).collect())
+    }
+
+    /// The folders in the Trash that hold the files of earlier cleanings.
+    pub fn trashed_bundles(&self) -> Result<BTreeSet<PathBuf>, EngineError> {
+        let db = self.db();
+        let mut all = BTreeSet::new();
+        for run in db.runs()? {
+            all.extend(db.bundles(&run.id)?.into_iter().filter_map(|b| b.trashed_at));
+        }
+        Ok(all)
+    }
+
     /// Puts items of a cleaning back, to their old places or into a folder that the user chose. Never overwrites.
     pub fn restore(&self, run: &str, positions: &BTreeSet<u32>, to: Option<&Path>) -> Result<Vec<Returned>, EngineError> {
         let _job = self.start_job()?;
@@ -43,14 +78,8 @@ impl Engine {
         }
         let mut results = Vec::new();
         for mut item in items.into_iter().filter(|i| positions.contains(&i.position)) {
-            let in_bundle = item.bundle.as_ref().and_then(|(n, name)| bundles.iter().find(|b| b.number == *n)?.trashed_at.as_ref().map(|p| p.join(name)));
-            let stray = item.error.as_deref() == Some("SWAPPED_KEPT");
-            let now_at = match item.state {
-                ItemState::Trashed => item.new_place.clone().or(in_bundle),
-                ItemState::Quarantined => item.new_place.clone(),
-                ItemState::Failed if stray => item.new_place.clone(),
-                _ => None,
-            };
+            let stray = is_stray(&item);
+            let now_at = now_at(&item, &bundles);
             let result = match now_at {
                 Some(place) => self.restore_one(&item, &place, stray, to),
                 None => Err(Problem::NotFound.into()),

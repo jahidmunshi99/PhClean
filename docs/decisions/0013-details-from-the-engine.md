@@ -1,12 +1,12 @@
 # 0013: Details that the engine settled
 
-**Status:** PROPOSED with Phase 5, 2026-12-25
+**Status:** APPROVED by the owner on 2026-12-25
 
 ## Problem
 
 While the engine was written and tested, some points of the approved design turned out to be open, or could not be built as written. None of them makes cleaning less careful.
 
-## Proposal
+## Decision
 
 | # | Change | Why |
 |---|---|---|
