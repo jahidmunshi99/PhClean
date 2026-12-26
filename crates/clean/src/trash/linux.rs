@@ -194,7 +194,8 @@ fn from_date(text: &str) -> Option<i64> {
     let mut n = text.trim().split(['-', 'T', ':']).map(|p| p.get(..2.max(p.len())).and_then(|p| p.parse::<i64>().ok()));
     let mut next = || n.next().flatten();
     let (y, m, d, h, min, s) = (next()?, next()?, next()?, next()?, next()?, next()?);
-    if !(1970..=9999).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+    let is_time = (0..24).contains(&h) && (0..60).contains(&min) && (0..=60).contains(&s);
+    if !(1970..=9999).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&d) || !is_time {
         return None;
     }
     // A date to days: https://howardhinnant.github.io/date_algorithms.html#days_from_civil
@@ -227,7 +228,8 @@ mod tests {
         let d = time::local(now);
         let text = format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}", d.year, d.month, d.day, d.hour, d.minute, d.second);
         assert_eq!(from_date(&text), Some(now));
-        for bad in ["", "yesterday", "2026-13-01T00:00:00", "2026-12-25"] {
+        for bad in ["", "yesterday", "2026-13-01T00:00:00", "2026-12-25", "2026-12-25T9223372036854775807:00:00", "2026-12-25T24:00:00", "2026-12-25T10:60:00"]
+        {
             assert_eq!(from_date(bad), None, "{bad}");
         }
     }

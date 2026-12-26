@@ -84,8 +84,15 @@ class PhClean:
         need(row, f"{rule} found nothing")
         need(not row["locked"], f"{rule} is locked: {row['locked']}")
         need(row["files"] > 0, f"{rule} found no files: {row}")
-        plan = self.ask("create_plan", scan=scan, tool="rules", rows=[row["id"]], method=method)
+        # A virus scanner can have a new file open for a moment. PhClean then rightly leaves it alone.
+        for _ in range(10):
+            plan = self.ask("create_plan", scan=scan, tool="rules", rows=[row["id"]], method=method)
+            if not plan["refused"]:
+                break
+            print(f"{rule}: left alone for now: {plan['refused']}", flush=True)
+            time.sleep(2)
         need(plan["files"] > 0, f"nothing is allowed: {plan}")
+        need(not plan["refused"], f"some files stayed in use: {plan['refused']}")
         self.ask("execute_plan", plan=plan["id"])
         run = self.ask("get_run", run=self.wait()["run"])
         need(run["cleaned"] == plan["files"], f"not everything was cleaned: {run}")
