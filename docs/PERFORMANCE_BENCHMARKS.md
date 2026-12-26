@@ -46,7 +46,7 @@ Phase 5 measured the engine in the same way ([details](project/test-reports/2026
 
 Memory, canceling and hashing meet their targets everywhere. NFR-01, the time, is met on local SSDs. On a network disk that was still busy with writing, single scans on Windows took up to 110 seconds. Users with a slow or busy disk can therefore wait longer, and the screen has to show progress. Hard disks still need a real computer.
 
-Phase 8 measured the window itself while it scans the whole drive of the computer ([details](project/test-reports/2026-12-26-full-test.md#speed-of-the-window)). On every system, 99 of 100 pictures followed each other within 25 ms, and a scan stopped within 0.6 seconds. NFR-03 is met.
+Phase 8 measured the window itself while it scans the whole drive of the computer ([details](project/test-reports/2026-12-26-full-test.md#speed-of-the-window)). 99 of 100 pictures followed each other within 21 ms, and within 53 ms on a slow Mac with an Intel processor. A scan stopped within 0.6 seconds. NFR-03 is met.
 
 ## How speed is measured
 

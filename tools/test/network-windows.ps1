@@ -6,6 +6,9 @@ $ErrorActionPreference = 'Stop'
 $log = Join-Path $env:TEMP "phclean-network-$([guid]::NewGuid())"
 New-Item -ItemType Directory $log | Out-Null
 logman create trace phclean-network -p Microsoft-Windows-Kernel-Network 0xffffffffffffffff 5 -o "$log\net.etl" -ets | Out-Null
+# The start of every process too, because a short one could be over before the loop below sees it.
+logman update trace phclean-network -p Microsoft-Windows-Kernel-Process 0x10 5 -ets | Out-Null
+if ($LASTEXITCODE) { throw 'the start of processes cannot be watched' }
 $names = @{}
 try {
     $options = @{ FilePath = $Program; PassThru = $true; RedirectStandardOutput = "$log\out" }
@@ -31,6 +34,13 @@ $events = 0
 Get-WinEvent -Path "$log\net.etl" -Oldest | ForEach-Object {
     $data = @{}
     ([xml]$_.ToXml()).Event.EventData.Data | Where-Object { $_.Name } | ForEach-Object { $data[$_.Name] = $_.'#text' }
+    if ($_.ProviderName -eq 'Microsoft-Windows-Kernel-Process') {
+        $new = [int]$data['ProcessID']
+        if ($_.Id -eq 1 -and $names.ContainsKey([int]$data['ParentProcessID']) -and -not $names.ContainsKey($new)) {
+            $names[$new] = Split-Path -Leaf ([string]$data['ImageName'])
+        }
+        return
+    }
     $events++
     if (-not $data['PID']) { return }
     $process = [int]$data['PID']

@@ -20,7 +20,7 @@ New since Phase 7: thumbnails of Linux and crash reports of Windows and macOS ar
 
 ## Tested
 
-The [test report](../project/test-reports/2026-12-26-full-test.md) has all numbers.
+The [test report](../project/test-reports/2026-12-26-full-test.md) has all numbers. The code was also broken on purpose in 1,255 places. The tests noticed 76 of 100. The others were read one by one, and new tests now cover the ones that matter.
 
 ## Failed and fixed
 
@@ -28,6 +28,7 @@ The [test report](../project/test-reports/2026-12-26-full-test.md) has all numbe
 - **Deleting a very deep folder from the Trash ended PhClean** (SF-10). No other file was touched.
 - A small file could hold a picture that needs gigabytes of memory in the preview (SF-12).
 - An impossible date in a foreign Trash made a number overflow (SF-09).
+- On a slow Mac, stopping a scan took 1.8 seconds once. It now ends at once. All stops since then took less than 0.7 seconds.
 - Three signs that hide or turn text in a file name were not made visible.
 - A web view on Windows is now told to look up no names at all and to load no updates of its own. It made no connection before either. This is a second lock.
 
