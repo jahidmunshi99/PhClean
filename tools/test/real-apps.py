@@ -202,7 +202,7 @@ go().catch((e) => fetch('/report', { method: 'POST', body: JSON.stringify({ erro
 
 
 class Site(http.server.BaseHTTPRequestHandler):
-    asked, report = set(), None
+    asked, report, count = set(), None, 0
 
     def answer(self, kind, body, keep=False):
         self.send_response(200)
@@ -221,7 +221,10 @@ class Site(http.server.BaseHTTPRequestHandler):
             self.answer("text/html", PAGE.encode())
 
     def do_POST(self):
-        Site.report = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        report = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        # Firefox soon loads the page once more without any login, to draw a small picture for its start page.
+        if Site.report is None:
+            Site.count, Site.report = len(Site.asked), report
         self.answer("text/plain", b"ok")
 
     def log_message(self, *_):
@@ -251,7 +254,7 @@ def profiles(folders):
 
 def visit(browser, query):
     """Opens the page, waits for its report and closes the browser. Returns the report and the pictures it asked for."""
-    Site.asked, Site.report = set(), None
+    Site.asked, Site.report, Site.count = set(), None, 0
     log = open(pathlib.Path(tempfile.gettempdir()) / "phclean-browser.log", "ab")
     try:
         started = subprocess.Popen([str(a) for a in browser["start"]] + [ADDRESS + query], stdout=log, stderr=log)
@@ -273,13 +276,13 @@ def visit(browser, query):
         log.close()
         print(pathlib.Path(log.name).read_text(errors="replace")[-1500:], flush=True)
         raise Missing("the browser did not open the page")
-    return Site.report, len(Site.asked)
+    return Site.report, Site.count
 
 
 def test_browser(phclean, browser):
     rule = f"{SYSTEM}.{browser['rule']}"
     state = {"cookie": "login=me", "local": "my text", "note": "my note"}
-    need(visit(browser, "?write") == (state, PICTURES), f"first visit: {Site.report}, {len(Site.asked)} pictures")
+    need(visit(browser, "?write") == (state, PICTURES), f"first visit: {Site.report}, {Site.count} pictures")
     again, asked = visit(browser, "")
     if again != state:
         print(profiles(browser["data"]), flush=True)

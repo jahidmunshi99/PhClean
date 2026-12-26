@@ -90,4 +90,7 @@ jobs:
           cat /tmp/summary >> "$GITHUB_STEP_SUMMARY"
           exit $end
       - if: ${{ !cancelled() }}
-        run: sudo -u me -i bash -c "cd '$PWD' && RUSTUP_TOOLCHAIN= cargo test --locked --no-fail-fast"
+        timeout-minutes: 20
+        # The tests end a program at hundreds of places. With this limit, the computer around the container collects no crash
+        # reports about that, for which it waits a long time.
+        run: sudo -u me -i bash -c "prlimit --pid \$\$ --core=1 && cd '$PWD' && RUSTUP_TOOLCHAIN= cargo test --locked --no-fail-fast"
