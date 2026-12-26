@@ -3,7 +3,7 @@
 # Usage: network-windows.ps1 program [arguments]
 param([Parameter(Mandatory)][string]$Program, [string[]]$Arguments = @())
 $ErrorActionPreference = 'Stop'
-$log = Join-Path $env:TEMP "phclean-network-$PID"
+$log = Join-Path $env:TEMP "phclean-network-$([guid]::NewGuid())"
 New-Item -ItemType Directory $log | Out-Null
 logman create trace phclean-network -p Microsoft-Windows-Kernel-Network 0xffffffffffffffff 5 -o "$log\net.etl" -ets | Out-Null
 $names = @{}

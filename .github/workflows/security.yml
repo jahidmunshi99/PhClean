@@ -79,8 +79,7 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then show="xvfb-run -a"; fi
           ${show:-} tools/test/network.sh ./target/checked/examples/walk 20 | tee -a "$GITHUB_STEP_SUMMARY"
           # The test itself is tested with a program that does call another computer.
-          cp "$(which curl)" /tmp/walk-curl
-          (tools/test/network.sh sh -c 'for n in 1 2 3 4; do /tmp/walk-curl -s -m 2 http://1.1.1.1/ >/dev/null; sleep 1; done; true' || true) | tee /tmp/control
+          (WATCH=curl tools/test/network.sh curl -s -m 5 -o /dev/null http://1.1.1.1/ || true) | tee /tmp/control
           grep -q 'connections to other computers' /tmp/control
       - name: Network, Windows
         if: runner.os == 'Windows' && !cancelled()

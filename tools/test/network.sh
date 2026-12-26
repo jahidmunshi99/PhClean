@@ -10,22 +10,25 @@ if [ "$(uname)" = Linux ]; then
   grep -vE 'inet_addr\("127\.|inet_pton\(AF_INET6, "::1"' "$log/seen" >"$log/outside" || true
   how="$(wc -l <"$log/calls") calls watched"
 else
-  # The page runs in a helper of the system, so its connections belong to another process.
-  "$@" >"$log/out" 2>&1 &
-  program=$!
-  looks=0
-  while kill -0 "$program" 2>/dev/null; do
-    lsof -nP -iTCP -iUDP -a -c walk -c com.apple.WebKit -c PhClean 2>/dev/null >>"$log/seen" || true
-    looks=$((looks + 1))
+  # The page runs in a helper of the system, so its connections belong to another process. The system tells the program
+  # of every packet. Its names are cut after 15 letters. Needs administrator rights, so only for throwaway computers.
+  sudo tcpdump -i pktap,all -k NP -n -l '(tcp or udp) and not net 127.0.0.0/8 and not host ::1' >"$log/packets" 2>"$log/tcpdump" &
+  until grep -q 'listening on' "$log/tcpdump"; do
+    kill -0 $! 2>/dev/null || { cat "$log/tcpdump"; exit 1; }
     sleep 0.1
   done
-  wait "$program" || { tail -5 "$log/out"; exit 1; }
-  grep -vE '^COMMAND|127\.0\.0\.1|\[::1\]' "$log/seen" >"$log/outside" || true
-  how="$looks looks"
+  ended=0
+  "$@" >"$log/out" 2>&1 || ended=$?
+  sleep 2
+  sudo pkill -INT -x tcpdump
+  wait $! || true
+  if [ "$ended" != 0 ]; then tail -5 "$log/out"; exit 1; fi
+  grep -E "e?proc (${WATCH:-walk|PhClean|com\.apple\.WebKi})" "$log/packets" >"$log/outside" || true
+  how="$(wc -l <"$log/packets" | tr -d ' ') packets of the whole computer watched"
 fi
 if [ -s "$log/outside" ]; then
   echo "| $(uname) | **FAIL** | $(wc -l <"$log/outside") connections to other computers. $how |"
-  sort "$log/outside" | uniq -c | head -20
+  head -20 "$log/outside"
   exit 1
 fi
 echo "| $(uname) | PASS | No connection to another computer. $how |"
