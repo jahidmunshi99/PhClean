@@ -12,7 +12,7 @@
 | 6 Interface | APPROVED, 2026-12-26. The test with 3 to 5 people is still open | [Report](../phase-6/PHASE_6_REPORT.md), [test results](test-reports/2026-12-25-interface.md) |
 | 7 Platforms | APPROVED, 2026-12-26 | [Report](../phase-7/PHASE_7_REPORT.md), [test results](test-reports/2026-12-26-platforms.md) |
 | 8 Testing | APPROVED, 2026-12-26 | [Report](../phase-8/PHASE_8_REPORT.md), [test results](test-reports/2026-12-26-full-test.md) |
-| 9 Packaging | IN PROGRESS | [Report](../phase-9/PHASE_9_REPORT.md) |
+| 9 Packaging | READY FOR REVIEW | [Report](../phase-9/PHASE_9_REPORT.md) |
 | 10 Audit and release | NOT STARTED | |
 
 The [roadmap](../ROADMAP.md) says what each phase must deliver.

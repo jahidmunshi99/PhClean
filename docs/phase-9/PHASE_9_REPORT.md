@@ -1,6 +1,6 @@
 # Phase 9 report: packages and the way to a release
 
-**Status:** IN PROGRESS · **Date:** 2026-12-26
+**Status:** READY FOR REVIEW · **Date:** 2026-12-26
 
 **PhClean can be installed, updated and removed on Windows, macOS and Linux.** Nothing is published, and there is no release. No package has a paid signature, and none is notarized by Apple.
 
@@ -23,9 +23,17 @@ On GitHub's throwaway computers, with the full version. "Updated" means that a p
 
 | Computer | Installed and started | Updated | Removed |
 |---|---|---|---|
-@@TABLE
+| Windows Server 2025, x64 | Yes | Yes | Yes |
+| Windows 11, ARM | Yes | Yes | Yes |
+| macOS 26, Apple chip | Yes | Yes | Yes |
+| macOS 15, Intel chip | Yes, in 1 second | Yes | Yes |
+| Ubuntu 24.04, DEB | Yes, in 1 second | Yes | Yes |
+| Fedora 45 in a container, RPM | Yes, in 3 seconds | Yes | Yes |
+| Ubuntu 24.04, AppImage | Yes, in 1 second | See below | See below |
 
 An AppImage and the ZIP are only files, so there is nothing to install or remove. For the AppImage, a newer file was started after the older one and kept the history. The ZIP was started once.
+
+Removing PhClean leaves its history on purpose, because it holds the list for putting files back. The guide says how to remove it too.
 
 ## Failed and fixed
 
