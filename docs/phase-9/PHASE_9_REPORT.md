@@ -25,13 +25,15 @@ On GitHub's throwaway computers, with the full version. "Updated" means that a p
 |---|---|---|---|
 | Windows Server 2025, x64 | Yes | Yes | Yes |
 | Windows 11, ARM | Yes | Yes | Yes |
-| macOS 26, Apple chip | Yes | Yes | Yes |
+| macOS 26, Apple chip | Yes, in 1 second | Yes | Yes |
 | macOS 15, Intel chip | Yes, in 1 second | Yes | Yes |
 | Ubuntu 24.04, DEB | Yes, in 1 second | Yes | Yes |
 | Fedora 45 in a container, RPM | Yes, in 3 seconds | Yes | Yes |
 | Ubuntu 24.04, AppImage | Yes, in 1 second | See below | See below |
 
 An AppImage and the ZIP are only files, so there is nothing to install or remove. For the AppImage, a newer file was started after the older one and kept the history. The ZIP was started once.
+
+The way to a release was rehearsed with the look version: all eight packages were there, with the licenses and a checksum for each.
 
 Removing PhClean leaves its history on purpose, because it holds the list for putting files back. The guide says how to remove it too.
 
@@ -47,10 +49,12 @@ Removing PhClean leaves its history on purpose, because it holds the list for pu
 
 **None of these was tested, and none is claimed to work:**
 
-- **The last steps of a release:** the proof of origin and the draft run only for a tag. No tag was made, because that is part of Phase 10.
+- **The last two steps of a release:** the proof of origin and the draft run only for a tag. No tag was made, because that is part of Phase 10.
 - The warnings of Windows and macOS after a real download. The computers of GitHub do not show them.
 - Windows 10, and the packages on a computer of a person. The [look version](../phase-7/LOOK_VERSION.md) is ready for your Windows 11 computer and your Mac.
 - 3 to 5 people with the [practice version](../phase-6/TRY_IT.md).
+
+GitHub had no free Mac for three tests of the last change: the engine on macOS 15 and on Xcode 27, and the real apps on macOS 15. All three passed at the end of Phase 8. They have to pass again before the merge.
 
 ## Signing: what is true today
 
