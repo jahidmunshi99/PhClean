@@ -3,7 +3,7 @@ name: Platforms
 on:
   push:
     branches: [main, feat/phase-7-platforms]
-    paths: ["app/**", "crates/**", "rules/**", "tools/test/real-apps*", "tools/test/install*", "Cargo.lock", ".github/workflows/platforms.yml"]
+    paths: ["app/**", "crates/**", "rules/**", "tools/test/real-apps*", "tools/test/install*", "tools/test/as-person.ps1", "Cargo.lock", ".github/workflows/platforms.yml"]
 
 permissions:
   contents: read
@@ -50,14 +50,15 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          choco install -y --no-progress vscode firefox googlechrome | Select-Object -Last 5
+          # Chrome is already on these computers.
+          choco install -y --no-progress vscode firefox | Select-Object -Last 5
       - if: runner.os == 'Linux'
         run: dbus-run-session -- xvfb-run -a python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
       - if: runner.os == 'macOS'
         run: python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
       - if: runner.os == 'Windows'
         shell: pwsh
-        run: tools/test/real-apps-windows.ps1 -Bridge "$PWD\target\release\examples\bridge.exe"
+        run: tools/test/as-person.ps1 'python tools\test\real-apps.py target\release\examples\bridge.exe'
 
   # Builds the packages, installs the full version, starts it and removes it again. Only the version that cannot change files
   # is kept for people. The full version comes with the release.
@@ -74,7 +75,7 @@ jobs:
       CARGO_PROFILE_CHECKED_STRIP: "true"
       # The Mac version for people runs on both kinds of Mac.
       TARGET: ${{ matrix.os == 'macos-26' && '--target universal-apple-darwin' || '' }}
-      BUNDLES: ${{ runner.os == 'Windows' && 'nsis' || runner.os == 'macOS' && 'dmg' || 'deb,rpm,appimage' }}
+      BUNDLES: ${{ startsWith(matrix.os, 'windows') && 'nsis' || startsWith(matrix.os, 'macos') && 'dmg' || 'deb,rpm,appimage' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,7 +93,7 @@ jobs:
           find target -path '*release/bundle/*' \( -name '*.deb' -o -name '*.AppImage' -o -name '*.dmg' \) -print0 | xargs -0 -n1 tools/test/install.sh
       - if: runner.os == 'Windows'
         shell: pwsh
-        run: tools/test/install-windows.ps1 -Setup (Get-ChildItem target\release\bundle\nsis\*.exe).FullName
+        run: tools/test/as-person.ps1 "pwsh -NoProfile -File tools\test\install-windows.ps1 `"$((Get-ChildItem target\release\bundle\nsis\*.exe).FullName)`""
       - run: npx tauri build --config src-tauri/tauri.look.json --features look $TARGET --bundles "$BUNDLES" -- --profile checked --locked
         working-directory: app
       - run: mkdir look && find target -path '*checked/bundle/*' \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*-setup.exe' \) -exec cp {} look/ \;

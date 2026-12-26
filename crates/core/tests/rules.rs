@@ -182,6 +182,9 @@ fn each_rule_finds_exactly_its_files() {
     }
 }
 
+/// These passed `tools/test/real-apps.py` with the real app: clean, start again, nothing lost. Only then may a rule be SAFE.
+const PROVEN: &[&str] = &["mac.chrome.cache", "mac.edge.cache", "mac.firefox.cache", "mac.safari.cache", "mac.vscode.cache"];
+
 #[test]
 fn the_rules_of_all_systems_are_valid() {
     let mut ids = BTreeSet::new();
@@ -190,8 +193,8 @@ fn the_rules_of_all_systems_are_valid() {
             let rule = Rule::parse(name, text).unwrap();
             assert!(rule.id.starts_with(prefix) && ids.insert(rule.id.clone()), "{}", rule.id);
             assert_eq!(rule.on_by_default, rule.category != Category::DeveloperCache, "{}", rule.id);
-            // SAFE needs a test with the real app first.
-            assert_eq!(rule.class, Class::Review, "{}", rule.id);
+            let class = if PROVEN.contains(&&*rule.id) { Class::Safe } else { Class::Review };
+            assert_eq!(rule.class, class, "{}", rule.id);
         }
         let on_disk = std::fs::read_dir(format!("{}/../../rules/{folder}", env!("CARGO_MANIFEST_DIR"))).unwrap().count();
         assert_eq!(on_disk, files.len(), "a rule file of {folder} is not built in");
