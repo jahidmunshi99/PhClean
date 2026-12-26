@@ -260,6 +260,8 @@ def visit(browser, query):
     end = time.time() + 90
     while Site.report is None and time.time() < end:
         time.sleep(0.2)
+    print("VISIT", query, Site.report, len(Site.asked), browser["start"], flush=True)
+    os.system("for p in $(pgrep -o -x firefox) ; do echo pid $p; tr '\\0' ' ' </proc/$p/cmdline; echo; tr '\\0' '\\n' </proc/$p/environ | grep -E '^(HOME|SNAP|SNAP_REVISION|SNAP_USER_COMMON|XDG_CONFIG_HOME|XDG_CACHE_HOME|MOZ.*)='; ls -l /proc/$p/fd | grep -E 'sqlite|lock' | sed 's/.*-> //' | sort -u | head -12; done; find $HOME -newermt '-25 seconds' -type f -not -path '*/.cache/*' -not -path '*/PhClean/*' 2>/dev/null | head -25; cat $HOME/snap/firefox/common/.mozilla/firefox/profiles.ini; ls -la $HOME/snap/firefox/common/.cache/mozilla/firefox/ $HOME/snap/firefox/common/.mozilla/firefox/")
     # Browsers write the cookie to the disk some time later, or when they close.
     time.sleep(4)
     if LINUX and query:
