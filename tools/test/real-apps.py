@@ -529,10 +529,14 @@ def crash(phclean, _work):
     old = end_badly()
     older(folder, 3)
     new = end_badly()
+    content = {p: p.read_bytes() for p in old | new}
     row, run = phclean.clean("win.crash-dumps" if WINDOWS else "mac.crash-reports")
     need(not old & reports() and new <= reports(), "the wrong reports went away")
     phclean.put_back(run)
-    need(old | new <= reports(), "not back")
+    # macOS moves old reports into "Retired" by itself, at any time. The file must be there with the same content.
+    moved = {p for p in (old | new) - reports() if MAC and (folder / "Retired" / p.name).is_file() and (folder / "Retired" / p.name).read_bytes() == content[p]}
+    gone = (old | new) - reports() - moved
+    need(not gone, f"not back: {sorted(p.name for p in gone)}. The folder now: {sorted(str(p.relative_to(folder)) for p in folder.rglob('*'))}")
     return f"{run['cleaned']} files, {row['bytes'] // 1000:,} KB, then put back. A new report stayed"
 
 

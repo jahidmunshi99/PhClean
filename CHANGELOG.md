@@ -22,6 +22,7 @@ There is no release yet. A practice version works only with made-up files.
 ### Changed
 
 - PhClean will not check for updates itself. It connects to nothing at all ([decision 0016](docs/decisions/0016-details-from-the-packages.md), proposed).
+- A very full Trash could keep PhClean running after its window was closed. Fixed.
 - Files that an earlier cleaning had set aside are never forgotten, also if the notes of PhClean were damaged. Fixed.
 - Deleting a folder from the Trash with thousands of folders inside each other ended PhClean. Fixed: it stays, and the result says so.
 - Pictures of more than 100 million points are not shown in the preview.

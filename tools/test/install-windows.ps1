@@ -33,7 +33,14 @@ function Try-Program($program) {
   for ($n = 0; $n -lt 60 -and $running.MainWindowHandle -eq 0; $n++) { Start-Sleep -Milliseconds 500; $running.Refresh() }
   $title = $running.MainWindowTitle
   if (-not $running.CloseMainWindow()) { Fail 'it shows no window' }
-  if (-not $running.WaitForExit(15000)) { Fail 'it did not close' }
+  if (-not $running.WaitForExit(15000)) {
+    # What is it doing? A window that stayed did not get the message. Without one, the program waits for something.
+    $running.Refresh()
+    Write-Host "Window: $($running.MainWindowHandle), answers: $($running.Responding), processor time: $($running.TotalProcessorTime)"
+    $running.Threads | Group-Object ThreadState, WaitReason | ForEach-Object { Write-Host "$($_.Count) threads: $($_.Name)" }
+    if ($running.WaitForExit(60000)) { Write-Host 'It closed within another minute' }
+    Fail 'it did not close'
+  }
   return $title
 }
 $title = Try-Program $program

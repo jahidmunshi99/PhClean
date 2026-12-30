@@ -10,6 +10,7 @@ pub mod desktop;
 mod jobs;
 #[cfg(debug_assertions)]
 mod practice;
+mod running;
 mod scans;
 mod storage;
 mod trash;
@@ -22,6 +23,7 @@ use phclean_clean::{Engine, EngineError, PlanError, PlanView};
 use phclean_core::rules::{Rule, built_in};
 #[cfg(debug_assertions)]
 pub use practice::Practice;
+pub use running::Running;
 use scans::Session;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
