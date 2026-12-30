@@ -22,6 +22,7 @@ There is no release yet. A practice version works only with made-up files.
 ### Changed
 
 - PhClean will not check for updates itself. It connects to nothing at all ([decision 0016](docs/decisions/0016-details-from-the-packages.md), proposed).
+- The library `field-offset` is updated from 0.3.7, which its makers withdrew, to 0.3.8. The only change in its code is a stricter type for memory safety. It is used on Linux only.
 - A very full Trash could keep PhClean running after its window was closed. Fixed.
 - Files that an earlier cleaning had set aside are never forgotten, also if the notes of PhClean were damaged. Fixed.
 - Deleting a folder from the Trash with thousands of folders inside each other ended PhClean. Fixed: it stays, and the result says so.
