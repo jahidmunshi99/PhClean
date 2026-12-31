@@ -2,7 +2,7 @@
 
 PhClean removes files. A mistake in it can cost someone their data, so safety problems are treated like security problems.
 
-> There is no release yet. Until then this page covers the versions for trying, the code and the documents.
+> This page covers the beta, the versions for trying, the code and the documents.
 
 ## Report a problem privately
 
@@ -32,6 +32,6 @@ These are goals of a small project and not a guarantee. Reporters are named in t
 
 ## Supported versions
 
-Only the newest release gets fixes. No release exists yet.
+Only the newest release gets fixes. That is the beta 0.9.0.
 
 The design is in [SECURITY_ARCHITECTURE.md](docs/architecture/SECURITY_ARCHITECTURE.md), known findings are in the [register](docs/project/SECURITY_FINDINGS.md).

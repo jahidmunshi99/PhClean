@@ -1,6 +1,6 @@
 # Support
 
-There is no release yet. You can try the [practice version](docs/phase-6/TRY_IT.md). [The roadmap](docs/ROADMAP.md) shows where the project stands.
+Version 0.9.0 is a [beta](docs/INSTALLATION.md). The [practice version](docs/phase-6/TRY_IT.md) works with made-up files. [The roadmap](docs/ROADMAP.md) shows where the project stands.
 
 | You have | Go to |
 |---|---|

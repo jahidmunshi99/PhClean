@@ -1,6 +1,6 @@
 # Privacy
 
-> There is no release yet. On 2026-12-31, each point was compared with the program and its tests.
+> On 2026-12-31, before the beta 0.9.0, each point was compared with the program and its tests.
 
 **PhClean works on your computer and sends nothing about your files anywhere.** There is no account, no advertising, no tracking and no usage statistics.
 

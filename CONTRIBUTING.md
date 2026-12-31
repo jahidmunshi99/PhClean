@@ -1,6 +1,6 @@
 # Contributing
 
-There is no release yet. The program is complete and was audited. Tests by people come next. You can try the [practice version](docs/phase-6/TRY_IT.md). See the [roadmap](docs/ROADMAP.md).
+Version 0.9.0 is a beta. The program is complete and was audited. Tests by people come before 1.0. You can try the [practice version](docs/phase-6/TRY_IT.md). See the [roadmap](docs/ROADMAP.md).
 
 **Welcome now:** corrections to the documents, ideas, and reports about cache folders of apps you know well. Please open an issue first.
 
