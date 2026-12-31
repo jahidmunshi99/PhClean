@@ -81,7 +81,7 @@ class PhClean:
         found = self.ask("get_candidates")
         return found["scan"], next((r for r in found["rows"] if r["rule"] == rule), None)
 
-    def clean(self, rule, method="trash"):
+    def clean(self, rule, method="trash", folder=None):
         scan, row = self.row(rule)
         need(row, f"{rule} found nothing")
         need(not row["locked"], f"{rule} is locked: {row['locked']}")
@@ -94,7 +94,7 @@ class PhClean:
             print(f"{rule}: left alone for now: {plan['refused']}", flush=True)
             time.sleep(2)
         need(plan["files"] > 0, f"nothing is allowed: {plan}")
-        need(not plan["refused"], f"some files stayed in use: {plan['refused']}")
+        need(not plan["refused"], f"some files stayed in use: {plan['refused']}. {fresh(folder) if folder else ''}")
         self.ask("execute_plan", plan=plan["id"])
         run = self.ask("get_run", run=self.wait()["run"])
         need(run["cleaned"] == plan["files"], f"not everything was cleaned: {run}")
@@ -152,6 +152,16 @@ def compare(before, after, caches, what):
     need(not lost, f"{what}: lost {lost[:5]}")
     need(not changed, f"{what}: changed {changed[:5]}")
     return len([p for p in before if not inside(p)])
+
+
+def fresh(folder):
+    """For the log: what was read or written in the last hour, and when."""
+    now, found = time.time(), []
+    for path in below([folder])():
+        read, written = (round(now - t) for t in (path.stat().st_atime, path.stat().st_mtime))
+        if min(read, written) < 3600:
+            found.append(f"{path.relative_to(folder)} read {read} s ago, written {written} s ago")
+    return "; ".join(found[:8])
 
 
 def older(folder, days):
@@ -526,7 +536,7 @@ def vscode(phclean, _work):
     for rule, caches in (("vscode.cache", [data / "CachedData"]), ("vscode.logs", [data / "logs"])):
         before = picture([data])
         older(data / "logs", 3)
-        row, run = phclean.clean(f"{SYSTEM}.{rule}")
+        row, run = phclean.clean(f"{SYSTEM}.{rule}", folder=caches[0])
         kept = compare(before, picture([data]), caches, rule)
         results.append(f"{rule}: {run['cleaned']} files, {row['bytes'] // 1000:,} KB, {kept} other files unchanged")
     need(start(), "the window does not open after the cleaning")
