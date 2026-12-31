@@ -32,6 +32,12 @@ function Try-Program($program) {
   # The engine starts first, the window can need longer on a busy computer.
   for ($n = 0; $n -lt 60 -and $running.MainWindowHandle -eq 0; $n++) { Start-Sleep -Milliseconds 500; $running.Refresh() }
   $title = $running.MainWindowTitle
+  # On the very first start, Windows still sets up its web view while the window is there. A request to close waits for that.
+  # So this waits for the process that draws the page, and writes down how long a new user looks at an empty window.
+  $page = { Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -match 'phclean' -and $_.CommandLine -match '--type=renderer' } }
+  for ($n = 0; $n -lt 240 -and -not (& $page); $n++) { Start-Sleep -Milliseconds 500 }
+  if (-not (& $page)) { Fail 'the page did not appear within two minutes' }
+  Say "the page appeared after $([math]::Round(((Get-Date) - $running.StartTime).TotalSeconds)) s"
   if (-not $running.CloseMainWindow()) { Fail 'it shows no window' }
   if (-not $running.WaitForExit(15000)) {
     # What is it doing? A window that stayed did not get the message. Without one, the program waits for something.
