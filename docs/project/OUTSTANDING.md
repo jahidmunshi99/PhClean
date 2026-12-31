@@ -13,7 +13,7 @@ What is not done or not known, on 2026-12-31. Known mistakes are in [BUGS.md](BU
 | O-05 | Screen readers: NVDA, VoiceOver, Orca (R-28) | A person who uses one | Advised. Otherwise the release notes say it |
 | O-06 | A hard disk, a USB drive, OneDrive and iCloud, Windows 10 | Anybody who has one | No. Listed as not tested |
 | O-07 | The rule for thumbnails on Windows. The files appear only when a person uses Explorer | Owner | No. It stays "Check first" |
-| O-08 | The warnings of Windows and macOS after a real download | Owner, with the look version | Advised |
+| O-08 | The warnings of Windows and macOS after a real download | Owner, with the beta | Advised |
 
 ## Only the owner can decide or switch these
 
@@ -30,4 +30,3 @@ What is not done or not known, on 2026-12-31. Known mistakes are in [BUGS.md](BU
 | L-02 | A file that a program opens and closes again can be missed by the check for files in use (R-12). It can be put back from the Trash |
 | L-03 | On Linux without `openat2` (older than 5.6), and on exFAT and FAT32 with macOS, PhClean cannot clean |
 | L-04 | Nobody is told about a new version ([decision 0016](../decisions/0016-details-from-the-packages.md)) |
-| L-05 | The last two steps of a release, the proof of origin and the draft, run for the first time with the first tag |

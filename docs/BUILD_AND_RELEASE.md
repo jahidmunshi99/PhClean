@@ -1,6 +1,6 @@
 # Build and release
 
-**Status:** the packages and the way to a release are built and [tested](phase-9/PHASE_9_REPORT.md). There is no release yet.
+**Status:** the packages and the way to a release are built and [tested](phase-9/PHASE_9_REPORT.md). The first release is the beta 0.9.0.
 
 ## Tools
 

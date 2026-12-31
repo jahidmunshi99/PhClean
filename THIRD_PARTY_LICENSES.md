@@ -2,7 +2,7 @@
 
 **PhClean's own code is under the [MIT License](LICENSE). That license does not cover the work of others.** Each library keeps its own license, and its notices must travel with every release.
 
-> **Checked on 2026-12-31.** Nothing is released yet. This repository holds two things of others: the icons in the mockup, and one license text.
+> **Checked on 2026-12-31.** The libraries inside a release are listed in its file `LICENSES-OF-OTHERS.txt`. This repository holds two things of others: the icons in the mockup, and one license text.
 
 ## In this repository now
 

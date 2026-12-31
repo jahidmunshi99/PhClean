@@ -13,7 +13,7 @@
 | 7 Platforms | APPROVED, 2026-12-26 | [Report](../phase-7/PHASE_7_REPORT.md), [test results](test-reports/2026-12-26-platforms.md) |
 | 8 Testing | APPROVED, 2026-12-26 | [Report](../phase-8/PHASE_8_REPORT.md), [test results](test-reports/2026-12-26-full-test.md) |
 | 9 Packaging | APPROVED, 2026-12-31 | [Report](../phase-9/PHASE_9_REPORT.md) |
-| 10 Audit and release | APPROVED, 2026-12-31. The release waits for the [outstanding points](OUTSTANDING.md) and the owner's word | [Report](../phase-10/PHASE_10_REPORT.md), [test results](test-reports/2026-12-31-audit.md) |
+| 10 Audit and release | APPROVED, 2026-12-31. The [beta 0.9.0](https://github.com/jahidmunshi99/PhClean/releases/tag/v0.9.0) is published. Version 1.0 waits for the [outstanding points](OUTSTANDING.md) and the owner's word | [Report](../phase-10/PHASE_10_REPORT.md), [test results](test-reports/2026-12-31-audit.md) |
 
 The [roadmap](../ROADMAP.md) says what each phase must deliver.
 
@@ -29,6 +29,7 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 | D-6 | Tauri 2, Rust, React, TypeScript. Kept after Phase 4. Avalonia stays the fallback until the first screens ran on real Linux graphics cards | 2026-12-25 |
 | D-7 | Duplicates and large files in personal folders: only files the user selects, only to the Trash | 2026-12-25 |
 | D-8 | No paid signing now. Version 1.0 goes out without a signature, with checksums and a proof of origin | 2026-12-25, confirmed for 1.0 on 2026-12-31 |
+| D-9 | The full app is published as the beta 0.9.0, before the tests by people. Version 1.0 comes after them ([decision 0018](../decisions/0018-a-beta-before-the-tests-by-people.md)) | 2026-12-31 |
 
 ## Outstanding
 
