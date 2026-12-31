@@ -552,9 +552,11 @@ def crash(phclean, _work):
         raise Missing("the system wrote no report")
 
     old = end_badly()
+    # Before they get old, because reading a file counts as using it.
+    content = {p: p.read_bytes() for p in old}
     older(folder, 3)
     new = end_badly()
-    content = {p: p.read_bytes() for p in old | new}
+    content |= {p: p.read_bytes() for p in new}
     row, run = phclean.clean("win.crash-dumps" if WINDOWS else "mac.crash-reports")
     need(not old & reports() and new <= reports(), "the wrong reports went away")
     phclean.put_back(run)
