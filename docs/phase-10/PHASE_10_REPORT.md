@@ -1,6 +1,6 @@
 # Phase 10 report: final audit
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-31
+**Status:** APPROVED by the owner on 2026-12-31. Publishing 1.0 is not part of it · **Date:** 2026-12-31
 
 **The program is ready for a release. The release is not.** No critical or high safety problem is known, and every requirement for 1.0 is built and tested on automatic computers. But no person has used PhClean on a real computer yet. Nothing is published.
 

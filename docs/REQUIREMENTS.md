@@ -137,7 +137,7 @@ These apply to every feature. A release is blocked while any of them fails a tes
 | RESTRICTED | Needs special permission or may be sensitive | No | Not in 1.0 (D-4) |
 | PROTECTED | System, personal, credential, profile or project data | Never | Never by the cleaners |
 
-**One rule needs care (D-7).** The brief protects Documents, Desktop and Downloads, but duplicates and large files are often there. The junk and cache cleaners can never touch those folders. The duplicate and large-file tools can, only for files the user picks one by one or by a visible selection rule, and only to the Trash. Folders where apps keep their data stay closed for them too ([proposed](decisions/0017-details-from-the-audit.md)).
+**One rule needs care (D-7).** The brief protects Documents, Desktop and Downloads, but duplicates and large files are often there. The junk and cache cleaners can never touch those folders. The duplicate and large-file tools can, only for files the user picks one by one or by a visible selection rule, and only to the Trash. Folders where apps keep their data stay closed for them too ([decision 0017](decisions/0017-details-from-the-audit.md)).
 
 ## Non-functional requirements
 

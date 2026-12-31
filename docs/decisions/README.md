@@ -22,4 +22,4 @@ The owner's product decisions D-1 to D-8 are in the [phase tracker](../project/P
 | [0014: Details that the interface settled](0014-details-from-the-interface.md) | APPROVED |
 | [0015: Details that the real systems settled](0015-details-from-the-platforms.md) | APPROVED |
 | [0016: Details that the packages settled](0016-details-from-the-packages.md) | APPROVED |
-| [0017: Details that the audit settled](0017-details-from-the-audit.md) | PROPOSED |
+| [0017: Details that the audit settled](0017-details-from-the-audit.md) | APPROVED |

@@ -1,8 +1,8 @@
 # Cleaning safety policy
 
-**Status:** version 3 PROPOSED on 2026-12-31. The owner approved version 1 on 2026-12-25 and version 2 on 2026-12-26 · **Policy version:** 3 · **Date:** 2026-12-31
+**Status:** APPROVED by the owner, version 1 on 2026-12-25, version 2 on 2026-12-26 and version 3 on 2026-12-31 · **Policy version:** 3 · **Date:** 2026-12-31
 
-> Version 3 is stricter in one point: [places of apps](#places-of-apps) are closed for duplicates and large files too. Nothing became looser. Proposed in [decision 0017](../decisions/0017-details-from-the-audit.md).
+> Version 3 is stricter in one point: [places of apps](#places-of-apps) are closed for duplicates and large files too. Nothing became looser. See [decision 0017](../decisions/0017-details-from-the-audit.md).
 
 > Version 2 adds [the exception for packed apps](#the-exception-for-packed-apps) and the folder of PhClean's notes on Windows. Both were approved on 2026-12-26 with [decision 0015](../decisions/0015-details-from-the-platforms.md).
 

@@ -1,6 +1,6 @@
 # 0017: Details that the audit settled
 
-**Status:** PROPOSED, 2026-12-31
+**Status:** APPROVED with Phase 10, 2026-12-31
 
 ## Problem
 
