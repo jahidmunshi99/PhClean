@@ -3,14 +3,17 @@ name: Packages
 on:
   push:
     branches: [main]
-    # A tag builds a release. It ends as a draft that only the owner can publish.
-    tags: ["v*"]
     paths: &paths ["app/**", "crates/**", "rules/**", "tools/*", "tools/test/install*", "tools/test/as-person.ps1", "Cargo.toml", "Cargo.lock", ".github/workflows/packages.yml"]
   pull_request:
     paths: *paths
+  # Started by hand on main, this builds a release. It ends as a draft that only the owner can publish. Publishing makes the tag.
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  RELEASE: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
 concurrency:
   group: packages-${{ github.ref }}-${{ github.event_name }}
@@ -41,11 +44,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The tag names the version of the program
-        if: github.ref_type == 'tag'
-        env:
-          TAG: ${{ github.ref_name }}
-        run: '[ "$TAG" = "v$(sed -n ''s/^version = "\(.*\)"/\1/p'' Cargo.toml | head -1)" ]'
+      - name: The version has its part in the changelog and was not released before
+        if: env.RELEASE == 'true'
+        run: |
+          version=$(tools/version.sh)
+          tools/release-notes.sh "$version" >/dev/null
+          [ -z "$(git ls-remote origin "refs/tags/v$version")" ] || { echo "$version is released already"; exit 1; }
       - if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf xvfb
       - if: runner.os == 'macOS'
@@ -87,7 +91,7 @@ jobs:
         run: |
           $file = { param($pattern) (Get-ChildItem $pattern).FullName }
           tools/test/as-person.ps1 "pwsh -NoProfile -File tools\test\install-windows.ps1 `"$(& $file built\*-setup.exe)`" `"$(& $file next\*-setup.exe)`" `"$(& $file built\*-portable.zip)`""
-      - if: github.ref_type == 'tag' && matrix.os != 'macos-15-intel'
+      - if: env.RELEASE == 'true' && matrix.os != 'macos-15-intel'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phclean-release-${{ matrix.os }}
@@ -135,7 +139,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      KIND: ${{ github.ref_type == 'tag' && 'release' || 'look' }}
+      KIND: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 'release' || 'look' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -150,7 +154,6 @@ jobs:
       - name: Nothing is missing, and every file has its checksum
         run: |
           node tools/licenses.mjs files/LICENSES-OF-OTHERS.txt
-          if [ "$KIND" = release ]; then tools/release-notes.sh "${GITHUB_REF_NAME#v}" >/dev/null; fi
           cd files
           # The names stay the same in every version, so that links in the README and elsewhere stay simple.
           while read -r end name; do
@@ -170,16 +173,16 @@ jobs:
           [ "$(find . -type f | wc -l)" = 9 ] || { echo "There is a file that nobody expects"; ls; exit 1; }
           sha256sum -- * > SHA256SUMS
           { echo '```'; cat SHA256SUMS; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
-      - if: github.ref_type == 'tag'
+      - if: env.RELEASE == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phclean-all
           path: files/
           retention-days: 3
 
-  # Only this job may write, and only for a tag.
+  # Only this job may write, and only for a release.
   draft:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: release
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -202,11 +205,11 @@ jobs:
           subject-checksums: files/SHA256SUMS
       - env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
           (cd files && sha256sum --check --quiet SHA256SUMS)
-          tools/release-notes.sh "${TAG#v}" > notes.md
+          version=$(tools/version.sh)
+          tools/release-notes.sh "$version" > notes.md
           # Everything before 1.0 is a beta, and GitHub shows it as a pre-release.
-          kind=() title="PhClean ${TAG#v}"
-          case $TAG in v0.*) kind=(--prerelease) title+=" beta" ;; esac
-          gh release create "$TAG" --draft --verify-tag "${kind[@]}" --title "$title" --notes-file notes.md files/*
+          kind=() title="PhClean $version"
+          case $version in 0.*) kind=(--prerelease) title+=" beta" ;; esac
+          gh release create "v$version" --draft --target "$GITHUB_SHA" "${kind[@]}" --title "$title" --notes-file notes.md files/*

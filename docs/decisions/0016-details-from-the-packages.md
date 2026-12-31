@@ -24,7 +24,7 @@ The approved design has a check for updates: off at first, once a week after the
 | 5 | The ZIP for Windows needs no installation, but keeps settings and history in the folder of the user | Beside the program, the list for putting files back would be lost with the folder |
 | 6 | The DEB and RPM packages are called `ph-clean` in the system | The build tool makes this name out of "PhClean" and offers no other |
 | 7 | The app holds the license texts of all libraries in it. The build stops if one is missing | The licenses ask for it |
-| 8 | A tag builds everything and ends as a draft. Only the owner can publish it | [Build and release](../BUILD_AND_RELEASE.md#making-a-release) |
+| 8 | A tag builds everything and ends as a draft. Only the owner can publish it. Since 0.9.0, "Run workflow" on `main` starts it, and publishing creates the tag | [Build and release](../BUILD_AND_RELEASE.md#making-a-release) |
 
 ## Consequences
 
