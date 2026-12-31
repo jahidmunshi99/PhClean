@@ -28,7 +28,7 @@ The [roadmap](../ROADMAP.md) says what each phase must deliver.
 | D-5 | Similar images and videos come after 1.0 | 2026-12-25 |
 | D-6 | Tauri 2, Rust, React, TypeScript. Kept after Phase 4. Avalonia stays the fallback until the first screens ran on real Linux graphics cards | 2026-12-25 |
 | D-7 | Duplicates and large files in personal folders: only files the user selects, only to the Trash | 2026-12-25 |
-| D-8 | No paid signing now | 2026-12-25 |
+| D-8 | No paid signing now. Version 1.0 goes out without a signature, with checksums and a proof of origin | 2026-12-25, confirmed for 1.0 on 2026-12-31 |
 
 ## Outstanding
 

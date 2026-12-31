@@ -21,7 +21,6 @@ What is not done or not known, on 2026-12-31. Known mistakes are in [BUGS.md](BU
 |---|---|---|
 | O-09 | Switch on private vulnerability reporting in the [settings](https://github.com/jahidmunshi99/PhClean/settings/security_analysis). [SECURITY.md](../../SECURITY.md) depends on it | **Yes** |
 | O-10 | Protect `main` in the [settings](https://github.com/jahidmunshi99/PhClean/settings/branches) | **Yes** |
-| O-11 | How 1.0 is signed (D-8). It is prepared without a paid signature | **Yes** |
 | O-12 | Change PhUninstaller's cleanup plan to match D-2. It is another repository | No |
 | O-13 | Delete three old branches: `feat/windows-speed`, `feat/phase-4-mac27`, `tmp/linux-browsers` | No |
 
