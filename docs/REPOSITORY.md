@@ -8,7 +8,8 @@
 | `docs/` | All other documents, see the [list](README.md) |
 | `docs/design/mockup/` | Mockup with sample data. Not app code |
 | `tools/check-docs.mjs` | Checks the documents. Needs only Node.js |
-| `poc/` | [Test programs of Phase 4](../poc/README.md). Removed when their result is in the engine or in a report |
+| `tools/licenses.mjs`, `tools/collect-packages.sh` | License texts of others, and the packages of a build |
+| `poc/` | [Test programs of Phase 4](../poc/README.md). Kept as the evidence for the [report](project/test-reports/2026-12-25-proof-of-concept.md). Never part of the app |
 | `Cargo.toml`, `Cargo.lock`, `clippy.toml`, `rustfmt.toml` | Rust workspace with exact versions, and the calls that no other package may use |
 | `crates/platform` | Read-only system calls |
 | `crates/safety` | Decides what may be removed |
@@ -16,7 +17,7 @@
 | `crates/clean` | **The only package that moves or removes files** |
 | `crates/testkit` | Makes made-up files in marked folders. Only for tests |
 | `app/service` | The commands between interface and engine, and the practice computer |
-| `app/src-tauri` | The window. Allows these commands and nothing else |
+| `app/src-tauri` | The window, its icons and the settings of the packages. Allows these commands and nothing else |
 | `app/src` | The interface. All words are in `app/src/text` |
 | `app/e2e` | Tests of the interface in a browser, with the real engine behind it |
 | `fuzz/` | Attacks with random files. Never part of the app, with its own list of packages |
@@ -26,12 +27,6 @@
 | `deny.toml` | Allowed licenses and sources for Rust packages, checked by `cargo-deny` |
 | `.github/` | Issue forms, pull request form, automatic checks of documents, dependencies and Phase 4 programs, monthly update of actions |
 | `.editorconfig`, `.gitattributes`, `.gitignore` | Same text format for everyone. Keeps build output, keys and private scan results out |
-
-## Planned
-
-| Path | Purpose | From phase |
-|---|---|---|
-| `packaging/` | Installer settings and icons | 9 |
 
 ## Commands for the engine
 

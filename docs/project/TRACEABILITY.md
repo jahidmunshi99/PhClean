@@ -1,8 +1,8 @@
 # Requirements traceability matrix
 
-Every requirement has a design or a recorded reason for waiting. **READY FOR REVIEW** means: a passing test is linked in the row, with the results in the reports of [Phase 5](test-reports/2026-12-25-engine.md), [Phase 6](test-reports/2026-12-25-interface.md) and [Phase 7](test-reports/2026-12-26-platforms.md). No requirement is COMPLETED, because no release exists yet. **PROPOSED** rows name the planned proof. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
+Every requirement has a design or a recorded reason for waiting. **READY FOR REVIEW** means: a passing test is linked in the row, with the results in the reports of [Phase 5](test-reports/2026-12-25-engine.md), [Phase 6](test-reports/2026-12-25-interface.md) [Phase 7](test-reports/2026-12-26-platforms.md), [Phase 8](test-reports/2026-12-26-full-test.md) and the [audit](test-reports/2026-12-31-audit.md). On 2026-12-31 each row was compared with the program again. No requirement is COMPLETED, because no release exists yet. P4 numbers are the [Phase 4 checks](../architecture/ARCHITECTURE.md#phase-4-checks).
 
-| ID | Design | Proof, or planned proof | Status |
+| ID | Design | Proof | Status |
 |---|---|---|---|
 | DSH-01 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [platform/folder](../../crates/platform/tests/folder.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
 | DSH-02 | [DATA_MODEL](../architecture/DATA_MODEL.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [db](../../crates/clean/src/db.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
@@ -26,7 +26,7 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | DUP-02 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
 | DUP-03 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | DUP-04 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs) | READY FOR REVIEW |
-| DUP-05 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/scan](../../crates/core/tests/scan.rs), on Windows with an attribute. Real cloud services in Phase 7 | READY FOR REVIEW |
+| DUP-05 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/scan](../../crates/core/tests/scan.rs), on Windows with an attribute. Real cloud services are [not tested](OUTSTANDING.md) | READY FOR REVIEW |
 | DUP-06 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | DUP-07 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | DUP-08 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [core/scan](../../crates/core/tests/scan.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
@@ -50,7 +50,7 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | HIS-01 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | HIS-02 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | HIS-03 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md), [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |
-| SET-01 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [pages](../../app/e2e/pages.spec.ts), [commands](../../app/service/tests/commands.rs) | READY FOR REVIEW |
+| SET-01 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [core/scan](../../crates/core/tests/scan.rs), [pages](../../app/e2e/pages.spec.ts), [commands](../../app/service/tests/commands.rs) | READY FOR REVIEW |
 | SET-02 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [pages](../../app/e2e/pages.spec.ts) | READY FOR REVIEW |
 | SET-03 | [DATA_MODEL](../architecture/DATA_MODEL.md) | [clean/engine](../../crates/clean/tests/engine.rs) | READY FOR REVIEW |
 | SAF-01 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | [core/rules](../../crates/core/tests/rules.rs) | READY FOR REVIEW |
@@ -73,8 +73,8 @@ Every requirement has a design or a recorded reason for waiting. **READY FOR REV
 | NFR-04 | [DUPLICATE_DETECTION_DESIGN](../architecture/DUPLICATE_DETECTION_DESIGN.md) | [speed](../../crates/core/examples/speed.rs) | READY FOR REVIEW |
 | NFR-05 | [CLEANING_AND_TRASH](../architecture/CLEANING_AND_TRASH.md) | [clean/kill](../../crates/clean/tests/kill.rs), [clean/hostile](../../crates/clean/tests/hostile.rs) | READY FOR REVIEW |
 | NFR-06 | [SECURITY_ARCHITECTURE](../architecture/SECURITY_ARCHITECTURE.md) | The [window](../../app/src-tauri/examples/walk.js) refuses every connection. The network is watched on [Linux, macOS](../../tools/test/network.sh) and [Windows](../../tools/test/network-windows.ps1) | READY FOR REVIEW |
-| NFR-07 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | axe-core on every page: [cleaning](../../app/e2e/clean.spec.ts), [pages](../../app/e2e/pages.spec.ts). Screen readers in Phase 7 | READY FOR REVIEW |
-| NFR-08 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | Real [apps](../../tools/test/real-apps.py) and packages. Hand tests are open | IN PROGRESS |
+| NFR-07 | [STORAGE_ANALYZER_DESIGN](../architecture/STORAGE_ANALYZER_DESIGN.md) | axe-core on every page: [cleaning](../../app/e2e/clean.spec.ts), [pages](../../app/e2e/pages.spec.ts). Screen readers are [not tested](OUTSTANDING.md) | READY FOR REVIEW |
+| NFR-08 | [PLATFORM_ADAPTERS](../architecture/PLATFORM_ADAPTERS.md) | Real [apps](../../tools/test/real-apps.py) and packages. [Hand tests](OUTSTANDING.md) are open | IN PROGRESS |
 | NFR-09 | [ARCHITECTURE](../architecture/ARCHITECTURE.md), [SCANNING_AND_RULES](../architecture/SCANNING_AND_RULES.md) | [clean/packages](../../crates/clean/tests/packages.rs) | READY FOR REVIEW |
 | NFR-10 | [TECH_STACK](../architecture/TECH_STACK.md) | [Licenses](../../THIRD_PARTY_LICENSES.md), checked every week. No paid service or tool is used | READY FOR REVIEW |
 | NFR-11 | [ARCHITECTURE](../architecture/ARCHITECTURE.md) | [core/scan](../../crates/core/tests/scan.rs), [clean/engine](../../crates/clean/tests/engine.rs), [cleaning](../../app/e2e/clean.spec.ts) | READY FOR REVIEW |

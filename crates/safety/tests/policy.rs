@@ -7,6 +7,13 @@ use phclean_testkit::*;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+/// The written policy and the program must carry the same number. It is saved with each cleaning.
+#[test]
+fn the_number_of_the_policy_is_the_written_one() {
+    let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/architecture/CLEANING_SAFETY_POLICY.md")).unwrap();
+    assert!(text.contains(&format!("**Policy version:** {POLICY_VERSION} ")), "the number in the document differs from {POLICY_VERSION}");
+}
+
 fn rule(folder: &Path) -> Tool {
     Tool::Rule(scope(folder))
 }

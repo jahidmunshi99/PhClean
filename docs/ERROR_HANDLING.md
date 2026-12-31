@@ -1,6 +1,6 @@
 # Error handling
 
-**Status:** the engine uses these codes since Phase 5. The messages follow with the interface in Phase 6.
+**Status:** the engine uses these codes since Phase 5, the interface shows their messages since Phase 6.
 
 **Three rules:** no failure is hidden, one bad file never stops the whole job, and when PhClean is not sure it leaves the file alone.
 
@@ -37,6 +37,8 @@ Code that meets an error it does not know uses `INTERNAL` and stops the job. It 
 | The place is taken when a file goes back | `EXISTS` | Item | In another folder |
 | Volume without a safe move, or another volume | `NO_SAFE_MOVE`, `OTHER_VOLUME` | Item | No |
 | Another program swapped a file during its move | `SWAPPED`: it is back at its place. `SWAPPED_KEPT`: it is safe in PhClean's folder | Job stops | After a new scan |
+| Deeper than the limit the user set for a scan | `TOO_DEEP` | Folder, shown as not looked at | With another limit |
+| The ending of a file name that cannot be excluded | `FILE_TYPE` | Nothing is saved | With another ending |
 | Interrupted cleaning, crash | `INTERRUPTED` | Recovery at the next start | |
 | Fault in PhClean | `INTERNAL` | Job | No |
 
@@ -55,11 +57,11 @@ An interrupted **scan** changes nothing. Its results are dropped, and the user c
 
 | In the log | Not in the log |
 |---|---|
-| Time, version, system, job ID | File and folder names |
-| Error code, system code, step, rule ID | File contents, hashes |
-| Counts and durations | User name, computer name |
+| Time, version, system | File and folder names |
+| Error code, system code, rule ID, and for a fault in PhClean the line in its source code | File contents, hashes |
+| Counts | User name, computer name |
 
-Paths belong only to the cleaning history, because putting back needs them. Logs stay on the computer for 30 days by default, at most 10 MB. "Save logs for a problem report" shows the file before it is saved.
+Paths belong only to the cleaning history, because putting back needs them. The log is a table in PhClean's own database. It holds 30 days by default, at most 5,000 lines, and the user can switch it off. **Settings, Privacy, Show log** shows every line before "Save log" writes it to a file.
 
 ## Crashes
 

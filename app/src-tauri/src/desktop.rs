@@ -60,7 +60,8 @@ impl Desktop for System {
             let mut argument = std::ffi::OsString::from("/select,\"");
             argument.push(path);
             argument.push("\"");
-            std::process::Command::new("explorer.exe").raw_arg(argument).spawn()
+            let Some(program) = phclean_platform::windows_program("explorer.exe") else { return false };
+            std::process::Command::new(program).raw_arg(argument).spawn()
         };
         #[cfg(target_os = "macos")]
         let started = std::process::Command::new("/usr/bin/open").arg("-R").arg(path).spawn();
@@ -82,7 +83,10 @@ impl Desktop for System {
     #[allow(clippy::disallowed_methods)]
     fn open_page(&self, address: &'static str) -> bool {
         #[cfg(windows)]
-        let started = std::process::Command::new("rundll32.exe").args(["url.dll,FileProtocolHandler", address]).spawn();
+        let started = {
+            let Some(program) = phclean_platform::windows_program("System32\\rundll32.exe") else { return false };
+            std::process::Command::new(program).args(["url.dll,FileProtocolHandler", address]).spawn()
+        };
         #[cfg(target_os = "macos")]
         let started = std::process::Command::new("/usr/bin/open").arg(address).spawn();
         #[cfg(target_os = "linux")]

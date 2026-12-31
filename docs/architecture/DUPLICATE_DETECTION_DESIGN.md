@@ -57,7 +57,7 @@ Nothing is selected until the user chooses copies or presses "Select all except 
 ## Rules the engine enforces
 
 - At least one verified copy in each group stays. A plan that selects all is refused, whatever the interface sends (DUP-09).
-- Copies in project folders are shown and cannot be selected.
+- Copies in project folders and in [folders of apps](CLEANING_SAFETY_POLICY.md#places-of-apps) are shown and cannot be selected.
 - Copies in Documents, Desktop and Downloads can be selected one by one or by the visible rule. They can only go to the Trash (D-7).
 
 Immediately before a copy is removed:

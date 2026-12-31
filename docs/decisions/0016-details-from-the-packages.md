@@ -1,6 +1,6 @@
 # 0016: Details that the packages settled
 
-**Status:** PROPOSED, 2026-12-26
+**Status:** APPROVED with Phase 9, 2026-12-31
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Phase 9 report: packages and the way to a release
 
-**Status:** READY FOR REVIEW · **Date:** 2026-12-26
+**Status:** APPROVED by the owner on 2026-12-31 · **Date:** 2026-12-26
 
 **PhClean can be installed, updated and removed on Windows, macOS and Linux.** Nothing is published, and there is no release. No package has a paid signature, and none is notarized by Apple.
 

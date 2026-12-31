@@ -73,8 +73,12 @@ if ($Zip) {
   $name = Split-Path $Zip -Leaf
   $place = Join-Path $env:TEMP 'PhClean from the ZIP'
   Expand-Archive $Zip $place
+  # A ZIP is often unpacked in "Downloads", beside files of others. None of these may be taken for a part of Windows.
+  foreach ($part in 'dwmapi', 'uxtheme', 'propsys', 'version', 'bcrypt', 'cryptbase', 'secur32', 'userenv', 'wtsapi32', 'winmm', 'profapi', 'iphlpapi') {
+    Set-Content "$place\$part.dll" 'This is not a library. A program that loads it cannot start.'
+  }
   $title = Try-Program "$place\phclean.exe"
   Remove-Item -Recurse -Force $place
   if (Get-ItemProperty $apps | Where-Object DisplayName -eq 'PhClean') { Fail 'Windows lists it as installed' }
-  Say "PASS: started from the ZIP with the window `"$title`", nothing installed"
+  Say "PASS: started from the ZIP with the window `"$title`", nothing installed, and foreign files beside it not loaded"
 }

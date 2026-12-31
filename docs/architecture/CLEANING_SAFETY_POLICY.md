@@ -1,6 +1,8 @@
 # Cleaning safety policy
 
-**Status:** APPROVED by the owner, version 1 on 2026-12-25 and version 2 on 2026-12-26 · **Phase:** 1 · **Policy version:** 2 · **Date:** 2026-12-26
+**Status:** version 3 PROPOSED on 2026-12-31. The owner approved version 1 on 2026-12-25 and version 2 on 2026-12-26 · **Policy version:** 3 · **Date:** 2026-12-31
+
+> Version 3 is stricter in one point: [places of apps](#places-of-apps) are closed for duplicates and large files too. Nothing became looser. Proposed in [decision 0017](../decisions/0017-details-from-the-audit.md).
 
 > Version 2 adds [the exception for packed apps](#the-exception-for-packed-apps) and the folder of PhClean's notes on Windows. Both were approved on 2026-12-26 with [decision 0015](../decisions/0015-details-from-the-platforms.md).
 
@@ -17,8 +19,10 @@ flowchart TB
   C -->|no| D{"In a personal or project place?"}
   D -->|yes| E{"Does this tool have<br/>an exception?"}
   E -->|no| R
-  E -->|yes| F
-  D -->|no| F{"Named rule matches,<br/>or picked by the user in<br/>duplicates or large files?"}
+  E -->|yes| P
+  D -->|no| P{"Picked by the user,<br/>in a place of an app?"}
+  P -->|yes| R
+  P -->|no| F{"Named rule matches,<br/>or picked by the user in<br/>duplicates or large files?"}
   F -->|no| R
   F -->|yes| G{"Same identity, size, time?<br/>Not in use?"}
   G -->|no| R
@@ -76,6 +80,25 @@ Documents, Desktop, Downloads, Pictures, Music, Videos, and cloud folders such a
 |---|---|
 | Junk and cache cleaner | Never |
 | Duplicates, large files | Single files the user selected, only to the Trash (D-7) |
+
+## Places of apps
+
+An app keeps settings, databases and parts of itself in folders of its own. Two equal files there are not one too many: each app looks for its own. A photo library or a virtual machine looks like a large file or like many single files, but only its app may change it.
+
+| Place | Windows | macOS | Linux |
+|---|---|---|---|
+| Folders of apps | `AppData` | `~/Library` | `~/.config`, `~/.local/share`, `~/.cache`, `~/.local/state` |
+| Hidden files and folders directly in the home folder, such as `.vscode`, and `NTUSER.DAT` | Yes | Yes | Yes |
+| Folders that the system shows as one file: `.app`, `.photoslibrary`, `.fcpbundle`, `.lrdata`, `.utm` and similar | Yes | Yes | Yes |
+
+| Tool | Allowed |
+|---|---|
+| Junk and cache cleaner | Only what a rule names, as before |
+| Duplicates, large files | Shown, not selectable |
+
+Personal and temporary folders inside such a place stay open, for example iCloud Drive in `~/Library`.
+
+**The limit of this rule:** a program that was installed outside of the usual folders, for example a game in `D:\Games`, looks like any other folder. PhClean cannot know it. The files go only to the Trash, the preview names each one, and the folder can be excluded.
 
 ## Project places
 

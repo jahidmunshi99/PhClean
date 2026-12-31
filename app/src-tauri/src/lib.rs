@@ -46,6 +46,8 @@ fn computer() -> Reply<Computer> {
 
 /// Opens the window. `change` lets the test of the window watch the page. The app itself changes nothing.
 pub fn run(change: impl FnOnce(WebviewWindowBuilder<'_, Wry, AppHandle>) -> WebviewWindowBuilder<'_, Wry, AppHandle> + Send + 'static) {
+    #[cfg(windows)]
+    phclean_platform::only_system_libraries();
     let running = Arc::<Running>::default();
     let (ready, started) = std::sync::mpsc::channel::<()>();
     let opening = running.clone();

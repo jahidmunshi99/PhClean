@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25 · **Phase:** 1 · **Date:** 2026-12-25
 
-> The list of commands is the one of Phase 6, proposed in [decision 0014](../decisions/0014-details-from-the-interface.md). Details added in Phase 5 are in [decision 0013](../decisions/0013-details-from-the-engine.md).
+> The list of commands is the one of Phase 6, proposed in [decision 0014](../decisions/0014-details-from-the-interface.md). Details added in Phase 5 are in [decision 0013](../decisions/0013-details-from-the-engine.md), and in Phase 10 in [decision 0017](../decisions/0017-details-from-the-audit.md).
 
 ## Main types
 
@@ -85,7 +85,18 @@ erDiagram
     text key PK
     text value
   }
+  PLACE {
+    int id PK
+    blob value
+  }
+  LOG {
+    int id PK
+    int at
+    text line
+  }
 ```
+
+`PLACE` holds the places of the last deep scan. `LOG` holds the technical log, without names of files. An exclusion is a place, a type of file, or a folder whose copies always stay. Deleted rows are overwritten.
 
 States of a run item:
 
@@ -133,7 +144,9 @@ The interface can call only these. All answers are typed, and long lists come in
 | `get_history`, `get_run`, `get_run_files`, `clear_history` | History | Only PhClean's own records |
 | `get_settings`, `set_setting`, `get_exclusions`, `add_exclusion`, `remove_exclusion` | Settings | Only PhClean's own records |
 | `get_access`, `get_stored`, `forget_scan` | What PhClean may see, and what it keeps | Only PhClean's own records |
+| `open_privacy_settings`, `open_page` | Opens the settings of macOS, or one of three fixed pages in the browser | No |
+| `get_log`, `clear_log` | Technical log | Only PhClean's own records |
 | `save_report` | Writes a new file where the user chose | New file only |
 | `close_app` | Closes the window after a cleaning was stopped | No |
 
-`create_plan` takes the scan ID, item IDs and method. It never takes a path. If `set_settings` receives a value that would weaken safety, it returns an error (SET-03).
+`create_plan` takes the scan ID, item IDs and method. It never takes a path. If `set_setting` receives a value that would weaken safety, it returns an error (SET-03).

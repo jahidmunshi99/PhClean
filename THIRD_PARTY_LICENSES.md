@@ -2,7 +2,7 @@
 
 **PhClean's own code is under the [MIT License](LICENSE). That license does not cover the work of others.** Each library keeps its own license, and its notices must travel with every release.
 
-> **Checked on 2026-12-26.** Nothing is released yet. This repository holds two things of others: the icons in the mockup, and one license text.
+> **Checked on 2026-12-31.** Nothing is released yet. This repository holds two things of others: the icons in the mockup, and one license text.
 
 ## In this repository now
 
@@ -40,11 +40,11 @@ Not part of the app: TypeScript 7.1.2 (Apache-2.0), Vite 8.4.6, Vitest 5.1.2, Ox
 
 | Set | Packages, direct and indirect | Licenses | Known weaknesses |
 |---|---|---|---|
-| Rust engine and shell | 433 | Checked in Phase 1: permissive, five MPL-2.0 | None |
+| Rust engine and shell | 431 | Permissive, five MPL-2.0 | None |
 | Interface, shipped | 26 | MIT, Apache-2.0, ISC, 0BSD | None |
 | Interface, build and test tools | 150 | Also MPL-2.0 and BlueOak-1.0.0 | None |
 
-The numbers come from throwaway lock files made on 2026-12-25 with `cargo audit` and `npm audit`. They change over time.
+`cargo audit`, `cargo deny` and `npm audit` checked the lock files on 2026-12-31. They run for every change of a lock file and every week. Of all these, 333 works are inside a finished program.
 
 ## At release
 

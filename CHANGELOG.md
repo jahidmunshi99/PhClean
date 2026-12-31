@@ -4,10 +4,11 @@ All notable changes are listed here, newest first. The form follows [Keep a Chan
 
 ## Unreleased
 
-There is no release yet. A practice version works only with made-up files.
+There is no release yet. A practice version works with made-up files, and a look version shows real files and cannot change them.
 
 ### Added
 
+- Phase 10, the final audit: a limit for the depth of a deep scan, types of files to exclude, a deep scan remembers its places, and a technical log without names of files that can be shown, saved, deleted and switched off. See the [test report](docs/project/test-reports/2026-12-31-audit.md).
 - Phase 9: packages for Windows x64 and ARM with a ZIP that needs no installation, one DMG for both kinds of Mac, AppImage, DEB and RPM. A tag builds a draft of a release with checksums, licenses and a proof of origin. Buttons open the pages of PhClean in the browser, and the app shows the licenses of others.
 - Phase 8: full test. Attacks with random commands and files, a second reading of the safety policy, a watch over all connections, and the speed of the window while a whole drive is scanned. See the [test report](docs/project/test-reports/2026-12-26-full-test.md).
 - Phase 7: PhClean works with real folders, the real Trash and real apps. A [look version](docs/phase-7/LOOK_VERSION.md) shows real files and cannot change them. Caches of browsers and VS Code are safe to clean where the test with the real app passed, and only these can be deleted for good. Firefox from Snap and Flatpak, and Chrome from Flatpak, are supported. See the [test report](docs/project/test-reports/2026-12-26-platforms.md).
@@ -21,14 +22,18 @@ There is no release yet. A practice version works only with made-up files.
 
 ### Changed
 
-- PhClean will not check for updates itself. It connects to nothing at all ([decision 0016](docs/decisions/0016-details-from-the-packages.md), proposed).
+- **Safety policy version 3**, proposed in [decision 0017](docs/decisions/0017-details-from-the-audit.md): duplicates and large files cannot be selected in folders where apps keep their data, for example `AppData`, `~/Library` or a photo library.
+- On Windows, a foreign file beside PhClean is never taken for a library or program of Windows. Fixed.
+- Deleted history is overwritten, and older copies of it are removed. Fixed.
+- The setting for caches of developer tools had no effect. Fixed.
+- PhClean will not check for updates itself. It connects to nothing at all ([decision 0016](docs/decisions/0016-details-from-the-packages.md)).
 - The library `field-offset` is updated from 0.3.7, which its makers withdrew, to 0.3.8. The only change in its code is a stricter type for memory safety. It is used on Linux only.
 - A very full Trash could keep PhClean running after its window was closed. Fixed.
 - Files that an earlier cleaning had set aside are never forgotten, also if the notes of PhClean were damaged. Fixed.
 - Deleting a folder from the Trash with thousands of folders inside each other ended PhClean. Fixed: it stays, and the result says so.
 - Pictures of more than 100 million points are not shown in the preview.
 - On Windows, the web view may not look up any name or load updates of its own.
-- **Safety policy version 2**, proposed in [decision 0015](docs/decisions/0015-details-from-the-platforms.md): cache folders of Snap and Flatpak apps may be cleaned while the app is closed.
+- **Safety policy version 2**, approved with [decision 0015](docs/decisions/0015-details-from-the-platforms.md): cache folders of Snap and Flatpak apps may be cleaned while the app is closed.
 - **Caches that are safe to clean are now selected at first**, as the design says. Until now, no rule was proven.
 - On Windows, PhClean cleaned nothing if programs were installed for one user only. Fixed.
 - Three libraries and one test tool are left out, and open points of the design are settled in [decision 0014](docs/decisions/0014-details-from-the-interface.md).

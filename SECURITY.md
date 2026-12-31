@@ -2,7 +2,7 @@
 
 PhClean removes files. A mistake in it can cost someone their data, so safety problems are treated like security problems.
 
-> There is no release yet. Until then this page covers the design and the documents.
+> There is no release yet. Until then this page covers the versions for trying, the code and the documents.
 
 ## Report a problem privately
 

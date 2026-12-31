@@ -1,6 +1,6 @@
 # Contributing
 
-PhClean is in development. The engine is being built (Phase 5), and there is no app to use yet. See the [roadmap](docs/ROADMAP.md).
+There is no release yet. The program is complete and in its final audit. You can try the [practice version](docs/phase-6/TRY_IT.md). See the [roadmap](docs/ROADMAP.md).
 
 **Welcome now:** corrections to the documents, ideas, and reports about cache folders of apps you know well. Please open an issue first.
 
@@ -10,7 +10,7 @@ PhClean is in development. The engine is being built (Phase 5), and there is no 
 2. **Only `phclean-clean` may remove, move or rename files.** Everything else reads.
 3. **The default answer is refuse.** A change to the [safety policy](docs/architecture/CLEANING_SAFETY_POLICY.md) needs the owner's approval, a new policy version and a test that fails without it.
 4. **No test touches real user files.** Tests work in marked temporary folders with made-up files. See the [testing strategy](docs/TESTING_STRATEGY.md).
-5. **No shell commands made from text**, no administrator rights, no network calls except the update check.
+5. **No shell commands made from text**, no administrator rights, no network calls.
 6. **A new library needs a reason.** Its license must be on the [allowed list](docs/architecture/TECH_STACK.md#rules-for-dependencies).
 7. **The architecture does not change silently.** A different choice needs a [decision record](docs/decisions/README.md).
 8. **Say what you tested, and on which system.** "Compiles" is not "tested".
@@ -21,7 +21,7 @@ PhClean is in development. The engine is being built (Phase 5), and there is no 
 2. Keep one purpose per pull request.
 3. Add tests. A bug fix starts with a test that fails.
 4. Update the documents and the [changelog](CHANGELOG.md) in the same pull request.
-5. Run `node tools/check-docs.mjs`. It needs only Node.js 22 or later.
+5. Run the [commands of the repository guide](docs/REPOSITORY.md#commands-for-the-engine) and `node tools/check-docs.mjs`.
 6. Fill in the pull request form.
 
 Commit messages say what changes and why, in the form "Add thumbnail rule for Linux".

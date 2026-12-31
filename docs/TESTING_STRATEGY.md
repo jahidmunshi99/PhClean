@@ -57,7 +57,7 @@ These tests are linked to the [requirements](project/TRACEABILITY.md). A safety 
 
 ## Bugs
 
-1. Report in [GitHub Issues](https://github.com/jahidmunshi99/PhClean/issues), or privately for safety problems.
+1. Report in [GitHub Issues](https://github.com/jahidmunshi99/PhClean/issues), or privately for safety problems. Those found before the first release are in [BUGS.md](project/BUGS.md).
 2. A test shows the bug.
 3. The fix makes the test pass.
 4. The issue links the test, the fix and the system where it was checked.

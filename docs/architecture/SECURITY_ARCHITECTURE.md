@@ -43,6 +43,7 @@ There is no part with administrator rights and no network service.
 | T-07 | A harmful image attacks the preview | Few formats, size limits, no vector formats, no documents | R-09 |
 | T-08 | A dependency or build is tampered with | See supply chain | R-08 |
 | T-09 | A test removes real files | Test mode refuses every path outside a marked temporary folder | R-06 |
+| T-11 | A file beside the program, for example in "Downloads", has the name of a library or program of Windows | Libraries come only from the folder of Windows, and programs of Windows are started with their full path | R-08 |
 | T-10 | Exported reports reveal private names | Home folder shortened, option to hide paths | |
 
 **Not a goal:** stopping a harmful program that already runs as the same user. It can delete the user's files without PhClean. PhClean only makes sure that it adds no new power, which is why it has no administrator rights.
@@ -62,7 +63,7 @@ There is no part with administrator rights and no network service.
 | Scan results with names | Memory | Until the app closes |
 | Totals of the last scan | Local database | Until the next scan |
 | Cleaning history with paths | Local database | 90 days by default, adjustable, one button to delete |
-| Technical logs without paths | Local files | 30 days |
+| Technical log without paths | Local database | 30 days by default, adjustable, can be off |
 | File content, hashes | Never stored, except hashes in an export the user makes | |
 
 **Network:** none. The user's browser opens one of three fixed pages when the user asks for it ([decision 0016](../decisions/0016-details-from-the-packages.md)).
@@ -75,7 +76,9 @@ There is no part with administrator rights and no network service.
 4. Releases are built by the public workflow, with SHA-256 checksums and a build attestation.
 5. The owner publishes each release. PhClean never downloads or installs anything itself.
 
-## Security tests planned
+## Security tests
+
+All of them run since Phase 8, see the [report](../project/test-reports/2026-12-26-full-test.md).
 
 | Area | Tests |
 |---|---|

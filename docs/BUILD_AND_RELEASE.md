@@ -4,7 +4,7 @@
 
 ## Tools
 
-All tools are free. Exact versions are pinned with the first package.
+All tools are free. Exact versions of all libraries are in `Cargo.lock` and `app/package-lock.json`.
 
 | Tool | Version | For |
 |---|---|---|
