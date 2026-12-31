@@ -60,6 +60,8 @@ Removing PhClean leaves its history on purpose, because it holds the list for pu
 
 GitHub had no free Mac for three tests of the last change: the engine on macOS 15 and on Xcode 27, and the real apps on macOS 15. All three passed at the end of Phase 8. They have to pass again before the merge.
 
+**Added on 2026-12-31:** two of them passed on this code. The third, the engine on macOS 15, never got a Mac here and passed in Phase 10, on code that contains all of Phase 9.
+
 ## Signing: what is true today
 
 | System | State | What the user sees |

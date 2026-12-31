@@ -13,7 +13,7 @@
 | 7 Platforms | APPROVED, 2026-12-26 | [Report](../phase-7/PHASE_7_REPORT.md), [test results](test-reports/2026-12-26-platforms.md) |
 | 8 Testing | APPROVED, 2026-12-26 | [Report](../phase-8/PHASE_8_REPORT.md), [test results](test-reports/2026-12-26-full-test.md) |
 | 9 Packaging | APPROVED, 2026-12-31 | [Report](../phase-9/PHASE_9_REPORT.md) |
-| 10 Audit and release | IN PROGRESS | [Report](../phase-10/PHASE_10_REPORT.md) |
+| 10 Audit and release | READY FOR REVIEW. Version 1.0 is not published | [Report](../phase-10/PHASE_10_REPORT.md), [test results](test-reports/2026-12-31-audit.md) |
 
 The [roadmap](../ROADMAP.md) says what each phase must deliver.
 

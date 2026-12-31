@@ -1,6 +1,6 @@
 # Phase 10 report: final audit
 
-**Status:** IN PROGRESS · **Date:** 2026-12-31
+**Status:** READY FOR REVIEW · **Date:** 2026-12-31
 
 **The program is ready for a release. The release is not.** No critical or high safety problem is known, and every requirement for 1.0 is built and tested on automatic computers. But no person has used PhClean on a real computer yet. Nothing is published.
 
@@ -15,7 +15,7 @@
 | Privacy | No connection at all. "Delete" now really deletes | [PRIVACY](../../PRIVACY.md) |
 | Performance | All targets are met on SSDs. A real hard disk was never measured | [Numbers](../PERFORMANCE_BENCHMARKS.md) |
 | Systems | Windows, macOS and Linux on automatic computers. **No computer of a person** | [Compatibility](../CROSS_PLATFORM_COMPATIBILITY.md) |
-| Tests | See below | [Audit report](../project/test-reports/2026-12-31-audit.md) |
+| Tests | All levels passed on all systems, except those that need a person | [Audit report](../project/test-reports/2026-12-31-audit.md) |
 | Documents | 18 were out of date and are corrected | [List](../README.md) |
 | Licenses | 333 works of others are inside, all texts are included, all may be used under MIT | [Licenses](../../THIRD_PARTY_LICENSES.md) |
 | Packages and installing | Eight packages. Installed, updated and removed on each system. **Not signed, not notarized** | [Phase 9](../phase-9/PHASE_9_REPORT.md) |
@@ -53,7 +53,7 @@ New: list of bugs, list of outstanding issues, decision 0017, audit report. Upda
 
 ## Approval needed
 
-1. **Merging this pull request into `main`.**
+1. **Merging pull request 7 into `main`.** It contains all of Phase 9 too. Pull request 6 was approved, but one of its tests never got a Mac from GitHub, so it was not merged. The same test passed here.
 2. **[Decision 0017](../decisions/0017-details-from-the-audit.md) with version 3 of the safety policy.** It is stricter only.
 
 **Publishing 1.0 is not part of this.** It needs your word again, after the points above.
