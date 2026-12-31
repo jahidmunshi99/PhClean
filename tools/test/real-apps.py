@@ -121,6 +121,29 @@ def picture(folders):
     return seen
 
 
+def still(files, seconds=10):
+    """Waits until none of these files changes anymore. Apps and the system go on writing after the last window is closed, and
+    under other names. PhClean rightly leaves such files alone, and the test must not blame it for the change."""
+    last, quiet = None, 0
+    for _ in range(180):
+        now = {}
+        for path in files():
+            try:
+                now[path] = (path.stat().st_size, path.stat().st_mtime_ns)
+            except OSError:
+                pass
+        quiet = quiet + 1 if now == last else 0
+        if quiet >= seconds:
+            return set(now)
+        last = now
+        time.sleep(1)
+    raise Failed("the files did not come to rest within three minutes")
+
+
+def below(folders):
+    return lambda: [p for f in folders for p in f.rglob("*") if p.is_file() and not p.is_symlink()]
+
+
 def compare(before, after, caches, what):
     """Only files in cache folders may be missing. Nothing may be new or different."""
     inside = lambda p: any(pathlib.Path(p).is_relative_to(c) for c in caches)
@@ -298,6 +321,7 @@ def test_browser(phclean, browser):
     need(again == state, f"second visit: {again}")
     need(asked == 0, f"the pictures were not in the cache before the cleaning, {asked} asked")
 
+    still(below(browser["data"]))
     before = picture(browser["data"])
     need(before, f"no data in {browser['data']}")
     row, run = phclean.clean(rule)
@@ -309,6 +333,7 @@ def test_browser(phclean, browser):
 
     ways = ["trash"] + (["delete"] if row["class"] == "safe" else [])
     for way in ways:
+        still(below(browser["data"]))
         before = picture(browser["data"])
         _, run = phclean.clean(rule, way)
         compare(before, picture(browser["data"]), browser["caches"], way)
@@ -497,6 +522,7 @@ def vscode(phclean, _work):
     (data / "User/settings.json").write_text('{ "editor.fontSize": 17 }')
     start()
     results = []
+    still(below([data]))
     for rule, caches in (("vscode.cache", [data / "CachedData"]), ("vscode.logs", [data / "logs"])):
         before = picture([data])
         older(data / "logs", 3)
@@ -521,8 +547,7 @@ def crash(phclean, _work):
         for _ in range(90):
             new = reports() - before
             if new:
-                time.sleep(3)  # until the report is complete
-                return new
+                return still(lambda: reports() - before)
             time.sleep(1)
         raise Missing("the system wrote no report")
 

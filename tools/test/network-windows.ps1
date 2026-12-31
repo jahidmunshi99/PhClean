@@ -5,10 +5,13 @@ param([Parameter(Mandatory)][string]$Program, [string[]]$Arguments = @())
 $ErrorActionPreference = 'Stop'
 $log = Join-Path $env:TEMP "phclean-network-$([guid]::NewGuid())"
 New-Item -ItemType Directory $log | Out-Null
-logman create trace phclean-network -p Microsoft-Windows-Kernel-Network 0xffffffffffffffff 5 -o "$log\net.etl" -ets | Out-Null
 # The start of every process too, because a short one could be over before the loop below sees it.
-logman update trace phclean-network -p Microsoft-Windows-Kernel-Process 0x10 5 -ets | Out-Null
-if ($LASTEXITCODE) { throw 'the start of processes cannot be watched' }
+@'
+"Microsoft-Windows-Kernel-Network" 0xffffffffffffffff 5
+"Microsoft-Windows-Kernel-Process" 0x10 5
+'@ | Out-File "$log\sources.txt" -Encoding ascii
+$answer = logman create trace phclean-network -pf "$log\sources.txt" -o "$log\net.etl" -ets
+if ($LASTEXITCODE) { throw "the connections cannot be watched: $answer" }
 $names = @{}
 try {
     $options = @{ FilePath = $Program; PassThru = $true; RedirectStandardOutput = "$log\out" }
