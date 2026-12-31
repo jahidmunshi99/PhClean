@@ -22,7 +22,7 @@ There is no release yet. A practice version works with made-up files, and a look
 
 ### Changed
 
-- **Safety policy version 3**, proposed in [decision 0017](docs/decisions/0017-details-from-the-audit.md): duplicates and large files cannot be selected in folders where apps keep their data, for example `AppData`, `~/Library` or a photo library.
+- **Safety policy version 3**, approved with [decision 0017](docs/decisions/0017-details-from-the-audit.md): duplicates and large files cannot be selected in folders where apps keep their data, for example `AppData`, `~/Library` or a photo library.
 - On Windows, a foreign file beside PhClean is never taken for a library or program of Windows. Fixed.
 - Deleted history is overwritten, and older copies of it are removed. Fixed.
 - The setting for caches of developer tools had no effect. Fixed.
