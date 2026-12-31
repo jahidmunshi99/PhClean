@@ -21,14 +21,20 @@ const SMALL: u64 = 1 << 20;
 pub struct Exclusions {
     paths: Vec<PathBuf>,
     names: Vec<String>,
+    deepest: Option<usize>,
 }
 
-const IGNORE_CASE: bool = cfg!(not(target_os = "linux"));
+const PATHS_IGNORE_CASE: bool = cfg!(not(target_os = "linux"));
 
 impl Exclusions {
     /// `paths` are full paths of files or folders. `names` are patterns for single names, such as `node_modules` or `*.iso`.
     pub fn new(paths: impl IntoIterator<Item = PathBuf>, names: impl IntoIterator<Item = String>) -> Exclusions {
-        Exclusions { paths: paths.into_iter().map(|p| fold(&p)).collect(), names: names.into_iter().collect() }
+        Exclusions { paths: paths.into_iter().map(|p| fold(&p)).collect(), names: names.into_iter().collect(), deepest: None }
+    }
+
+    /// Folders more than `levels` below the start of a scan are counted as not looked at.
+    pub fn up_to(self, levels: Option<usize>) -> Exclusions {
+        Exclusions { deepest: levels, ..self }
     }
 
     /// True if this path, or a folder above it, is excluded.
@@ -41,7 +47,7 @@ impl Exclusions {
     }
 
     fn covers_name(&self, name: &OsStr) -> bool {
-        !self.names.is_empty() && self.names.iter().any(|p| matches(p, &name.to_string_lossy(), IGNORE_CASE))
+        !self.names.is_empty() && self.names.iter().any(|p| matches(p, &name.to_string_lossy(), true))
     }
 
     /// One entry of a folder that is itself not excluded.
@@ -51,7 +57,7 @@ impl Exclusions {
 }
 
 fn fold(path: &Path) -> PathBuf {
-    if IGNORE_CASE { path.to_string_lossy().to_lowercase().into() } else { path.to_path_buf() }
+    if PATHS_IGNORE_CASE { path.to_string_lossy().to_lowercase().into() } else { path.to_path_buf() }
 }
 
 /// Pause, resume, cancel and progress of one job. Shared with the interface.
@@ -120,6 +126,8 @@ struct Job {
     path: Arc<Path>,
     slot: Slot,
     place: Arc<Place>,
+    /// Folders between the start of the scan and this one, and this one.
+    level: usize,
 }
 
 /// One of the places that the scan was asked for.
@@ -184,7 +192,7 @@ pub fn scan_with(roots: &[PathBuf], exclusions: &Exclusions, control: &Control, 
                 loop {
                     let next = guard(first).pop();
                     let Some((folder, path, slot, place)) = next else { break };
-                    read(&folder, &path, slot, &place, shared, &send);
+                    read(&folder, &path, slot, &place, 0, shared, &send);
                 }
                 work(shared, &send);
             });
@@ -245,12 +253,17 @@ fn work(shared: &Shared, send: &mpsc::SyncSender<Message>) {
                 }
             }
         };
+        if shared.exclusions.deepest.is_some_and(|d| job.level > d) {
+            let _ = send.send(Message::Unreadable(job.slot, Problem::TooDeep));
+            finish(shared, &job.place);
+            continue;
+        }
         let opened = if shared.control.go_on() { job.parent.child(&job.name).and_then(|f| Ok((f.identity()?, f))) } else { return };
         drop(job.parent);
         match opened {
             // Bind mounts and firmlinks show the same folder at two places.
             Ok((identity, _)) if !guard(&shared.seen).insert(identity) => finish(shared, &job.place),
-            Ok((_, folder)) => read(&Arc::new(folder), &job.path.join(&job.name).into(), job.slot, &job.place, shared, send),
+            Ok((_, folder)) => read(&Arc::new(folder), &job.path.join(&job.name).into(), job.slot, &job.place, job.level, shared, send),
             Err(problem) => {
                 let _ = send.send(Message::Unreadable(job.slot, problem));
                 finish(shared, &job.place);
@@ -268,7 +281,7 @@ fn finish(shared: &Shared, place: &Place) {
     }
 }
 
-fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, place: &Arc<Place>, shared: &Shared, send: &mpsc::SyncSender<Message>) {
+fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, place: &Arc<Place>, level: usize, shared: &Shared, send: &mpsc::SyncSender<Message>) {
     let control = shared.control;
     let flush = |entries: &mut Vec<(Entry, Option<Slot>)>| {
         let mut jobs = Vec::new();
@@ -277,7 +290,7 @@ fn read(folder: &Arc<Folder>, path: &Arc<Path>, slot: Slot, place: &Arc<Place>, 
             if entry.meta.snapshot.kind == Kind::Folder {
                 let own = Slot::default();
                 *slot = Some(own.clone());
-                jobs.push(Job { parent: folder.clone(), name: entry.name.clone(), path: path.clone(), slot: own, place: place.clone() });
+                jobs.push(Job { parent: folder.clone(), name: entry.name.clone(), path: path.clone(), slot: own, place: place.clone(), level: level + 1 });
             } else {
                 files += 1;
                 bytes += entry.meta.snapshot.size;

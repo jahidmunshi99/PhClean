@@ -2,7 +2,7 @@
 
 PhClean removes files. A mistake in it can cost someone their data, so safety problems are treated like security problems.
 
-> There is no release yet. Until then this page covers the design and the documents.
+> There is no release yet. Until then this page covers the versions for trying, the code and the documents.
 
 ## Report a problem privately
 
@@ -26,7 +26,7 @@ These are goals of a small project and not a guarantee. Reporters are named in t
 - The interface can make the engine do something the user did not confirm.
 - "Put back" overwrites something, or writes to a wrong place.
 - Data leaves the computer, or reports show more than the user agreed to.
-- An update could come from somewhere other than this repository.
+- A download from the releases page could come from somewhere other than this repository.
 
 **Does not count:** another harmful program that already runs with the same rights. It can delete files without PhClean.
 

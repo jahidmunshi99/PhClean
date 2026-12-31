@@ -13,8 +13,9 @@ else
   # The page runs in a helper of the system, so its connections belong to another process. The system tells the program
   # of every packet. Its names are cut after 15 letters. Needs administrator rights, so only for throwaway computers.
   sudo tcpdump -i pktap,all -k NP -n -l '(tcp or udp) and not net 127.0.0.0/8 and not host ::1' >"$log/packets" 2>"$log/tcpdump" &
-  until grep -q 'listening on' "$log/tcpdump"; do
-    kill -0 $! 2>/dev/null || { cat "$log/tcpdump"; exit 1; }
+  # `kill -0` would not do: this user may not send a signal to a program of the administrator, so it says "gone" while it starts.
+  until grep -qs 'listening on' "$log/tcpdump"; do
+    ps -p $! >/dev/null || { echo 'tcpdump ended by itself:'; cat "$log/tcpdump"; exit 1; }
     sleep 0.1
   done
   ended=0

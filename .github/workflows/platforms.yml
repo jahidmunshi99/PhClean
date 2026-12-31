@@ -67,6 +67,10 @@ jobs:
           export XDG_RUNTIME_DIR="/run/user/$UID" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID/bus"
           xvfb-run -a python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
       - if: runner.os == 'macOS'
+        # The search of the system reads files whose dates change, and the test changes dates. To PhClean, a file that was just
+        # read is in use.
+        run: sudo mdutil -a -i off >/dev/null
+      - if: runner.os == 'macOS'
         run: python3 tools/test/real-apps.py "$PWD/target/release/examples/bridge"
       - if: runner.os == 'Windows'
         shell: pwsh

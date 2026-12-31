@@ -9,7 +9,7 @@ use phclean_core::duplicates::{self, Duplicates, Options, USUAL_MINIMUM};
 use phclean_core::rules::{Category, QuickScan, Rule, quick_scan};
 use phclean_core::scan::{Exclusions, Scan, scan};
 use phclean_core::tree::{Id, display_path};
-use phclean_platform::{volume_of, volumes};
+use phclean_platform::{Problem, volume_of, volumes};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -22,6 +22,8 @@ pub struct Session {
     pub deep: Option<Arc<Deep>>,
     /// Where a deep scan can look, with the kind of place: `home`, `drive`, or `chosen` in the dialog of the system.
     pub places: Vec<(PathBuf, &'static str)>,
+    /// Where the last deep scan looked.
+    pub usual: Vec<PathBuf>,
     /// The Trash as the interface saw it last.
     pub trash: Vec<phclean_clean::trash::Trashed>,
 }
@@ -144,7 +146,8 @@ impl Shared {
 
     fn deep(&self, job: &Running, places: Vec<PathBuf>, search: bool) -> Reply<Outcome> {
         job.pieces(places.iter().map(|p| Piece { name: display_path(p), folders: vec![p.clone()] }).collect());
-        let scan = scan(&places, &self.exclusions()?, &job.control);
+        let levels = self.engine.db().setting("scan_depth").ok().flatten().and_then(|v| v.parse().ok());
+        let scan = scan(&places, &self.exclusions()?.up_to(levels), &job.control);
         if scan.cancelled {
             return Ok(Outcome::Scan(None));
         }
@@ -163,9 +166,11 @@ impl Shared {
             found = Some(all);
         }
         let id = scan.id;
+        // Folders that the user did not want to see are not a gap.
+        let unknown = scan.tree.unreadable().values().filter(|p| **p != Problem::TooDeep).count();
         let old = self.engine.db().last_summary().ok().flatten().unwrap_or_default();
         let duplicate_bytes = found.as_ref().map_or(old.duplicate_bytes, |d| d.groups.iter().map(|g| g.up_to()).sum());
-        self.save(ScanSummary { kind: "deep".into(), finished_at: now(), duplicate_bytes, unknown_folders: scan.tree.unreadable().len() as u64, ..old })?;
+        self.save(ScanSummary { kind: "deep".into(), finished_at: now(), duplicate_bytes, unknown_folders: unknown as u64, ..old })?;
         lock(&self.session).deep = Some(Arc::new(Deep { finished_at: now(), scan, duplicates: found, gone: Mutex::default() }));
         Ok(Outcome::Scan(Some(id)))
     }
@@ -243,18 +248,31 @@ impl App {
     fn know_places(&self, session: &mut Session) {
         if session.places.is_empty() {
             session.places.push((self.shared.engine.places().home.clone(), "home"));
+            session.usual = self.shared.engine.db().places().unwrap_or_default();
+            // A drive that is not connected now stays remembered, but cannot be chosen.
+            session.usual.retain(|p| p.is_dir());
         }
         if self.computer.mode() != Mode::Practice {
             for drive in volumes().into_iter().filter(|v| v.is_for_people()) {
                 session.add(drive.place, "drive");
             }
         }
+        for place in session.usual.clone() {
+            session.add(place, "chosen");
+        }
     }
 
     pub fn get_places(&self) -> Reply<Vec<ScanPlace>> {
         let mut session = lock(&self.shared.session);
         self.know_places(&mut session);
-        Ok(session.places.iter().enumerate().map(|(id, (p, kind))| ScanPlace { id: id as u32, path: display_path(p), kind: (*kind).into() }).collect())
+        let usual = |p: &PathBuf, kind: &str| if session.usual.is_empty() { kind == "home" } else { session.usual.contains(p) };
+        let place = |(id, (p, kind)): (usize, &(PathBuf, &'static str))| ScanPlace {
+            id: id as u32,
+            path: display_path(p),
+            kind: (*kind).into(),
+            usual: usual(p, kind),
+        };
+        Ok(session.places.iter().enumerate().map(place).collect())
     }
 
     pub fn start_scan(&self, args: StartScan) -> Reply<Job> {
@@ -283,10 +301,15 @@ impl App {
                 if places.is_empty() {
                     return Err(Failure::new("NOTHING_CHOSEN"));
                 }
-                shared.start(Kind::Deep, None, move |s, job| {
+                let looked = places.clone();
+                let job = shared.start(Kind::Deep, None, move |s, job| {
                     forget(s);
                     s.deep(job, places, args.duplicates)
-                })
+                })?;
+                // The next scan starts with the same choice. Not knowing it is no reason to stop.
+                let _ = shared.engine.db().set_places(&looked);
+                lock(&shared.session).usual = looked;
+                Ok(job)
             }
             _ => Err(Failure::new("BAD_INPUT")),
         }

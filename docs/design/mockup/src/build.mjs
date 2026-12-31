@@ -60,6 +60,8 @@ Every screen is shown with sample data in light and dark. The clickable version 
 
 This file is made from the mockup's source by \`node docs/design/mockup/src/build.mjs\`. Change the text there, not here.
 
+**The app differs from these pictures in some details.** Among others it has no update check, and the settings hold a depth for scans and a technical log. Each difference has its reason in the decisions [0014](../decisions/0014-details-from-the-interface.md), [0016](../decisions/0016-details-from-the-packages.md) and [0017](../decisions/0017-details-from-the-audit.md).
+
 Rules that hold for every screen are in [UI_UX_SPECIFICATION.md](UI_UX_SPECIFICATION.md) and [INTERACTIONS.md](INTERACTIONS.md) and are not repeated.
 
 ${groups.filter(g => g !== 'Design system').map(g => `**${g}:** ` + screens.filter(s => s.group === g).map(s => `[${label(s)}](#${label(s).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ /g, '-')})`).join(', ')).join('\n\n')}

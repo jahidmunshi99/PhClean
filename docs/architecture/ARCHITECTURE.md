@@ -4,7 +4,7 @@
 
 PhClean is a desktop app with a Rust engine and a web-based interface. **Only one package contains code that removes files, and it accepts only items that the user approved in a plan the engine itself created.** Everything else can look but not touch.
 
-Nothing here is implemented. Points marked **P4-xx** are assumptions that Phase 4 must prove, see [Phase 4 checks](#phase-4-checks).
+All of this is built. Points marked **P4-xx** were assumptions, and Phase 4 tested them, see [Phase 4 checks](#phase-4-checks). Later changes are in the [decision records](../decisions/README.md).
 
 ## Documents
 
@@ -137,16 +137,16 @@ Every failure becomes one typed error with a code, a plain sentence for the user
 | `IO` | Damaged or unreadable data | Reports the item, continues |
 | `INVALID_PATH` | A name the system cannot process safely | Reports the item, never guesses |
 | `INTERRUPTED` | The app ended during a cleaning | Recovery starts at the next launch |
-| `INTERNAL` | A bug | Stops the job safely, offers the log |
+| `INTERNAL` | A bug | Stops the job safely, writes a line in the log |
 
 Totals always include what is unknown. "0 bytes" means measured and empty, never "could not look" (NFR-11).
 
 ## Logs
 
-- Technical logs stay on the computer, rotate, and are deleted after 30 days by default.
+- The technical log is a table in the local database. Lines are deleted after 30 days by default. The user can switch it off.
 - Normal logs contain rule IDs, counts and error codes. Paths appear only in the cleaning history, where the user needs them.
 - Exports replace the home folder with `~`. The user can hide paths completely.
-- There is no crash upload. After a crash the app offers to open the log folder.
+- There is no crash upload. The user can show, save and delete the log in Settings, Privacy.
 
 ## Phase 4 checks
 

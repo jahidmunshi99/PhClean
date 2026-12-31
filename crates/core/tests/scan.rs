@@ -74,6 +74,23 @@ fn several_roots_and_missing_ones() {
     assert_eq!(found.missing, [(none, Problem::NotFound)]);
 }
 
+/// What was not looked at is unknown, never empty.
+#[test]
+fn a_scan_goes_as_deep_as_the_user_wants() {
+    let area = Area::new(None).unwrap();
+    for path in ["a", "1/b", "1/2/c", "1/2/3/d", "1/2/3/4/e"] {
+        area.file(path, b"x").unwrap();
+    }
+    let look = |levels| scan(&[area.root().to_path_buf()], &Exclusions::default().up_to(levels), &Control::default()).tree;
+    for (levels, files, unknown) in [(None, 5, 0), (Some(2), 3, 1), (Some(0), 1, 1), (Some(9), 5, 0)] {
+        let tree = look(levels);
+        let all = Analysis::new(&tree).total(tree.roots()[0].id);
+        // The mark of a made-up folder is a file too.
+        assert_eq!((all.files, all.unknown), (files + 1, unknown), "{levels:?}");
+        assert!(tree.unreadable().values().all(|p| *p == Problem::TooDeep));
+    }
+}
+
 #[test]
 fn exclusions_are_not_even_opened() {
     let area = Area::new(None).unwrap();
@@ -81,7 +98,7 @@ fn exclusions_are_not_even_opened() {
         area.file(f, b"x").unwrap();
     }
     let control = Control::default();
-    let names = if cfg!(target_os = "linux") { ["node_modules".to_owned(), "*.ISO".into()] } else { ["Node_Modules".into(), "*.iso".into()] };
+    let names = ["Node_Modules".to_owned(), "*.iso".into()];
     let except = Exclusions::new([area.path("private").unwrap()], names);
     let found = scan_with(&[area.root().into()], &except, &control, 3, usize::MAX);
     let names: BTreeSet<_> = found.tree.ids().map(|i| found.tree.name(i).to_string_lossy().into_owned()).collect();

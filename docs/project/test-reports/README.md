@@ -10,6 +10,7 @@
 | 2026-12-25 | 6 | Interface: all pages, keyboard, accessibility, real window on seven computers | [Report](2026-12-25-interface.md) |
 | 2026-12-26 | 7 | Platforms: real browsers and tools, real Trash, installing and removing | [Report](2026-12-26-platforms.md) |
 | 2026-12-26 | 8 | Full test: attacks, network, speed of the window, changed code, all systems again | [Report](2026-12-26-full-test.md) |
+| 2026-12-31 | 10 | Audit: requirements and documents against the program, seven mistakes, all systems and packages again | [Report](2026-12-31-audit.md) |
 
 The full version was tested only on throwaway computers.
 

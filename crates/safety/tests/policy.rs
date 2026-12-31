@@ -7,6 +7,13 @@ use phclean_testkit::*;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+/// The written policy and the program must carry the same number. It is saved with each cleaning.
+#[test]
+fn the_number_of_the_policy_is_the_written_one() {
+    let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/architecture/CLEANING_SAFETY_POLICY.md")).unwrap();
+    assert!(text.contains(&format!("**Policy version:** {POLICY_VERSION} ")), "the number in the document differs from {POLICY_VERSION}");
+}
+
 fn rule(folder: &Path) -> Tool {
     Tool::Rule(scope(folder))
 }
@@ -147,6 +154,58 @@ fn personal_places() {
     }
 }
 
+/// Two equal files in the folders of apps are both needed: each app looks for its own.
+#[test]
+fn picked_files_never_come_from_the_folders_of_apps() {
+    let t = test();
+    let mut folders = vec![
+        t.world.cache().join("app"),
+        t.world.home(".vscode/extensions/x"),
+        t.world.home(".config/app"),
+        t.world.home(".wine/drive_c"),
+        // Parts of one document or program, also in personal folders.
+        t.world.home("Pictures/Photos Library.photoslibrary/originals/A"),
+        t.world.home("stuff/Editor.APP/Contents"),
+        t.world.home("Documents/Machine.utm/Data"),
+    ];
+    folders.extend(t.world.places.bases.iter().filter(|(b, _)| !matches!(b, Base::Home | Base::Temp | Base::VarTmp)).map(|(_, p)| p.join("app")));
+    if cfg!(windows) {
+        folders.push(t.world.home("AppData/Other"));
+    }
+    if cfg!(target_os = "macos") {
+        folders.push(t.world.home("Library/Application Support/app"));
+    }
+    for folder in folders {
+        let folder: PathBuf = folder.components().collect();
+        let file = t.world.file(folder.join("data.bin"), b"x");
+        assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Err(Reason::AppData), "{}", file.display());
+        assert_eq!(t.policy.check_folder(&folder, &Tool::Picked), Err(Reason::AppData), "{}", folder.display());
+    }
+    // Files directly in the home folder that belong to programs.
+    for name in [".bashrc", ".gitconfig", "NTUSER.DAT"] {
+        let file = t.world.file(t.world.home(name), b"x");
+        assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Err(Reason::AppData), "{name}");
+    }
+    // The same names elsewhere, and plain files, belong to the user.
+    for name in ["film.mkv", "stuff/.hidden", "Documents/.old/letter", "stuff/app/a.bin"] {
+        let file = t.world.file(t.world.home(name).components().collect::<PathBuf>(), b"x");
+        assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Ok(()), "{name}");
+    }
+    let file = t.world.file(t.world.places.base(Base::Temp).unwrap().join("old").join("a"), b"x");
+    assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Ok(()));
+}
+
+/// A cloud folder of a Mac is inside the Library. It is personal all the same.
+#[test]
+fn personal_folders_inside_the_folders_of_apps() {
+    let world = World::new();
+    let cloud = world.cache().join("cloud");
+    let file = world.file(cloud.join("letter"), b"x");
+    let mut places = world.places.clone();
+    places.personal.push(cloud);
+    assert_eq!(verdict(&Policy::new(&places, false).with_running(&["x"]), &file, &Tool::Picked), Ok(()));
+}
+
 #[test]
 fn projects() {
     for marker in [
@@ -184,7 +243,7 @@ fn what_is_not_a_project() {
     let file = t.world.file(cache.join("lib").join("a"), b"x");
     t.world.file(cache.join("lib").join("package.json"), b"x");
     assert_eq!(verdict(&t.policy, &file, &rule(&cache)), Ok(()));
-    assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Err(Reason::Project));
+    assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Err(Reason::AppData));
     // A name that is only the ending is not a project file.
     let file = t.world.file(t.world.home("plain").join(".sln"), b"x");
     assert_eq!(verdict(&t.policy, &file, &Tool::Picked), Ok(()));

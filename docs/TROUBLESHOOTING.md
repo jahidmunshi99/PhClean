@@ -1,6 +1,12 @@
 # Troubleshooting
 
-These answers follow the design. They are checked against the full version in Phase 8, before the first release.
+## The system does not start PhClean
+
+PhClean has no paid signature yet. The [installation page](INSTALLATION.md#what-your-system-says-at-the-first-start) says what each system shows.
+
+## On Linux, the window opens only after half a minute
+
+A service of the desktop, the "portal", does not answer. GTK, which draws the window, waits 25 seconds for it, also in other programs. This often helps: `systemctl --user restart xdg-desktop-portal`.
 
 ## A file is missing after a cleaning
 
@@ -18,7 +24,7 @@ Cleaned files wait in the Recycle Bin and still use space until you empty it. Af
 
 ## A folder is "not visible to PhClean"
 
-The system does not allow PhClean to read it, and PhClean never asks for administrator rights. **Settings, Permissions** shows each place and what can be done. On a Mac, a button there opens the settings of macOS, where you allow it.
+The system does not allow PhClean to read it, and PhClean never asks for administrator rights. **Settings, Access** shows each place and what can be done. On a Mac, a button there opens the settings of macOS, where you allow it.
 
 ## Something cannot be selected
 
@@ -27,6 +33,7 @@ The system does not allow PhClean to read it, and PhClean never asks for adminis
 | Skipped, app open | The app would lose files it is using | Close it, choose Check again |
 | Not cleanable here | It needs an administrator | Use the system's own storage settings |
 | In a project | It could be source code | Remove it yourself in the file manager |
+| An app keeps its data here | The app may need this file, even if an equal one exists | Remove it in the app itself |
 
 ## The buttons for cleaning are off
 
@@ -43,4 +50,4 @@ PhClean shows space on the disk, counts hard links once, and leaves out what it 
 
 ## Report a problem
 
-Open an [issue](https://github.com/jahidmunshi99/PhClean/issues). **Settings, About, Copy these details** gives version and system without names. If PhClean offered or removed something it should protect, [report it privately](../SECURITY.md).
+Open an [issue](https://github.com/jahidmunshi99/PhClean/issues). **Settings, About** shows your version and system. **Settings, Privacy, Show log** shows error codes that help to find the reason. It holds no names of files, and you decide if you add it. Copy nothing with names of files or people into an issue. If PhClean offered or removed something it should protect, [report it privately](../SECURITY.md).

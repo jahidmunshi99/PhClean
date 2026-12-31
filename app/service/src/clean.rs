@@ -11,7 +11,19 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 /// Settings that the interface may read.
-const SETTINGS: [&str; 9] = ["theme", "first_method", "welcome", "rows", "language", "history_days", "duplicate_min_size", "large_file_size", "rule.developer"];
+const SETTINGS: [&str; 11] = [
+    "log_days",
+    "scan_depth",
+    "theme",
+    "first_method",
+    "welcome",
+    "rows",
+    "language",
+    "history_days",
+    "duplicate_min_size",
+    "large_file_size",
+    "rule.developer",
+];
 
 fn stayed(i: &Item) -> bool {
     matches!(i.state, ItemState::Skipped | ItemState::Failed | ItemState::Returned | ItemState::Unknown)

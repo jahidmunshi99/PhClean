@@ -24,6 +24,8 @@ pub enum Reason {
     Trash,
     Personal,
     Project,
+    /// Settings, databases or parts of an app. Only a cleaning rule knows what is safe there.
+    AppData,
     OutsideRule,
     RuleTooWide,
     /// Its class is RESTRICTED or PROTECTED.
@@ -90,6 +92,7 @@ impl std::fmt::Display for Reason {
             Reason::Trash => "it is in the Trash already",
             Reason::Personal => "it is in a personal folder",
             Reason::Project => "it is part of a project",
+            Reason::AppData => "an app keeps its data here",
             Reason::OutsideRule => "it is outside the place of its rule",
             Reason::RuleTooWide => "the rule covers a protected place",
             Reason::Class => "items of this class are not removed",

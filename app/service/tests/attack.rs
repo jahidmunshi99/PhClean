@@ -59,6 +59,9 @@ impl Desktop for Screen {
     fn open_privacy_settings(&self) -> bool {
         true
     }
+    fn open_page(&self, address: &'static str) -> bool {
+        address.starts_with("https://github.com/jahidmunshi99/PhClean")
+    }
 }
 
 fn read(folder: &Path, all: &mut BTreeMap<PathBuf, Vec<u8>>) {
@@ -73,7 +76,12 @@ fn read(folder: &Path, all: &mut BTreeMap<PathBuf, Vec<u8>>) {
     }
 }
 
-const WORDS: [&str; 34] = [
+const WORDS: [&str; 39] = [
+    "log",
+    "log_days",
+    "scan_depth",
+    "off",
+    "mp4",
     "rules",
     "duplicates",
     "large_files",
@@ -112,7 +120,8 @@ const WORDS: [&str; 34] = [
 
 const NUMBERS: [i64; 9] = [0, 1, 2, 3, 7, -1, u32::MAX as i64, u32::MAX as i64 + 1, i64::MAX];
 
-const FIELDS: [&str; 29] = [
+const FIELDS: [&str; 30] = [
+    "file_type",
     "scan",
     "row",
     "rows",

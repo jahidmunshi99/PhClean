@@ -122,8 +122,12 @@ pub struct ScanSummary {
     pub unknown_folders: u64,
 }
 
+/// About half a megabyte.
+const MOST_LINES: i64 = 5000;
+
 /// Each entry upgrades the database by one version. Entries are never changed, only added.
-const UPGRADES: &[&str] = &["
+const UPGRADES: &[&str] = &[
+    "
 CREATE TABLE run (
   id TEXT PRIMARY KEY, started_at INTEGER NOT NULL, finished_at INTEGER, tool TEXT NOT NULL, method TEXT NOT NULL, state TEXT NOT NULL,
   policy_version INTEGER NOT NULL, scanned_count INTEGER NOT NULL, cleaned_count INTEGER NOT NULL DEFAULT 0, skipped_count INTEGER NOT NULL DEFAULT 0,
@@ -144,7 +148,12 @@ CREATE TABLE scan_summary (
 ) STRICT;
 CREATE TABLE exclusion (id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('path', 'name', 'keep')), value BLOB NOT NULL, UNIQUE (kind, value)) STRICT;
 CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT, WITHOUT ROWID;
-"];
+",
+    "
+CREATE TABLE place (id INTEGER PRIMARY KEY, value BLOB NOT NULL UNIQUE) STRICT;
+CREATE TABLE log (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, line TEXT NOT NULL) STRICT;
+",
+];
 
 impl Db {
     /// Opens or creates the database in PhClean's own folder. A damaged file is kept beside a new one.
@@ -184,6 +193,8 @@ impl Db {
         #[cfg(target_os = "macos")]
         db.pragma_update(None, "fullfsync", true)?;
         db.pragma_update(None, "foreign_keys", true)?;
+        // What the user deletes from the history is overwritten, not only marked as free.
+        db.pragma_update(None, "secure_delete", true)?;
         let check: String = db.query_row("PRAGMA quick_check(1)", (), |r| r.get(0))?;
         let version: usize = db.query_row("PRAGMA user_version", (), |r| r.get::<_, i64>(0))?.try_into().unwrap_or(usize::MAX);
         if check != "ok" {
@@ -308,6 +319,36 @@ impl Db {
         )
     }
 
+    /// Removes what is left of deleted records: the write-ahead file, and copies that were made before an upgrade or kept
+    /// after damage.
+    pub fn sweep(&self) -> Result<()> {
+        self.db.query_row("PRAGMA wal_checkpoint(TRUNCATE)", (), |_| Ok(()))?;
+        let Some(folder) = self.db.path().map(Path::new).and_then(Path::parent) else { return Ok(()) };
+        for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.starts_with("phclean.db.version-") || name.starts_with("phclean-damaged-") {
+                std::fs::remove_file(entry.path()).map_err(|e| rusqlite::Error::ToSqlConversionFailure(e.into()))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Adds a line to the technical log. The newest ones stay.
+    pub fn note(&self, line: &str) -> Result<()> {
+        self.db.execute("INSERT INTO log (at, line) VALUES (?1, ?2)", params![crate::time::seconds(), line])?;
+        self.db.execute("DELETE FROM log WHERE id <= (SELECT max(id) FROM log) - ?1", [MOST_LINES]).map(drop)
+    }
+
+    /// The technical log, the oldest line first.
+    pub fn log(&self) -> Result<Vec<(i64, String)>> {
+        self.db.prepare("SELECT at, line FROM log ORDER BY id")?.query_map((), |r| Ok((r.get(0)?, r.get(1)?)))?.collect()
+    }
+
+    /// Forgets lines that are older than this, or all with `None`.
+    pub fn clear_log(&self, before: Option<i64>) -> Result<()> {
+        self.db.execute("DELETE FROM log WHERE at < ?1", [before.unwrap_or(i64::MAX)]).map(drop)
+    }
+
     pub fn save_summary(&self, s: &ScanSummary) -> Result<()> {
         self.db
             .execute(
@@ -344,6 +385,20 @@ impl Db {
 
     pub fn remove_exclusion(&self, kind: &str, value: &Path) -> Result<()> {
         self.db.execute("DELETE FROM exclusion WHERE kind = ?1 AND value = ?2", params![kind, bytes(value)]).map(drop)
+    }
+
+    /// Where the last deep scan looked. The next one starts with the same choice.
+    pub fn places(&self) -> Result<Vec<PathBuf>> {
+        self.db.prepare("SELECT value FROM place ORDER BY id")?.query_map((), |r| r.get(0).map(path))?.collect()
+    }
+
+    pub fn set_places(&mut self, places: &[PathBuf]) -> Result<()> {
+        let t = self.db.transaction()?;
+        t.execute("DELETE FROM place", ())?;
+        for place in places {
+            t.execute("INSERT INTO place (value) VALUES (?1) ON CONFLICT DO NOTHING", [bytes(place)])?;
+        }
+        t.commit()
     }
 
     pub fn setting(&self, key: &str) -> Result<Option<String>> {
@@ -498,7 +553,10 @@ mod tests {
     #[test]
     fn settings_exclusions_and_totals() {
         let area = Area::new(None).unwrap();
-        let db = Db::open(area.root()).unwrap();
+        let mut db = Db::open(area.root()).unwrap();
+        db.set_places(&["b".into(), "a".into(), "b".into()]).unwrap();
+        db.set_places(&["b".into(), "a".into()]).unwrap();
+        assert_eq!(db.places().unwrap(), [Path::new("b"), Path::new("a")]);
         assert_eq!(db.setting("theme").unwrap(), None);
         db.set_setting("theme", "dark").unwrap();
         db.set_setting("theme", "light").unwrap();

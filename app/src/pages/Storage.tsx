@@ -64,7 +64,8 @@ export function Storage() {
               </li>
             ))}
           </ul>
-          {all.unknown > 0 && <p className="sub small">{t('storage.unknown', { count: all.unknown })}</p>}
+          {all.unknown > all.too_deep && <p className="sub small">{t('storage.unknown', { count: all.unknown - all.too_deep })}</p>}
+          {all.too_deep > 0 && <p className="sub small">{t('storage.deep', { count: all.too_deep })}</p>}
         </section>
         <section>
           <h2>{t('storage.folders')}</h2>

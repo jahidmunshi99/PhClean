@@ -41,9 +41,12 @@
     "allow-remove-exclusion",
     "allow-get-access",
     "allow-open-privacy-settings",
+    "allow-open-page",
     "allow-get-stored",
     "allow-forget-scan",
     "allow-clear-history",
+    "allow-get-log",
+    "allow-clear-log",
     "allow-trash-leftovers",
     "allow-save-report",
     "allow-close-app"

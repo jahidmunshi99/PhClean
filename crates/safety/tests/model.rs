@@ -73,6 +73,8 @@ const NAMES: &[&str] = &[
     "PhClean",
     "phclean",
     "PhClean Data",
+    "Mobile Documents",
+    "Photos.photoslibrary",
 ];
 
 /// Written down again by hand from docs/architecture/CLEANING_SAFETY_POLICY.md: starts of paths, from the home folder.
@@ -90,6 +92,14 @@ const CLOSED: &[&str] = if cfg!(windows) {
     &["my programs", "applications", "library/keychains", "library/application support/google/chrome", "library/application support/phclean"]
 } else {
     &["my programs", ".local/bin", ".var/app", "snap", ".local/share/keyrings", ".local/share/phclean", ".mozilla", ".config/google-chrome", ".config/mozilla"]
+};
+/// Starts of paths where apps keep their data. Picked files never come from there, or from any other hidden folder.
+const APPS: &[&str] = if cfg!(windows) {
+    &["appdata"]
+} else if cfg!(target_os = "macos") {
+    &["library"]
+} else {
+    &[]
 };
 const NEVER: &[&str] = &[".ssh", ".gnupg", "keychains", "keyrings", ".trash", "$recycle.bin", ".phclean-staging-9"];
 const PERSONAL: &[&str] = &["documents", "desktop", "downloads", "pictures", "dropbox", "onedrive - x"];
@@ -126,6 +136,13 @@ fn against(world: &World, file: &Path, tool: &Tool, method: Method) -> Option<St
         Tool::Picked => {
             if let Some(c) = closed(&names) {
                 return Some(format!("{c} is closed"));
+            }
+            let temporary = [Base::Temp, Base::VarTmp].iter().filter_map(|b| world.places.base(*b)).any(|t| file.starts_with(t));
+            if names.iter().any(|n| n.ends_with(".photoslibrary")) {
+                return Some("part of a library".into());
+            }
+            if !temporary && (names[0].starts_with('.') || APPS.contains(&names[0].as_str())) {
+                return Some("data of an app".into());
             }
             if method == Method::Delete {
                 return Some("picked files only go to the Trash".into());

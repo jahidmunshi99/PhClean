@@ -12,7 +12,6 @@ use phclean_core::export::{Table, path_cell};
 use phclean_core::preview::{Preview, preview};
 use phclean_core::tree::{Id, Tree, display, display_path};
 use phclean_platform::Kind as Node;
-#[cfg(debug_assertions)]
 use phclean_platform::Problem;
 use phclean_safety::{Method as How, Tool as Picked};
 use std::cmp::Reverse;
@@ -146,6 +145,7 @@ impl App {
             bytes,
             files,
             unknown,
+            too_deep: tree.unreadable().values().filter(|p| **p == Problem::TooDeep).count() as u64,
             kinds: all
                 .types()
                 .into_iter()
@@ -264,6 +264,10 @@ impl App {
     pub fn save_report(&self, args: SaveReport) -> Reply<bool> {
         let deep = || -> Reply<Arc<Deep>> { lock(&self.shared.session).deep.clone().ok_or(Failure::new("OLD_SCAN")) };
         let home = args.hide.then_some(self.shared.engine.places().home.as_path());
+        if args.what == "log" {
+            let text = self.shared.engine.log_text()?;
+            return self.write_report("phclean-log.txt", &text);
+        }
         let table = match args.what.as_str() {
             "history" => self.shared.engine.history_report(args.hide)?,
             "storage" => {
@@ -292,8 +296,12 @@ impl App {
             "json" => table.to_json(),
             _ => return Err(Failure::new("BAD_INPUT")),
         };
-        let Some(path) = self.shared.desktop.save_as(&format!("phclean-{}.{}", args.what, args.format)) else { return Ok(false) };
-        save_report(&path, &text)?;
+        self.write_report(&format!("phclean-{}.{}", args.what, args.format), &text)
+    }
+
+    fn write_report(&self, name: &str, text: &str) -> Reply<bool> {
+        let Some(path) = self.shared.desktop.save_as(name) else { return Ok(false) };
+        save_report(&path, text)?;
         Ok(true)
     }
 }

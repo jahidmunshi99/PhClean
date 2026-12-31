@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "phclean-clean"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "objc2",
  "objc2-foundation",
@@ -274,7 +274,7 @@ dependencies = [
 
 [[package]]
 name = "phclean-core"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "blake3",
  "phclean-platform",
@@ -297,7 +297,7 @@ dependencies = [
 
 [[package]]
 name = "phclean-platform"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "rustix",
  "sysinfo",
@@ -307,14 +307,14 @@ dependencies = [
 
 [[package]]
 name = "phclean-safety"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "phclean-platform",
 ]
 
 [[package]]
 name = "phclean-testkit"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "phclean-platform",
 ]

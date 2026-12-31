@@ -81,7 +81,7 @@ class PhClean:
         found = self.ask("get_candidates")
         return found["scan"], next((r for r in found["rows"] if r["rule"] == rule), None)
 
-    def clean(self, rule, method="trash"):
+    def clean(self, rule, method="trash", folder=None):
         scan, row = self.row(rule)
         need(row, f"{rule} found nothing")
         need(not row["locked"], f"{rule} is locked: {row['locked']}")
@@ -94,7 +94,7 @@ class PhClean:
             print(f"{rule}: left alone for now: {plan['refused']}", flush=True)
             time.sleep(2)
         need(plan["files"] > 0, f"nothing is allowed: {plan}")
-        need(not plan["refused"], f"some files stayed in use: {plan['refused']}")
+        need(not plan["refused"], f"some files stayed in use: {plan['refused']}. {fresh(folder) if folder else ''}")
         self.ask("execute_plan", plan=plan["id"])
         run = self.ask("get_run", run=self.wait()["run"])
         need(run["cleaned"] == plan["files"], f"not everything was cleaned: {run}")
@@ -121,6 +121,29 @@ def picture(folders):
     return seen
 
 
+def still(files, seconds=10):
+    """Waits until none of these files changes anymore. Apps and the system go on writing after the last window is closed, and
+    under other names. PhClean rightly leaves such files alone, and the test must not blame it for the change."""
+    last, quiet = None, 0
+    for _ in range(180):
+        now = {}
+        for path in files():
+            try:
+                now[path] = (path.stat().st_size, path.stat().st_mtime_ns)
+            except OSError:
+                pass
+        quiet = quiet + 1 if now == last else 0
+        if quiet >= seconds:
+            return set(now)
+        last = now
+        time.sleep(1)
+    raise Failed("the files did not come to rest within three minutes")
+
+
+def below(folders):
+    return lambda: [p for f in folders for p in f.rglob("*") if p.is_file() and not p.is_symlink()]
+
+
 def compare(before, after, caches, what):
     """Only files in cache folders may be missing. Nothing may be new or different."""
     inside = lambda p: any(pathlib.Path(p).is_relative_to(c) for c in caches)
@@ -129,6 +152,16 @@ def compare(before, after, caches, what):
     need(not lost, f"{what}: lost {lost[:5]}")
     need(not changed, f"{what}: changed {changed[:5]}")
     return len([p for p in before if not inside(p)])
+
+
+def fresh(folder):
+    """For the log: what was read or written in the last hour, and when."""
+    now, found = time.time(), []
+    for path in below([folder])():
+        read, written = (round(now - t) for t in (path.stat().st_atime, path.stat().st_mtime))
+        if min(read, written) < 3600:
+            found.append(f"{path.relative_to(folder)} read {read} s ago, written {written} s ago")
+    return "; ".join(found[:8])
 
 
 def older(folder, days):
@@ -298,6 +331,7 @@ def test_browser(phclean, browser):
     need(again == state, f"second visit: {again}")
     need(asked == 0, f"the pictures were not in the cache before the cleaning, {asked} asked")
 
+    still(below(browser["data"]))
     before = picture(browser["data"])
     need(before, f"no data in {browser['data']}")
     row, run = phclean.clean(rule)
@@ -309,6 +343,7 @@ def test_browser(phclean, browser):
 
     ways = ["trash"] + (["delete"] if row["class"] == "safe" else [])
     for way in ways:
+        still(below(browser["data"]))
         before = picture(browser["data"])
         _, run = phclean.clean(rule, way)
         compare(before, picture(browser["data"]), browser["caches"], way)
@@ -497,10 +532,11 @@ def vscode(phclean, _work):
     (data / "User/settings.json").write_text('{ "editor.fontSize": 17 }')
     start()
     results = []
+    still(below([data]))
     for rule, caches in (("vscode.cache", [data / "CachedData"]), ("vscode.logs", [data / "logs"])):
         before = picture([data])
         older(data / "logs", 3)
-        row, run = phclean.clean(f"{SYSTEM}.{rule}")
+        row, run = phclean.clean(f"{SYSTEM}.{rule}", folder=caches[0])
         kept = compare(before, picture([data]), caches, rule)
         results.append(f"{rule}: {run['cleaned']} files, {row['bytes'] // 1000:,} KB, {kept} other files unchanged")
     need(start(), "the window does not open after the cleaning")
@@ -521,18 +557,23 @@ def crash(phclean, _work):
         for _ in range(90):
             new = reports() - before
             if new:
-                time.sleep(3)  # until the report is complete
-                return new
+                return still(lambda: reports() - before)
             time.sleep(1)
         raise Missing("the system wrote no report")
 
     old = end_badly()
+    # Before they get old, because reading a file counts as using it.
+    content = {p: p.read_bytes() for p in old}
     older(folder, 3)
     new = end_badly()
+    content |= {p: p.read_bytes() for p in new}
     row, run = phclean.clean("win.crash-dumps" if WINDOWS else "mac.crash-reports")
     need(not old & reports() and new <= reports(), "the wrong reports went away")
     phclean.put_back(run)
-    need(old | new <= reports(), "not back")
+    # macOS moves old reports into "Retired" by itself, at any time. The file must be there with the same content.
+    moved = {p for p in (old | new) - reports() if MAC and (folder / "Retired" / p.name).is_file() and (folder / "Retired" / p.name).read_bytes() == content[p]}
+    gone = (old | new) - reports() - moved
+    need(not gone, f"not back: {sorted(p.name for p in gone)}. The folder now: {sorted(str(p.relative_to(folder)) for p in folder.rglob('*'))}")
     return f"{run['cleaned']} files, {row['bytes'] // 1000:,} KB, then put back. A new report stayed"
 
 

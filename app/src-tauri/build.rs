@@ -8,5 +8,10 @@ fn main() {
     let names: Vec<&str> = names.iter().map(|n| n.as_str().and_then(|n| n.strip_prefix("allow-")).expect("allow- and a command")).collect();
     let names: Vec<&str> = names.into_iter().map(|n| &*n.replace('-', "_").leak()).collect();
     let commands = tauri_build::AppManifest::new().commands(names.leak());
+    // Windows loads the libraries of a program before its first line runs. This flag makes it take them from System32, and not from
+    // the folder of the program, which is often "Downloads". The rest is in `only_system_libraries`.
+    if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
+    }
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands)).expect("the build settings are valid");
 }

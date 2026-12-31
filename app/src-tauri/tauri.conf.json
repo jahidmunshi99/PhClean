@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "PhClean Practice",
-  "version": "0.1.0",
   "identifier": "org.phclean.practice",
   "build": {
     "beforeBuildCommand": "npm run build",
@@ -33,6 +32,11 @@
     "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"],
     "license": "MIT",
     "category": "Utility",
+    "publisher": "Proghive",
+    "copyright": "Copyright 2026 Proghive",
+    "homepage": "https://github.com/jahidmunshi99/PhClean",
+    "shortDescription": "Finds files you no longer need, and asks before it cleans",
+    "longDescription": "PhClean finds caches, temporary files, duplicates and large files. It shows everything first, cleans only what you choose, and can put files back from the Trash. It never connects to the internet.",
     "windows": { "nsis": { "installMode": "currentUser" } },
     "macOS": { "minimumSystemVersion": "15.0", "signingIdentity": "-" }
   }

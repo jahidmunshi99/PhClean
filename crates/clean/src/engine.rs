@@ -174,6 +174,9 @@ impl Engine {
             "language" => value.len() <= 10 && value.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'),
             "history_days" => days(),
             "duplicate_min_size" => value.parse::<u64>().is_ok_and(|n| n >= 1),
+            // Files of the log are short, so a year is no use.
+            "log_days" => value == "off" || value.parse::<u32>().is_ok_and(|d| (1..=90).contains(&d)),
+            "scan_depth" => value == "all" || value.parse::<u32>().is_ok_and(|d| (1..=100).contains(&d)),
             "large_file_size" => value.parse::<u64>().is_ok_and(|n| n >= 1),
             // "Delete" can never be the first choice (D-1).
             "first_method" => ["trash", "ask"].contains(&value),
@@ -194,6 +197,43 @@ impl Engine {
     pub fn tidy_history(&self) -> Result<usize> {
         let days = self.db().setting("history_days")?.and_then(|d| d.parse::<i64>().ok()).unwrap_or(90);
         Ok(self.db().clear_history(Some(crate::time::seconds() - days * 86_400))?)
+    }
+
+    /// Deletes the whole history, also what older versions of the database still hold. Records of files that PhClean keeps
+    /// apart stay.
+    pub fn forget_history(&self) -> Result<()> {
+        let db = self.db();
+        db.clear_history(None)?;
+        Ok(db.sweep()?)
+    }
+
+    /// Days that lines of the technical log stay. `None` means that the user wants no log.
+    fn log_days(&self) -> Option<i64> {
+        match self.db().setting("log_days").ok().flatten().as_deref() {
+            Some("off") => None,
+            days => Some(days.and_then(|d| d.parse().ok()).unwrap_or(30)),
+        }
+    }
+
+    /// Adds a line to the technical log. It must never contain a name or a path. A log that cannot be written stops nothing.
+    pub fn note(&self, line: &str) {
+        if self.log_days().is_some() {
+            let _ = self.db().note(line);
+        }
+    }
+
+    pub fn tidy_log(&self) -> Result<()> {
+        let before = self.log_days().map(|d| crate::time::seconds() - d * 86_400);
+        Ok(self.db().clear_log(before)?)
+    }
+
+    /// The technical log as text, the oldest line first.
+    pub fn log_text(&self) -> Result<String> {
+        let line = |(at, text): (i64, String)| {
+            let d = crate::time::utc(at);
+            format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02} UTC  {text}\n", d.year, d.month, d.day, d.hour, d.minute, d.second)
+        };
+        Ok(self.db().log()?.into_iter().map(line).collect())
     }
 
     /// The history as a report. `hide` replaces the home folder by `~`.

@@ -4,7 +4,7 @@
 
 ## Targets
 
-These are proposals from the [requirements](REQUIREMENTS.md#non-functional-requirements). Phase 4 measured them with a test program, Phase 5 with the engine.
+These are the targets of the [requirements](REQUIREMENTS.md#non-functional-requirements). Phase 4 measured them with a test program, Phase 5 with the engine.
 
 | ID | Target |
 |---|---|

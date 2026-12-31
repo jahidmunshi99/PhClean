@@ -16,6 +16,8 @@ pub trait Desktop: Send + Sync {
     fn show(&self, path: &Path) -> bool;
     /// Opens the page of the system where the user decides what apps may read. Only macOS has one that matters here.
     fn open_privacy_settings(&self) -> bool;
+    /// Opens one of the fixed pages of PhClean in the browser.
+    fn open_page(&self, address: &'static str) -> bool;
 }
 
 /// For tests: answers as told.
@@ -43,6 +45,9 @@ impl Desktop for Pretend {
         path.exists()
     }
     fn open_privacy_settings(&self) -> bool {
+        true
+    }
+    fn open_page(&self, _: &'static str) -> bool {
         true
     }
 }

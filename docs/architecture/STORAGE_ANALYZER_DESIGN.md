@@ -39,6 +39,7 @@ Open the containing folder, copy the path, exclude, preview, and add to a cleani
 
 - **Large files are never called junk** (LRG-03). They start unselected, and their class is REVIEW.
 - Only single regular files can be added. Whole folders cannot be removed from the analyzer in 1.0.
+- Files in [folders of apps](CLEANING_SAFETY_POLICY.md#places-of-apps) are shown and cannot be selected.
 
 ## Preview
 

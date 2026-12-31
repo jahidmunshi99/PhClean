@@ -125,6 +125,8 @@ struct ScanPlace {
     pub path: String,
     /// `home`, `drive` or `chosen`
     pub kind: String,
+    /// The last deep scan looked here. Without an earlier scan, this is the home folder.
+    pub usual: bool,
 }
 
 /// A reason with the name of a program, where that helps.
@@ -378,6 +380,8 @@ struct Storage {
     pub files: u64,
     /// Folders that could not be read. If this is not 0, the real size is larger.
     pub unknown: u64,
+    /// Folders in `unknown` that are only deeper than the scan was asked to go.
+    pub too_deep: u64,
     pub kinds: Vec<KindTotal>,
     pub folders: Vec<FolderLine>,
     pub duplicates: bool,
@@ -476,7 +480,7 @@ struct Deleted {
 
 struct Exclusion {
     pub id: u32,
-    /// `path`: left alone completely. `keep`: its copies always stay.
+    /// `path`: left alone completely. `name`: a type of file that is left alone. `keep`: its copies always stay.
     pub kind: String,
     pub value: String,
     /// It exists right now.
@@ -490,6 +494,9 @@ struct AddExclusion {
     pub file: bool,
     /// An item of the last deep scan. Without it, the dialog of the system asks.
     pub item: Option<ScanItem>,
+    /// For the kind `name`: the ending of the files, such as `iso`.
+    #[serde(default)]
+    pub file_type: Option<String>,
 }
 
 struct RemoveExclusion {
@@ -512,13 +519,23 @@ struct Stored {
     pub can_return: u32,
 }
 
+/// Codes and numbers for a report about a problem. Never contains a name or a path.
+struct Log {
+    pub text: String,
+}
+
 struct SaveReport {
-    /// `history`, `storage` or `duplicates`
+    /// `history`, `storage`, `duplicates` or `log`
     pub what: String,
-    /// `csv` or `json`
+    /// `csv` or `json`. A log is always text.
     pub format: String,
     /// Replaces the home folder by `~`.
     pub hide: bool,
+}
+
+/// Names one of the fixed pages of PhClean on the internet. The interface cannot give an address.
+struct OpenPage {
+    pub page: String,
 }
 
 struct SetSetting {

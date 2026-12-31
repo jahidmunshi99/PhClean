@@ -13,7 +13,7 @@ pub use policy::{Allowed, CACHE_FOLDERS, Class, Method, Place, Policy, Returnabl
 pub use reason::Reason;
 
 /// Goes up with every change of the policy. Saved with each cleaning.
-pub const POLICY_VERSION: u32 = 1;
+pub const POLICY_VERSION: u32 = 3;
 
 /// PhClean's folder on volumes other than the one of the home folder starts with this name.
 pub const STAGING: &str = ".phclean-staging";

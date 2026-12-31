@@ -45,6 +45,7 @@ Scan results stay in memory only. They disappear when the app closes. The dashbo
 | Looks at | Only the places named by rules | Rules plus the folders and volumes the user chose |
 | Produces | Junk and cache candidates | Also storage analysis, large files and, if chosen, duplicates |
 | Reads file content | No | Only for duplicates |
+| Depth | As the rules say | Everything, or 1 to 100 folders deep if the user sets a limit. Deeper folders are counted and shown as not looked at |
 
 ## Rules
 

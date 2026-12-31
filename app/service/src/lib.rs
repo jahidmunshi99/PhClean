@@ -8,8 +8,10 @@ mod computer;
 mod convert;
 pub mod desktop;
 mod jobs;
+mod log;
 #[cfg(debug_assertions)]
 mod practice;
+mod running;
 mod scans;
 mod storage;
 mod trash;
@@ -22,6 +24,7 @@ use phclean_clean::{Engine, EngineError, PlanError, PlanView};
 use phclean_core::rules::{Rule, built_in};
 #[cfg(debug_assertions)]
 pub use practice::Practice;
+pub use running::Running;
 use scans::Session;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -62,10 +65,15 @@ macro_rules! commands {
         impl App {
             /// Checks the input and runs one command.
             pub fn call(&self, name: &str, args: Value) -> Reply<Value> {
-                match name {
-                    $(stringify!($name) => answer(self.$name($(read::<$args>(args)?)?)?),)*
-                    _ => Err(Failure::new("UNKNOWN_COMMAND")),
+                // The name in the log comes from this list, never from the interface.
+                let (known, answer) = match name {
+                    $(stringify!($name) => (stringify!($name), (|| answer(self.$name($(read::<$args>(args)?)?)?))()),)*
+                    _ => ("unknown command", Err(Failure::new("UNKNOWN_COMMAND"))),
+                };
+                if let Err(failure) = &answer {
+                    self.shared.engine.note(&log::failed(known, failure));
                 }
+                answer
             }
         }
     };
@@ -107,9 +115,12 @@ commands! {
     remove_exclusion(types::RemoveExclusion),
     get_access(),
     open_privacy_settings(),
+    open_page(types::OpenPage),
     get_stored(),
     forget_scan(),
     clear_history(),
+    get_log(),
+    clear_log(),
     trash_leftovers(),
     save_report(types::SaveReport),
 }
@@ -129,6 +140,9 @@ impl App {
         let rules = built_in().map_err(|e| Failure { code: "INTERNAL".into(), detail: e.to_string() })?;
         // A failure here only means that old records stay a little longer.
         let _ = engine.tidy_history();
+        let _ = engine.tidy_log();
+        engine.note(&log::started(&engine, computer.mode()));
+        log::watch_faults();
         let shared = Shared { engine, rules, session: Mutex::default(), job: Slot::default(), plan: Mutex::default(), planned: Mutex::default(), desktop };
         Ok(App { shared: Arc::new(shared), computer })
     }

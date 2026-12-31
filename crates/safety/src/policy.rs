@@ -54,6 +54,30 @@ pub const CACHE_FOLDERS: [&str; 5] = ["Cache", "Code Cache", "GPUCache", "cache2
 const MARKERS: [&str; 10] = [".git", ".hg", ".svn", "package.json", "Cargo.toml", "pyproject.toml", "go.mod", "pom.xml", "build.gradle", "CMakeLists.txt"];
 const MARKER_ENDS: [&str; 2] = [".sln", ".xcodeproj"];
 
+/// Folders that one app treats as a single document, a library or a program. A file taken out of one breaks it.
+const PACKAGES: [&str; 20] = [
+    ".app",
+    ".appex",
+    ".aplibrary",
+    ".backupdb",
+    ".band",
+    ".bundle",
+    ".fcpbundle",
+    ".framework",
+    ".imovielibrary",
+    ".logicx",
+    ".lrdata",
+    ".musiclibrary",
+    ".photoslibrary",
+    ".plugin",
+    ".pvm",
+    ".sparsebundle",
+    ".theater",
+    ".tvlibrary",
+    ".utm",
+    ".vmwarevm",
+];
+
 /// How long an answer about folders and programs may be used again.
 const FRESH: Duration = Duration::from_secs(1);
 
@@ -74,6 +98,8 @@ pub struct Policy {
     temporary: Vec<Guarded>,
     protected: Vec<Guarded>,
     personal: Vec<Guarded>,
+    /// Folders where apps keep their settings and databases. Only cleaning rules may name places in them.
+    of_apps: Vec<Guarded>,
     root: PathBuf,
     now: Mutex<Option<Arc<Now>>>,
     made_up: Option<Running>,
@@ -154,6 +180,14 @@ impl Policy {
             temporary: [Base::Temp, Base::VarTmp].iter().filter_map(|b| places.base(*b)).map(|p| Guarded::new(p, Reason::System)).collect(),
             protected,
             personal: places.personal.iter().map(|p| Guarded::new(p, Reason::Personal)).collect(),
+            of_apps: places
+                .bases
+                .iter()
+                .filter(|(b, _)| !matches!(b, Base::Home | Base::Temp | Base::VarTmp))
+                .map(|(_, p)| p.clone())
+                .chain(FOLDERS_OF_APPS.iter().map(|n| places.home.join(n)))
+                .map(|p| Guarded::new(&p, Reason::AppData))
+                .collect(),
             root: places.root.clone(),
             now: Mutex::new(None),
             made_up: None,
@@ -243,6 +277,9 @@ impl Policy {
                     && reason != Reason::Personal
                 {
                     return Err(reason);
+                }
+                if self.is_data_of_app(&steps) {
+                    return Err(Reason::AppData);
                 }
                 self.check_project(&steps)?;
             }
@@ -336,6 +373,31 @@ impl Policy {
         personal
     }
 
+    /// True for a place where an app keeps its settings, databases or parts of itself. Two equal files there are not one too
+    /// many: each app looks for its own. Personal and temporary folders inside such a place stay open, for example iCloud Drive.
+    fn is_data_of_app(&self, steps: &[Step]) -> bool {
+        if steps.iter().filter_map(|s| s.path.file_name()).any(is_package) {
+            return true;
+        }
+        let mut names: Vec<String> = steps.last().map(|s| words(&s.path)).unwrap_or_default();
+        for (i, step) in steps.iter().enumerate().rev() {
+            if i + 1 < steps.len() {
+                names.pop();
+            }
+            let is = |g: &Guarded| g.is(&names, step.identity);
+            if self.personal.iter().chain(&self.temporary).any(is) {
+                return false;
+            }
+            if self.of_apps.iter().any(is) {
+                return true;
+            }
+            if self.home.as_ref().is_some_and(is) {
+                return steps.get(i + 1).and_then(|s| s.path.file_name()).is_some_and(is_hidden);
+            }
+        }
+        false
+    }
+
     /// Looks for project files from the last folder up to the home folder. Files directly in the home folder do not count.
     fn check_project(&self, steps: &[Step]) -> Result<()> {
         for step in steps.iter().rev() {
@@ -388,6 +450,26 @@ fn is_cache_of_packed_app(steps: &[Step]) -> bool {
         _ => return false,
     };
     cfg!(target_os = "linux") && names.len() == steps.len() && rest.iter().any(|n| CACHE_FOLDERS.contains(n))
+}
+
+/// Folders in the home folder that belong to apps, whatever the system reports.
+const FOLDERS_OF_APPS: &[&str] = if cfg!(windows) {
+    &["AppData"]
+} else if cfg!(target_os = "macos") {
+    &["Library"]
+} else {
+    &[]
+};
+
+/// Directly in the home folder, such names belong to programs on every system: `.config`, `.vscode`, `.bashrc`, `NTUSER.DAT`.
+fn is_hidden(name: &OsStr) -> bool {
+    let name = name.to_string_lossy().to_lowercase();
+    name.starts_with('.') || name.starts_with("ntuser.")
+}
+
+fn is_package(name: &OsStr) -> bool {
+    let name = name.to_string_lossy().to_lowercase();
+    PACKAGES.iter().any(|end| name.len() > end.len() && name.ends_with(end))
 }
 
 fn is_cloud_folder(name: &OsStr) -> bool {
@@ -447,7 +529,12 @@ impl Place<'_> {
         }
         match self.tool {
             Tool::Picked if method == Method::Delete => return Err(Reason::NotForDeletion),
-            Tool::Picked => {}
+            Tool::Picked => {
+                let home = self.policy.home.as_ref();
+                if is_hidden(name) && home.is_some_and(|h| self.folder.identity().is_ok_and(|i| h.is(&words(&self.path), i))) {
+                    return Err(Reason::AppData);
+                }
+            }
             Tool::Rule(scope) => self.judge_for_rule(name, &now, scope, method)?,
         }
         Ok(Allowed { folder: self.folder.clone(), path: self.path.join(name), name: name.to_owned(), snapshot: now.snapshot, method })

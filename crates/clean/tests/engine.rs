@@ -370,6 +370,46 @@ fn a_damaged_database_blocks_cleaning_while_files_wait() {
     assert_eq!(lab.clean().record.cleaned, 1);
 }
 
+/// Deleting the history leaves no old folder names in any file of PhClean.
+#[test]
+fn a_deleted_history_is_gone() {
+    let lab = Lab::new();
+    lab.cached("a");
+    lab.clean();
+    let own = &lab.world.places.own;
+    let copy = own.join("phclean.db.version-0");
+    std::fs::copy(own.join("phclean.db"), &copy).unwrap();
+    let holds = || {
+        let name = lab.world.places.home.file_name().unwrap().to_string_lossy().into_owned();
+        let part = lab.world.places.home.parent().unwrap().join(name).to_string_lossy().into_owned();
+        let wide: Vec<u8> = part.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        let part = if cfg!(windows) { wide } else { part.into_bytes() };
+        let files = std::fs::read_dir(own).unwrap().map(|e| e.unwrap().path()).filter(|p| p.is_file() && !p.ends_with("phclean.lock"));
+        files.filter(|p| std::fs::read(p).unwrap().windows(part.len()).any(|w| w == part)).count()
+    };
+    assert!(holds() > 0);
+    lab.engine.forget_history().unwrap();
+    assert_eq!(holds(), 0);
+    assert!(!copy.exists() && lab.engine.db().runs().unwrap().is_empty());
+}
+
+#[test]
+fn the_log_is_short_and_can_be_turned_off() {
+    let lab = Lab::new();
+    lab.engine.note("one");
+    assert!(lab.engine.log_text().unwrap().ends_with(" UTC  one\n"));
+    for _ in 0..5001 {
+        lab.engine.db().note("x").unwrap();
+    }
+    assert_eq!(lab.engine.db().log().unwrap().len(), 5000);
+    lab.engine.tidy_log().unwrap();
+    assert_eq!(lab.engine.db().log().unwrap().len(), 5000, "nothing is old");
+    lab.engine.set_setting("log_days", "off").unwrap();
+    lab.engine.note("two");
+    lab.engine.tidy_log().unwrap();
+    assert_eq!(lab.engine.log_text().unwrap(), "");
+}
+
 #[test]
 fn settings_cannot_weaken_safety() {
     let lab = Lab::new();
@@ -380,6 +420,10 @@ fn settings_cannot_weaken_safety() {
         ("rule.linux.temp", "off"),
         ("duplicate_min_size", "1"),
         ("large_file_size", "1"),
+        ("log_days", "off"),
+        ("log_days", "7"),
+        ("scan_depth", "all"),
+        ("scan_depth", "5"),
         ("first_method", "ask"),
         ("welcome", "done"),
         ("rows", "compact"),
@@ -397,6 +441,10 @@ fn settings_cannot_weaken_safety() {
         ("duplicate_min_size", "-1"),
         ("duplicate_min_size", "0"),
         ("large_file_size", "0"),
+        ("log_days", "0"),
+        ("log_days", "400"),
+        ("scan_depth", "0"),
+        ("scan_depth", "deep"),
         ("first_method", "delete"),
         ("welcome", "no"),
         ("rows", "x"),

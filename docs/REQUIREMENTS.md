@@ -2,7 +2,7 @@
 
 **Status:** APPROVED by the owner on 2026-12-25, together with decisions D-1 to D-8
 
-This is the Product Requirements Document. It turns the project brief into numbered requirements that later phases can design, build and test against. Nothing here is implemented.
+This is the Product Requirements Document. It turns the project brief into numbered requirements that later phases can design, build and test against. All requirements for 1.0 are implemented. What proves each one, and what was not tested, is in the [traceability matrix](project/TRACEABILITY.md).
 
 **Release column.** `1.0` is planned for the first release, `Later` for after it. The reasons are in section O of the [Phase 0 report](phase-0/PHASE_0_REPORT.md).
 
@@ -104,7 +104,7 @@ PhClean helps people see what fills their disk and remove what they no longer ne
 | HIS-02 | Export history. Offer to hide personal paths in the export | 3.8, 8 | 1.0 |
 | HIS-03 | Keep records locally, for a time the user chooses, with one action to delete them | 3.8, 8 | 1.0 |
 | SET-01 | Theme, language, default locations, exclusions, scan depth and size filters | 3.9 | 1.0 |
-| SET-02 | Confirmation, privacy, log retention and update preferences | 3.9 | 1.0 |
+| SET-02 | Confirmation, privacy, log retention and update preferences. Updates: a button that opens the releases page ([decision 0016](decisions/0016-details-from-the-packages.md)) | 3.9 | 1.0 |
 | SET-03 | No setting can switch off the preview, the confirmation or the protected-path rules | 4, Research | 1.0 |
 
 ## Safety requirements
@@ -137,11 +137,11 @@ These apply to every feature. A release is blocked while any of them fails a tes
 | RESTRICTED | Needs special permission or may be sensitive | No | Not in 1.0 (D-4) |
 | PROTECTED | System, personal, credential, profile or project data | Never | Never by the cleaners |
 
-**One rule needs care (D-7).** The brief protects Documents, Desktop and Downloads, but duplicates and large files are often there. The junk and cache cleaners can never touch those folders. The duplicate and large-file tools can, only for files the user picks one by one or by a visible selection rule, and only to the Trash.
+**One rule needs care (D-7).** The brief protects Documents, Desktop and Downloads, but duplicates and large files are often there. The junk and cache cleaners can never touch those folders. The duplicate and large-file tools can, only for files the user picks one by one or by a visible selection rule, and only to the Trash. Folders where apps keep their data stay closed for them too ([proposed](decisions/0017-details-from-the-audit.md)).
 
 ## Non-functional requirements
 
-Numbers are **proposed targets**. None is measured yet. Phase 4 tests them and corrects them.
+The numbers were proposed as targets. They are [measured](PERFORMANCE_BENCHMARKS.md) since Phase 4.
 
 | ID | Area | Requirement |
 |---|---|---|
@@ -150,7 +150,7 @@ Numbers are **proposed targets**. None is measured yet. Phase 4 tests them and c
 | NFR-03 | Response | The interface answers input within 100 ms during a scan. Cancel takes effect within 1 second |
 | NFR-04 | Hashing | Read files in fixed-size blocks. Memory use does not grow with file size |
 | NFR-05 | Reliability | After a crash during cleaning, the next start reports exactly what was and was not removed |
-| NFR-06 | Privacy | No account, telemetry, advertising or upload. The update check is off until the user agrees |
+| NFR-06 | Privacy | No account, telemetry, advertising or upload. No connection at all in 1.0 ([decision 0016](decisions/0016-details-from-the-packages.md)). A later update check would be off until the user agrees |
 | NFR-07 | Accessibility | WCAG 2.2 AA contrast, full keyboard use, and named controls for NVDA, VoiceOver and Orca |
 | NFR-08 | Compatibility | The platforms chosen in the Phase 0 decisions. Nothing else is claimed |
 | NFR-09 | Maintenance | Platform code sits behind one interface. Rules are data with tests |
