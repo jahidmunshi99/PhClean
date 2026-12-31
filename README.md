@@ -38,13 +38,13 @@ It shows what fills your disk and lets you remove only what you choose. Everythi
 
 | Your computer | Download | Size |
 |---|---|---|
-| Windows 11 | [**PhClean-Setup-Windows-x64.exe**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Setup-Windows-x64.exe) | @W |
-| Windows 11 with an ARM chip, such as Snapdragon | [**PhClean-Setup-Windows-ARM64.exe**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Setup-Windows-ARM64.exe) | @VA |
-| Windows without installing | [PhClean-Portable-Windows-x64.zip](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Portable-Windows-x64.zip), [PhClean-Portable-Windows-ARM64.zip](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Portable-Windows-ARM64.zip) | @Z |
-| Mac with macOS 15 or later, Apple or Intel chip | [**PhClean-macOS.dmg**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-macOS.dmg) | @M |
-| Ubuntu 24.04 or 26.04 | [**PhClean-Linux-amd64.deb**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Linux-amd64.deb) | @D |
-| Fedora | [**PhClean-Linux-x86_64.rpm**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Linux-x86_64.rpm) | @R |
-| Linux without installing | [**PhClean-Linux-x86_64.AppImage**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Linux-x86_64.AppImage) | @A |
+| Windows 11 | [**PhClean-Setup-Windows-x64.exe**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Setup-Windows-x64.exe) | 3.5 MB |
+| Windows 11 with an ARM chip, such as Snapdragon | [**PhClean-Setup-Windows-ARM64.exe**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Setup-Windows-ARM64.exe) | 3 MB |
+| Windows without installing | [PhClean-Portable-Windows-x64.zip](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Portable-Windows-x64.zip), [PhClean-Portable-Windows-ARM64.zip](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Portable-Windows-ARM64.zip) | 5 MB |
+| Mac with macOS 15 or later, Apple or Intel chip | [**PhClean-macOS.dmg**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-macOS.dmg) | 9 MB |
+| Ubuntu 24.04 or 26.04 | [**PhClean-Linux-amd64.deb**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Linux-amd64.deb) | 5 MB |
+| Fedora | [**PhClean-Linux-x86_64.rpm**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Linux-x86_64.rpm) | 5 MB |
+| Linux without installing | [**PhClean-Linux-x86_64.AppImage**](https://github.com/jahidmunshi99/PhClean/releases/download/v0.9.0/PhClean-Linux-x86_64.AppImage) | 83 MB |
 
 ### Windows in three steps
 
