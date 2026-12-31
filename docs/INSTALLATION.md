@@ -8,12 +8,12 @@ Releases will appear only on the [releases page](https://github.com/jahidmunshi9
 
 | System | File | Needs an administrator |
 |---|---|---|
-| Windows 11 | `PhClean_…_x64-setup.exe`. On a computer with an ARM chip, such as Snapdragon, `…_arm64-setup.exe` | No |
-| Windows 11, without installing | `PhClean_…_x64-portable.zip`. Unpack it and start `phclean.exe` | No |
-| macOS 15 or later, Apple or Intel chip | `PhClean_…_universal.dmg`. Drag PhClean into Applications | Only if you may not change that folder |
-| Ubuntu 24.04 and 26.04 | `PhClean_…_amd64.deb`: `sudo apt install ./PhClean_…_amd64.deb` | Yes, because the system installs it for everybody |
-| Fedora | `PhClean-…x86_64.rpm`: `sudo dnf install ./PhClean-…x86_64.rpm` | Yes, the same |
-| Linux without installing | `PhClean_…_amd64.AppImage`. Allow it to run in its properties, then start it | No |
+| Windows 11 | `PhClean-Setup-Windows-x64.exe`. On a computer with an ARM chip, such as Snapdragon, `PhClean-Setup-Windows-ARM64.exe` | No |
+| Windows 11, without installing | `PhClean-Portable-Windows-x64.zip`, or `…-ARM64.zip`. Unpack it and start `phclean.exe` | No |
+| macOS 15 or later, Apple or Intel chip | `PhClean-macOS.dmg`. Drag PhClean into Applications | Only if you may not change that folder |
+| Ubuntu 24.04 and 26.04 | `PhClean-Linux-amd64.deb`: `sudo apt install ./PhClean-Linux-amd64.deb` | Yes, because the system installs it for everybody |
+| Fedora | `PhClean-Linux-x86_64.rpm`: `sudo dnf install ./PhClean-Linux-x86_64.rpm` | Yes, the same |
+| Linux without installing | `PhClean-Linux-x86_64.AppImage`. Allow it to run in its properties, then start it | No |
 
 Windows 10 22H2 may work, but was not tested. The installer then downloads WebView2 from Microsoft if it is missing. The ZIP does not.
 

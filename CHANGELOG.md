@@ -1,10 +1,31 @@
 # Changelog
 
-All notable changes are listed here, newest first. The form follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases will use [Semantic Versioning](https://semver.org/).
+All notable changes are listed here, newest first. The form follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases use [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
-There is no release yet. A practice version works with made-up files, and a look version shows real files and cannot change them.
+Nothing yet.
+
+## [0.9.0] - 2026-12-31
+
+**The first beta. PhClean can remove your real files, and people have not tested it on their own computers yet.** It passed all tests on automatic computers with Windows 11, macOS 15 to 27, Ubuntu and Fedora. Version 1.0 comes after the tests by people.
+
+- **Keep a backup** of files that matter, and read the preview before you confirm.
+- Stay with the Recycle Bin or Trash, which is chosen at first. History in PhClean can put these files back.
+- **The files have no paid signature.** Windows and macOS warn at the first start, and Windows with Smart App Control on blocks PhClean. The [installation page](docs/INSTALLATION.md) says what to do, and how to check your download.
+- Not tested yet: Windows 10, screen readers, Linux with a real graphics card, hard disks, USB drives, OneDrive and iCloud. All limits are in the list of [open points](docs/project/OUTSTANDING.md).
+
+| Your computer | File |
+|---|---|
+| Windows 11 | `PhClean-Setup-Windows-x64.exe` |
+| Windows 11 with an ARM chip, such as Snapdragon | `PhClean-Setup-Windows-ARM64.exe` |
+| Windows without installing | `PhClean-Portable-Windows-x64.zip` or `PhClean-Portable-Windows-ARM64.zip` |
+| Mac, Apple or Intel chip, macOS 15 or later | `PhClean-macOS.dmg` |
+| Ubuntu 24.04 or 26.04 | `PhClean-Linux-amd64.deb` |
+| Fedora | `PhClean-Linux-x86_64.rpm` |
+| Linux without installing | `PhClean-Linux-x86_64.AppImage` |
+
+Found a problem? [Open an issue](https://github.com/jahidmunshi99/PhClean/issues). If a file is in danger, [report it privately](https://github.com/jahidmunshi99/PhClean/security).
 
 ### Added
 

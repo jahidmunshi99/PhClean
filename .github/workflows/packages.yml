@@ -152,9 +152,22 @@ jobs:
           node tools/licenses.mjs files/LICENSES-OF-OTHERS.txt
           if [ "$KIND" = release ]; then tools/release-notes.sh "${GITHUB_REF_NAME#v}" >/dev/null; fi
           cd files
-          for end in x64-setup.exe arm64-setup.exe x64-portable.zip arm64-portable.zip universal.dmg amd64.AppImage amd64.deb x86_64.rpm; do
-            [ "$(find . -name "*$end" | wc -l)" = 1 ] || { echo "$end is missing, or there is more than one"; ls; exit 1; }
-          done
+          # The names stay the same in every version, so that links in the README and elsewhere stay simple.
+          while read -r end name; do
+            mapfile -t found < <(find . -name "*$end")
+            [ "${#found[@]}" = 1 ] || { echo "$end is missing, or there is more than one"; ls; exit 1; }
+            mv "${found[0]}" "$name"
+          done <<'END'
+          x64-setup.exe PhClean-Setup-Windows-x64.exe
+          arm64-setup.exe PhClean-Setup-Windows-ARM64.exe
+          x64-portable.zip PhClean-Portable-Windows-x64.zip
+          arm64-portable.zip PhClean-Portable-Windows-ARM64.zip
+          universal.dmg PhClean-macOS.dmg
+          amd64.AppImage PhClean-Linux-x86_64.AppImage
+          amd64.deb PhClean-Linux-amd64.deb
+          x86_64.rpm PhClean-Linux-x86_64.rpm
+          END
+          [ "$(find . -type f | wc -l)" = 9 ] || { echo "There is a file that nobody expects"; ls; exit 1; }
           sha256sum -- * > SHA256SUMS
           { echo '```'; cat SHA256SUMS; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - if: github.ref_type == 'tag'
@@ -193,4 +206,7 @@ jobs:
         run: |
           (cd files && sha256sum --check --quiet SHA256SUMS)
           tools/release-notes.sh "${TAG#v}" > notes.md
-          gh release create "$TAG" --draft --verify-tag --title "PhClean ${TAG#v}" --notes-file notes.md files/*
+          # Everything before 1.0 is a beta, and GitHub shows it as a pre-release.
+          kind=() title="PhClean ${TAG#v}"
+          case $TAG in v0.*) kind=(--prerelease) title+=" beta" ;; esac
+          gh release create "$TAG" --draft --verify-tag "${kind[@]}" --title "$title" --notes-file notes.md files/*

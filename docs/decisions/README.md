@@ -23,3 +23,4 @@ The owner's product decisions D-1 to D-8 are in the [phase tracker](../project/P
 | [0015: Details that the real systems settled](0015-details-from-the-platforms.md) | APPROVED |
 | [0016: Details that the packages settled](0016-details-from-the-packages.md) | APPROVED |
 | [0017: Details that the audit settled](0017-details-from-the-audit.md) | APPROVED |
+| [0018: A beta before the tests by people](0018-a-beta-before-the-tests-by-people.md) | APPROVED |
