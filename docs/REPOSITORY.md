@@ -59,7 +59,7 @@ The first two commands for the engine run for every change on seven computers. T
 |---|---|---|
 | Private vulnerability reporting | On | [SECURITY.md](../SECURITY.md) depends on it |
 | Secret scanning with push protection | On | Stops keys before they become public |
-| Protection of `main`: pull request, passing checks, no force push | On from Phase 4 | Keeps `main` stable |
+| Protection of `main`: pull request, passing checks, no force push | On since 2026-12-31. The check of the documents runs for every pull request and must pass | Keeps `main` stable |
 | Wiki | Off | Documents live in the repository, where changes are reviewed |
 
-The [Phase 3 report](phase-3/PHASE_3_REPORT.md) says which of them are active.
+The first and the third were checked on 2026-12-31 and are on. The [Phase 3 report](phase-3/PHASE_3_REPORT.md) has the state of the others.

@@ -38,8 +38,8 @@ All of these need you or another person. The full list is in [OUTSTANDING](../pr
 
 1. The [look version](../phase-7/LOOK_VERSION.md) on your Windows 11 computer and on your Mac. It cannot change a file.
 2. 3 to 5 people with the [practice version](../phase-6/TRY_IT.md).
-3. Two switches on GitHub: [private vulnerability reports](https://github.com/jahidmunshi99/PhClean/settings/security_analysis) and [protection of `main`](https://github.com/jahidmunshi99/PhClean/settings/branches).
-4. Your word on the signature (D-8).
+
+**Done after the approval, on 2026-12-31:** private vulnerability reports and the protection of `main` are on. The owner decided that 1.0 goes out without a signature.
 
 ## Risks that remain
 
