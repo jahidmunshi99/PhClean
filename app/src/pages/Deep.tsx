@@ -7,12 +7,12 @@ import { honest } from '../format'
 import { Button, Head, Icon, Page, ProblemNote } from '../parts/basics'
 import { isBusy, useApp } from '../state'
 import { t } from '../text'
-import { copySizes } from '../text/names'
+import { copySizes, depths } from '../text/names'
 
 export function Deep() {
   const { job, settings } = useApp()
   const [places, setPlaces] = useState<ScanPlace[]>([])
-  const [chosen, setChosen] = useState<number[]>(lastDeep?.places ?? [0])
+  const [chosen, setChosen] = useState<number[]>(lastDeep?.places ?? [])
   const [copies, setCopies] = useState(lastDeep?.duplicates ?? false)
   const [starting, setStarting] = useState(false)
   const [problem, setProblem] = useState<Failure | null>(null)
@@ -23,7 +23,10 @@ export function Deep() {
   }
   useEffect(() => {
     const say = (e: unknown) => setProblem(failure(e))
-    call('get_places').then(setPlaces, say)
+    call('get_places').then((all) => {
+      setPlaces(all)
+      if (!lastDeep) setChosen(all.filter((p) => p.usual).map((p) => p.id))
+    }, say)
     call('get_exclusions').then((all) => setExcluded(all.length), say)
   }, [])
 
@@ -79,6 +82,7 @@ export function Deep() {
           <h2>{t('deep.limits')}</h2>
           <dl className="facts wide">
             <div><dt>{t('settings.copies')}</dt><dd>{(copySizes.find(([bytes]) => bytes === settings.duplicate_min_size) ?? copySizes[0])?.[1]}</dd></div>
+            <div><dt>{t('settings.depth')}</dt><dd>{depths().find(([n]) => n === (settings.scan_depth ?? 'all'))?.[1] ?? settings.scan_depth}</dd></div>
             <div><dt>{t('deep.excluded')}</dt><dd>{excluded}</dd></div>
           </dl>
           <Button look="quiet" id="exclusions" onClick={() => go({ page: 'exclusions' })}>{t('deep.excluded.show')}</Button>

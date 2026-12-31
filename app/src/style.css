@@ -255,3 +255,5 @@ h1{font-size:20px;line-height:28px}
 .licenses{list-style:none;padding:0;max-height:60vh;overflow:auto}
 .licenses summary{padding:8px 0;cursor:pointer}
 .licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:16px;user-select:text;margin:0 0 16px}
+.log{white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;max-height:50vh;margin:0;padding:8px;font:12px/16px ui-monospace,Consolas,monospace;border:1px solid var(--line);user-select:text}
+input.short{width:120px}

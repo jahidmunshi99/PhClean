@@ -11,7 +11,7 @@ import { Tabs } from '../parts/Tabs'
 import { type PageName, set, useApp } from '../state'
 import type { LicenseList } from '../../../tools/licenses.mjs'
 import { t } from '../text'
-import { copySizes } from '../text/names'
+import { copySizes, depths } from '../text/names'
 
 type At = Extract<PageName, 'settings' | 'exclusions' | 'privacy' | 'access' | 'about'>
 
@@ -76,6 +76,7 @@ export function Settings() {
         <h2 className="gap">{t('settings.scanning')}</h2>
         <Line title={t('quick.developer')} text={t('settings.developer.text')}>{(about) => <input type="checkbox" aria-label={t('quick.developer')} aria-describedby={about} checked={settings['rule.developer'] === 'on'} onChange={(e) => save('rule.developer')(e.target.checked ? 'on' : 'off')} />}</Line>
         {list('duplicate_min_size', t('settings.copies'), t('settings.copies.text'), copySizes[0]?.[0] ?? '', copySizes)}
+        {list('scan_depth', t('settings.depth'), t('settings.depth.text'), 'all', depths())}
       </section>
       <section>
         <h2 className="gap">{t('settings.cleaning')}</h2>
@@ -86,7 +87,33 @@ export function Settings() {
   )
 }
 
+/** The log is shown completely before it can be saved. */
+function LogSheet({ onClose }: { onClose: () => void }) {
+  const [text, setText] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [problem, setProblem] = useState<Failure | null>(null)
+  useEffect(() => {
+    call('get_log').then((l) => setText(l.text), (e: unknown) => setProblem(failure(e)))
+  }, [])
+  const failed = (e: unknown) => setProblem(failure(e))
+  const save = () => call('save_report', { what: 'log', format: 'txt', hide: true }).then(setSaved, failed)
+  return (
+    <Sheet title={t('privacy.logs.title')} onClose={onClose}>
+      {problem && <ProblemNote problem={problem} />}
+      {text === null ? !problem && <Loading title={t('files.loading')} /> : text ? <pre className="log" tabIndex={0} role="region" aria-label={t('privacy.logs.lines')}>{text}</pre> : <p>{t('privacy.logs.empty')}</p>}
+      {text && (
+        <div className="btns gap">
+          <Button onClick={() => void save()}>{t('privacy.logs.save')}</Button>
+          <Button look="quiet" onClick={() => void call('clear_log').then((l) => setText(l.text), failed)}>{t('privacy.logs.delete')}</Button>
+        </div>
+      )}
+      <p role="status" className="sub">{saved && t('report.saved')}</p>
+    </Sheet>
+  )
+}
+
 export function Exclusions() {
+  const [type, setType] = useState('')
   const [all, setAll] = useState<Exclusion[] | null>(null)
   const [problem, setProblem] = useState<Failure | null>(null)
   const [asking, setAsking] = useState<Exclusion | null>(null)
@@ -95,7 +122,14 @@ export function Exclusions() {
   }, [])
   const add = (kind: string, file: boolean) => {
     setProblem(null)
-    call('add_exclusion', { kind, file, item: null }).then(setAll, (e: unknown) => setProblem(failure(e)))
+    call('add_exclusion', { kind, file, item: null, file_type: null }).then(setAll, (e: unknown) => setProblem(failure(e)))
+  }
+  const addType = () => {
+    setProblem(null)
+    call('add_exclusion', { kind: 'name', file: false, item: null, file_type: type }).then((now) => {
+      setAll(now)
+      setType('')
+    }, (e: unknown) => setProblem(failure(e)))
   }
   const remove = async (e: Exclusion) => {
     try {
@@ -113,6 +147,17 @@ export function Exclusions() {
         <Button onClick={() => add('path', true)}><Icon as={Plus} />{t('exclusions.file')}</Button>
         <Button onClick={() => add('keep', false)}><Icon as={Plus} />{t('exclusions.keep')}</Button>
       </div>
+      <form
+        className="tools"
+        onSubmit={(e) => {
+          e.preventDefault()
+          addType()
+        }}
+      >
+        <label className="field">{t('exclusions.type')}<input type="text" className="short" value={type} aria-describedby="type-text" maxLength={24} spellCheck={false} autoCapitalize="off" autoCorrect="off" onChange={(e) => setType(e.target.value)} /></label>
+        <Button onClick={addType} disabled={!type.trim()}>{t('exclusions.type.add')}</Button>
+        <span className="sub small" id="type-text">{t('exclusions.type.text')}</span>
+      </form>
       {!all && !problem && <Loading title={t('files.loading')} />}
       {all?.length === 0 && <Empty icon={FolderX} title={t('exclusions.none')} text={t('exclusions.none.text')} />}
       {all && all.length > 0 && (
@@ -120,7 +165,7 @@ export function Exclusions() {
           {all.map((e) => (
             <tr key={`${e.kind}${e.value}`}>
               <th scope="row">{honest(e.value)}{!e.found && <span className="path">{t('exclusions.missing')}</span>}</th>
-              <td>{t(e.kind === 'keep' ? 'exclusions.applies.keep' : 'exclusions.applies.path')}</td>
+              <td>{t(e.kind === 'keep' ? 'exclusions.applies.keep' : e.kind === 'name' ? 'exclusions.applies.name' : 'exclusions.applies.path')}</td>
               <td className="num"><Button look="quiet" name={`${t('exclusions.remove')} ${honest(e.value)}`} onClick={() => setAsking(e)}>{t('exclusions.remove')}</Button></td>
             </tr>
           ))}
@@ -128,13 +173,15 @@ export function Exclusions() {
       )}
       <h2 className="gap">{t('exclusions.always')}</h2>
       <p className="sub">{t('exclusions.always.text')}</p>
-      <ul className="points">{(['exclusions.system', 'exclusions.secrets', 'exclusions.personal'] as const).map((k) => <li key={k}><Icon as={Lock} />{t(k)}</li>)}</ul>
+      <ul className="points">{(['exclusions.system', 'exclusions.secrets', 'exclusions.apps', 'exclusions.personal'] as const).map((k) => <li key={k}><Icon as={Lock} />{t(k)}</li>)}</ul>
       {asking && <Ask question={t('exclusions.ask')} act={t('exclusions.remove')} acting={t('exclusions.remove')} onNo={() => setAsking(null)} onYes={() => remove(asking)}><p>{honest(asking.value)}</p><p className="sub">{t('exclusions.ask.text')}</p></Ask>}
     </SettingsPage>
   )
 }
 
 export function Privacy() {
+  const { settings } = useApp()
+  const [log, setLog] = useState(false)
   const [stored, setStored] = useState<Stored | null>(null)
   const [problem, setProblem] = useState<Failure | null>(null)
   const [asking, setAsking] = useState<'scan' | 'history' | null>(null)
@@ -177,7 +224,10 @@ export function Privacy() {
       <h2 className="gap">{t('privacy.connections')}</h2>
       <Line title={t('privacy.updates')} text={t('privacy.updates.text')}>{(about) => <Browser page="releases" about={about} onProblem={setProblem}>{t('privacy.updates.act')}</Browser>}</Line>
       <Line title={t('privacy.statistics')} text={t('privacy.statistics.text')}>{() => <b>{t('privacy.none')}</b>}</Line>
-      <Line title={t('privacy.logs')} text={t('privacy.logs.text')}>{() => <b>{t('privacy.none')}</b>}</Line>
+      <h2 className="gap">{t('privacy.logs')}</h2>
+      <Line title={t('privacy.logs.title')} text={t('privacy.logs.text')}>{(about) => <Button about={about} onClick={() => setLog(true)}>{t('privacy.logs.show')}</Button>}</Line>
+      <Line title={t('privacy.logs.keep')} text={t('privacy.logs.keep.text')}>{(about) => <Select hidden label={t('privacy.logs.keep')} about={about} value={settings.log_days ?? '30'} options={[['off', t('privacy.logs.off')], ['7', t('settings.days', { days: 7 })], ['30', t('settings.days', { days: 30 })]]} onChange={(v) => { choose('log_days', v).catch((e: unknown) => setProblem(failure(e))) }} />}</Line>
+      {log && <LogSheet onClose={() => setLog(false)} />}
       {asking && (
         <Ask question={t(asking === 'scan' ? 'privacy.ask.scan' : 'privacy.ask.history')} look="danger" act={t('privacy.delete')} acting={t('privacy.delete')} onNo={() => setAsking(null)} onYes={() => forget(asking)}>
           <p>{asking === 'scan' ? t('privacy.ask.scan.text') : t('privacy.ask.history.text', { files: t('files', { count: stored?.can_return ?? 0 }) })}</p>

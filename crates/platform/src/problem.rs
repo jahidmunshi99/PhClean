@@ -31,6 +31,9 @@ pub enum Problem {
     /// The different file could not go back, because its place is taken. It is whole, in the staging folder.
     #[error("another program replaced the item. The replaced file is kept in the PhClean folder")]
     SwappedAndKept,
+    /// The user chose how deep a scan goes.
+    #[error("this folder is deeper than the scan goes")]
+    TooDeep,
     #[error("the system reported error {0}")]
     System(i64),
 }
@@ -52,6 +55,7 @@ impl Problem {
             Problem::NoSafeMove => "NO_SAFE_MOVE",
             Problem::SwappedAndPutBack => "SWAPPED",
             Problem::SwappedAndKept => "SWAPPED_KEPT",
+            Problem::TooDeep => "TOO_DEEP",
             Problem::System(_) => "IO",
         }
     }

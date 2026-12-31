@@ -18,7 +18,11 @@ file: boolean,
 /**
  * An item of the last deep scan. Without it, the dialog of the system asks.
  */
-item: ScanItem | null, };
+item: ScanItem | null, 
+/**
+ * For the kind `name`: the ending of the files, such as `iso`.
+ */
+file_type: string | null, };
 
 export type Area = { id: number, name: string, folder: boolean, bytes: number, files: number, modified: number, 
 /**
@@ -98,7 +102,7 @@ bytes: number, groups: Array<Copies>, cloud_only: number, changed: number, };
 
 export type Exclusion = { id: number, 
 /**
- * `path`: left alone completely. `keep`: its copies always stay.
+ * `path`: left alone completely. `name`: a type of file that is left alone. `keep`: its copies always stay.
  */
 kind: string, value: string, 
 /**
@@ -219,6 +223,11 @@ export type Kind = "quick" | "deep" | "clean" | "restore";
 
 export type KindTotal = { kind: string, bytes: number, files: number, };
 
+/**
+ * Codes and numbers for a report about a problem. Never contains a name or a path.
+ */
+export type Log = { text: string, };
+
 export type Method = "trash" | "delete";
 
 /**
@@ -316,11 +325,11 @@ set_aside: number | null, stayed: Array<Refusals>, };
 
 export type SaveReport = { 
 /**
- * `history`, `storage` or `duplicates`
+ * `history`, `storage`, `duplicates` or `log`
  */
 what: string, 
 /**
- * `csv` or `json`
+ * `csv` or `json`. A log is always text.
  */
 format: string, 
 /**
@@ -337,7 +346,11 @@ export type ScanPlace = { id: number, path: string,
 /**
  * `home`, `drive` or `chosen`
  */
-kind: string, };
+kind: string, 
+/**
+ * The last deep scan looked here. Without an earlier scan, this is the home folder.
+ */
+usual: boolean, };
 
 export type SetSetting = { key: string, value: string, };
 
@@ -359,7 +372,11 @@ export type Storage = { finished_at: number, places: Array<string>, bytes: numbe
 /**
  * Folders that could not be read. If this is not 0, the real size is larger.
  */
-unknown: number, kinds: Array<KindTotal>, folders: Array<FolderLine>, duplicates: boolean, };
+unknown: number, 
+/**
+ * Folders in `unknown` that are only deeper than the scan was asked to go.
+ */
+too_deep: number, kinds: Array<KindTotal>, folders: Array<FolderLine>, duplicates: boolean, };
 
 export type Stored = { 
 /**

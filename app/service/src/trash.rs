@@ -9,7 +9,15 @@ use phclean_core::tree::{display, display_path};
 use phclean_platform::{Base, Folder, Problem};
 use std::path::{Path, PathBuf};
 
-const KINDS: [&str; 2] = ["path", "keep"];
+const KINDS: [&str; 3] = ["path", "keep", "name"];
+
+/// `.iso`, `iso` and `*.iso` all mean the pattern `*.iso`.
+fn file_type(text: &str) -> Reply<PathBuf> {
+    let text = text.trim().trim_start_matches('*').trim_start_matches('.').to_lowercase();
+    let good =
+        (1..=20).contains(&text.chars().count()) && text.split('.').all(|p| !p.is_empty() && p.chars().all(|c| c.is_alphanumeric() || "-_+~".contains(c)));
+    if good { Ok(format!("*.{text}").into()) } else { Err(Failure::new("FILE_TYPE")) }
+}
 
 /// The only addresses in the program.
 const PAGES: [(&str, &str); 3] = [
@@ -105,23 +113,37 @@ impl App {
 
     pub fn get_exclusions(&self) -> Reply<Vec<Exclusion>> {
         let all = self.all_exclusions()?.into_iter().enumerate();
-        Ok(all.map(|(id, (kind, p))| Exclusion { id: id as u32, kind: kind.into(), value: display_path(&p), found: p.symlink_metadata().is_ok() }).collect())
+        Ok(all
+            .map(|(id, (kind, p))| Exclusion {
+                id: id as u32,
+                kind: kind.into(),
+                value: display_path(&p),
+                found: kind == "name" || p.symlink_metadata().is_ok(),
+            })
+            .collect())
     }
 
     pub fn add_exclusion(&self, args: AddExclusion) -> Reply<Vec<Exclusion>> {
         let kind = KINDS.into_iter().find(|k| *k == args.kind).ok_or(Failure::new("BAD_INPUT"))?;
         let start = &self.shared.engine.places().home;
+        if kind == "name" {
+            return self.exclude(kind, &file_type(args.file_type.as_deref().unwrap_or_default())?);
+        }
         let path = match &args.item {
             Some(item) => Some(self.path_of(item)?),
             None if args.file => self.shared.desktop.choose_file(start),
             None => self.shared.desktop.choose_folder(start),
         };
-        if let Some(path) = path {
-            let path = self.allowed_choice(path)?;
-            self.shared.engine.db().add_exclusion(kind, &path).map_err(EngineError::from)?;
-            // A preview that is open could still hold files from this place.
-            *lock(&self.shared.plan) = None;
+        match path {
+            Some(path) => self.exclude(kind, &self.allowed_choice(path)?),
+            None => self.get_exclusions(),
         }
+    }
+
+    fn exclude(&self, kind: &str, value: &Path) -> Reply<Vec<Exclusion>> {
+        self.shared.engine.db().add_exclusion(kind, value).map_err(EngineError::from)?;
+        // A preview that is open could still hold files from this place.
+        *lock(&self.shared.plan) = None;
         self.get_exclusions()
     }
 
@@ -197,8 +219,18 @@ impl App {
         if self.shared.is_cleaning() {
             return Err(Failure::new("BUSY"));
         }
-        self.shared.engine.db().clear_history(None).map_err(EngineError::from)?;
+        self.shared.engine.forget_history()?;
         self.get_history()
+    }
+
+    /// The technical log as the user would save it.
+    pub fn get_log(&self) -> Reply<Log> {
+        Ok(Log { text: self.shared.engine.log_text()? })
+    }
+
+    pub fn clear_log(&self) -> Reply<Log> {
+        self.shared.engine.db().clear_log(None).map_err(EngineError::from)?;
+        self.get_log()
     }
 }
 

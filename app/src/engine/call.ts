@@ -42,6 +42,8 @@ type Commands = {
   get_stored: [null, T.Stored]
   forget_scan: [null, null]
   clear_history: [null, T.Run[]]
+  get_log: [null, T.Log]
+  clear_log: [null, T.Log]
   trash_leftovers: [null, number]
   save_report: [T.SaveReport, boolean]
   close_app: [null, null]

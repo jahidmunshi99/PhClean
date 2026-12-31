@@ -123,6 +123,81 @@ fn a_deep_scan_finds_copies() {
     assert_eq!(last["duplicates"], (3_400 * 2 + 2_900 + 1_700) * 1024);
 }
 
+fn settle(app: &App, key: &str, value: &str) {
+    ask(app, "set_setting", json!({ "key": key, "value": value }));
+}
+
+#[test]
+fn a_type_of_file_is_left_alone() {
+    let app = app();
+    let add = |t: &str| json!({ "kind": "name", "file_type": t, "item": null });
+    let copies = || {
+        let scan = deep(&app);
+        ask(&app, "get_duplicates", json!({ "scan": scan, "sort": "size", "offset": 0, "limit": 9 }))["total"].clone()
+    };
+    assert_eq!(copies(), 3);
+    for bad in ["", ".", "*", "a/b", "..", "a*", "a?", "a..b", "\u{202e}", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "a b", "[a]"] {
+        assert_eq!(code(&app, "add_exclusion", add(bad)), "FILE_TYPE", "{bad:?}");
+    }
+    assert_eq!(code(&app, "add_exclusion", json!({ "kind": "name", "item": null })), "FILE_TYPE");
+    let list = ask(&app, "add_exclusion", add(" *.PDF "));
+    assert_eq!((&list[0]["value"], &list[0]["found"]), (&json!("*.pdf"), &json!(true)));
+    assert_eq!(copies(), 2);
+    assert_eq!(ask(&app, "remove_exclusion", json!({ "id": 0 })), json!([]));
+}
+
+#[test]
+fn the_next_deep_scan_starts_with_the_same_places() {
+    let practice = Practice::new(20);
+    let pictures = practice.home().join("Pictures");
+    let app = App::open(practice, Box::new(Pretend { folder: Some(pictures.clone()), ..Pretend::default() })).unwrap();
+    let first = ask(&app, "get_places", Value::Null);
+    assert_eq!((&first[0]["kind"], &first[0]["usual"]), (&json!("home"), &json!(true)));
+    let places = ask(&app, "choose_folder", Value::Null);
+    let id = &places.as_array().unwrap().last().unwrap()["id"];
+    ask(&app, "start_scan", json!({ "kind": "deep", "places": [id] }));
+    wait(&app);
+    let usual: Vec<_> = ask(&app, "get_places", Value::Null).as_array().unwrap().iter().filter(|p| p["usual"] == true).map(|p| p["path"].clone()).collect();
+    assert_eq!(usual, [json!(pictures.to_string_lossy())]);
+}
+
+#[test]
+fn the_log_names_no_file_and_no_folder() {
+    let practice = Practice::new(20);
+    let (home, root) = (practice.home().to_path_buf(), practice.root().to_path_buf());
+    let app = App::open(practice, Box::new(Pretend { folder: Some(home.clone()), ..Pretend::default() })).unwrap();
+    settle(&app, "scan_depth", "1");
+    let scan_id = deep(&app);
+    let found = scan(&app);
+    let row = found["rows"].as_array().unwrap().iter().find(|r| r["name"] == "Temporary files").unwrap();
+    let plan = ask(&app, "create_plan", json!({ "scan": found["scan"], "tool": "rules", "rows": [row["id"]], "method": "trash" }));
+    app.practice().trash_refuses(true);
+    ask(&app, "execute_plan", json!({ "plan": plan["id"] }));
+    wait(&app);
+    code(&app, "/home/secret.txt", Value::Null);
+    code(&app, "open_page", json!({ "page": "secret.txt" }));
+    code(&app, "get_run", json!({ "run": "secret.txt" }));
+    code(&app, "get_files", json!({ "scan": scan_id, "secret.txt": 1 }));
+    let log = ask(&app, "get_log", Value::Null)["text"].as_str().unwrap().to_owned();
+    for part in [
+        "start: version",
+        "TOO_DEEP",
+        "quick: ",
+        "cleaning: cache, trash, returned",
+        "TRASH_UNAVAILABLE",
+        "unknown command: UNKNOWN_COMMAND",
+        "open_page: BAD_INPUT",
+    ] {
+        assert!(log.contains(part), "{part} is missing in\n{log}");
+    }
+    let names = ["secret", "installer", "Beach", root.file_name().unwrap().to_str().unwrap(), "/home", "Users"];
+    assert!(names.iter().all(|n| !log.contains(n)) && !log.contains('\\'), "{log}");
+    assert_eq!(ask(&app, "save_report", json!({ "what": "log", "format": "txt", "hide": true })), json!(true));
+    let saved = std::fs::read_to_string(home.join("phclean-log.txt")).unwrap();
+    assert!(saved.starts_with(&log));
+    assert_eq!(ask(&app, "clear_log", Value::Null)["text"], "");
+}
+
 /// The interface could be faulty or taken over. Nothing it sends may do more than the design allows.
 #[test]
 fn strange_input_is_refused() {

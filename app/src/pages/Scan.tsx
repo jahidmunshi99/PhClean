@@ -18,17 +18,18 @@ const kinds: { group: Group; title: string; text: string; on: boolean }[] = [
   { group: 'developer', title: t('quick.developer'), text: t('quick.developer.text'), on: false },
 ]
 
-/** The choice stays until PhClean is closed. */
-let remembered = kinds.filter((k) => k.on).map((k) => k.group)
+/** The choice stays until PhClean is closed, or until the setting for developer caches changes. */
+let remembered: { groups: Group[]; developer: boolean } | null = null
 
 export function Quick() {
-  const { job } = useApp()
-  const [groups, setGroups] = useState(remembered)
+  const { job, settings } = useApp()
+  const developer = settings['rule.developer'] === 'on'
+  const [groups, setGroups] = useState(remembered?.developer === developer ? remembered.groups : kinds.filter((k) => k.on || (k.group === 'developer' && developer)).map((k) => k.group))
   const [starting, setStarting] = useState(false)
   const [problem, setProblem] = useState<Failure | null>(null)
   const start = () => {
     setStarting(true)
-    remembered = groups
+    remembered = { groups, developer }
     startScan({ kind: 'quick', groups, places: [], duplicates: false }).catch((e: unknown) => {
       setProblem(failure(e))
       setStarting(false)

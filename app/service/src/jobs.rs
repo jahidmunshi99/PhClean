@@ -137,9 +137,47 @@ impl Shared {
             // A mistake in the program must not leave a job that never ends.
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&shared, &job)));
             let result = result.unwrap_or_else(|_| Err(Failure::new("INTERNAL")));
+            shared.log_end(&job, &result);
             *lock(&job.end) = Some(End { seconds: job.started.elapsed().as_secs(), result });
         });
         Ok(running.view())
+    }
+
+    fn log_end(&self, job: &Running, result: &Reply<Outcome>) {
+        let what = format!("{:?}", job.kind).to_lowercase();
+        let lines = match result {
+            Err(failure) => vec![crate::log::failed(&what, failure)],
+            Ok(Outcome::Scan(None)) => vec![format!("{what}: stopped")],
+            Ok(Outcome::Scan(Some(_))) => {
+                let c = &job.control;
+                let numbers = format!("{} files, {} folders, {} s", c.files.load(Relaxed), c.folders.load(Relaxed), job.started.elapsed().as_secs());
+                vec![format!("{what}: {numbers}, {}", self.unreadable(&job.kind))]
+            }
+            Ok(Outcome::Run(id)) => {
+                let db = self.engine.db();
+                match (db.run(id), db.items(id)) {
+                    (Ok(record), Ok(items)) => crate::log::cleaned(&record, &items),
+                    _ => vec![format!("{what}: no record")],
+                }
+            }
+        };
+        for line in lines {
+            self.engine.note(&line);
+        }
+    }
+
+    /// Why folders could not be read in the newest scan, as codes.
+    fn unreadable(&self, kind: &Kind) -> String {
+        let session = lock(&self.session);
+        let codes = |scan: &phclean_core::scan::Scan| {
+            let all = scan.tree.unreadable().values().chain(scan.missing.iter().map(|m| &m.1)).map(|p| p.code());
+            crate::log::counted(all)
+        };
+        match kind {
+            Kind::Quick => session.quick.as_ref().map(|q| codes(&q.quick.scan)),
+            _ => session.deep.as_ref().map(|d| codes(&d.scan)),
+        }
+        .unwrap_or_default()
     }
 
     /// True while files are being moved.
