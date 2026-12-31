@@ -51,8 +51,9 @@ A package is called signed or notarized only if it really is. The [installation 
 2. `version` in `Cargo.toml` is raised. It is the only place: the app and the packages read it. The part "Unreleased" in the changelog becomes `## [X.Y.Z] - date`.
 3. The owner creates the tag `vX.Y.Z` on `main`.
 4. The [public workflow](../.github/workflows/packages.yml) builds all packages on clean computers from lock files, and installs, starts, updates and removes each. Nobody uploads a package from a private computer.
-5. It checks that no package is missing, and adds `SHA256SUMS`, `LICENSES-OF-OTHERS.txt` and a [proof of origin](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) for each file.
-6. It ends as a **draft**, which only the owner can see and publish.
+5. It checks that no package is missing, gives each file a name without a version, such as `PhClean-macOS.dmg`, and adds `SHA256SUMS`, `LICENSES-OF-OTHERS.txt` and a [proof of origin](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) for each file.
+6. It ends as a **draft**, which only the owner can see and publish. A version below 1.0 is called beta and marked as a pre-release.
+7. The links in the README, in the installation guide and in the changelog are checked. GitHub's address `releases/latest` leaves out pre-releases, so links to a beta name its version.
 
 Steps 4 and 5 also run for every change, with the version that only looks, and without the proof. The draft and the proof run for the first time with the first tag.
 
